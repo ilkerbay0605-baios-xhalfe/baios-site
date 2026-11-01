@@ -1,23 +1,23 @@
 <!DOCTYPE html>
-<!-- baios.dev temel şablon — km-074 iskelet-1 TASLAK. {{…}} yer tutucu söz dizimi motor seçiminde (a1/a2) kesinleşir.
+<!-- baios.dev temel şablon — km-074 iskelet-1 TASLAK. {{ad}} yer tutucuları araclar/uret.py doldurur (CMS-1 a1); bu yorum çıktıya yazılmaz.
      Alanlar icerik/<dil>/*.md ön bilgisinden ve site.yaml'dan gelir. Taşınmayanlar (AO:§1 kısıtlar):
      "Semantik İşletim Sistemi" başlık/altbilgi, "BAIOS bir kabuk" hero cümlesi, rakip adlı keywords meta, JSON-LD fiyat. -->
 <html lang="{{dil}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{baslik}} — baios</title>
-<meta name="description" content="{{ozet}}">
+<title>{{tam_baslik}}</title>
+{{ozet_meta}}
 <link rel="canonical" href="https://{{alan_adi}}{{yol}}">
 <link rel="alternate" hreflang="tr" href="https://{{alan_adi}}{{yol_tr}}">
 <link rel="alternate" hreflang="en" href="https://{{alan_adi}}{{yol_en}}">
 <link rel="alternate" hreflang="x-default" href="https://{{alan_adi}}{{yol_tr}}">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{{baslik}}">
-<meta property="og:description" content="{{ozet}}">
 <meta property="og:url" content="https://{{alan_adi}}{{yol}}">
 <meta property="og:locale" content="{{og_locale}}">
 <!-- og:image + favicon: site.yaml marka durum istenecek iken üretilmez -->
+{{ek_bas}}
 <link rel="stylesheet" href="/tema/stil.css">
 </head>
 <body>

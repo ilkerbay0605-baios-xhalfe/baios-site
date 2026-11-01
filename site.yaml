@@ -28,6 +28,17 @@ menu:
     etiket: {tr: Hakkında, en: About}
   - kimlik: gizlilik
     etiket: {tr: Gizlilik, en: Privacy}
+# Arayüz dizgileri (km-074 motor-1; araclar/uret.py okur). İçerik değil, kabuk etiketi; içerik metni uydurulmaz.
+arayuz:
+  atla: {tr: İçeriğe geç, en: Skip to content}
+  menu: {tr: Ana menü, en: Main menu}
+  dil_adi: {tr: Türkçe, en: English}
+  etiket: {tr: İstenecek, en: Pending}
+  hazirlaniyor: {tr: Bu sayfa hazırlanıyor., en: This page is being prepared.}
+  tek_cumle: {tr: Tek cümle, en: One sentence}
+  urun_sayfasi: {tr: sayfası, en: page}
+  baglanti_bekler: {tr: Bağlantı kararı bekleniyor, en: Link decision pending}
+  tasindi: {tr: Bu sayfa taşındı, en: This page has moved}
 iletisim:
   genel: integrations@baios.dev
   kvkk: gdpr@baios.dev

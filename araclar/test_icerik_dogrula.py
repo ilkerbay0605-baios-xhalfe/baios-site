@@ -178,3 +178,28 @@ def test_istenecek_sayaci_agactan(agac: Path) -> None:
     assert int(re.search(r"istenecek öğe: (\d+)", cikti).group(1)) == beklenen
     _degistir(agac / "icerik" / "tr" / "index.md", "istenecek:\n", "istenecek:\n  - ek öğe\n")
     assert d.denetle(agac)[1] == beklenen + 1 == _istenecek_metinden(agac)
+
+
+@pytest.mark.parametrize("kaynak", ['[""]', '["  "]', "[KR:291]"])
+def test_g9_urun_kaynak_bos_oge_red(agac: Path, kaynak: str) -> None:
+    """G9 (motor-1): ürün ``kaynak`` listesi boş/boşluk öğe taşıyamaz (sayfa kuralıyla aynı)."""
+    _degistir(agac / "veri" / "urunler.yaml", "    kaynak:\n      - KR:291 (ürün listesi)\n"
+              "      - KR:298 S1 (v1 = kişisel asistan) + S3 b (kur-kullan paketi; satış sonra) + S5 a\n",
+              f"    kaynak: {kaynak}\n")
+    hatalar = d.denetle(agac)[0]
+    if kaynak == "[KR:291]":
+        assert not any("urun-fabrika" in h for h in hatalar)  # dolu dizgi öğe geçer
+    else:
+        assert any("'urun-fabrika': kaynak öğeleri boş olmayan dizgi olmalı" in h for h in hatalar)
+
+
+def test_g10_es_yolu_normalize(agac: Path) -> None:
+    """G10 (motor-1): ``en/../tr/…`` dil önekini aşamaz; ``en/./…`` aynı eşe çözülür."""
+    assert d.es_yolu({"eslesik": "en/./consulting.md"}) == "en/consulting.md"
+    _degistir(agac / "icerik" / "tr" / "danismanlik.md", "eslesik: en/consulting.md",
+              "eslesik: en/../tr/danismanlik.md")
+    assert any("tr/danismanlik.md: TR↔EN eşi öteki dilde değil: 'tr/danismanlik.md'" in h
+               for h in d.denetle(agac)[0])
+    _degistir(agac / "icerik" / "tr" / "danismanlik.md", "eslesik: en/../tr/danismanlik.md",
+              "eslesik: en/./consulting.md")
+    assert d.denetle(agac)[0] == []

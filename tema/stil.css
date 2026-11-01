@@ -38,6 +38,7 @@ body {
   font-weight: 700; text-decoration: none;
 }
 .atla:focus { top: 1rem; }
+.atla:hover { color: var(--vurgu-uzeri); } /* a:hover (0,1,1) .atla rengini ezerdi: 1.24:1 (kaskad, km-074 motor-1) */
 :focus-visible { outline: 3px solid var(--vurgu); outline-offset: 3px; }
 
 a { color: var(--vurgu); text-decoration: underline; text-underline-offset: .2em; }

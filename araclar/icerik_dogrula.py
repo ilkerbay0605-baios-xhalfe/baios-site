@@ -2,11 +2,12 @@
 
 Kullanım: ``python3 araclar/icerik_dogrula.py [KOK]`` — hata yoksa rc=0, varsa her hatayı basar, rc=1.
 Denetler: ön bilgi zorunlu alanları · durum/dil değerleri · TR↔EN eşi (``eslesik`` öteki dilde,
-karşılıklı, aynı ``kimlik``; yoksa ``durum: istenecek``) · ``kaynak`` boş değil, öğeleri boş olmayan
+karşılıklı, aynı ``kimlik``, yol normalize; yoksa ``durum: istenecek``) · ``kaynak`` boş değil, öğeleri boş olmayan
 dizgi · yönlendirme hedefi var · veri/site YAML'leri ayrışır. YAML alt kümesi: ``yaml_alt`` modülü.
 """
 from __future__ import annotations
 
+import posixpath
 import sys
 from pathlib import Path
 from typing import Any
@@ -30,6 +31,17 @@ def sayfa_yolu(goreli: Path) -> str:
 
 def _bos(deger: Any) -> bool:
     return deger in (None, "", [], {})
+
+
+def es_yolu(fm: dict[str, Any]) -> str:
+    """``eslesik`` normalize (G10): ``en/../tr/404.md`` → ``tr/404.md``; boşsa ``""``."""
+    ham = str(fm.get("eslesik") or "")
+    return posixpath.normpath(ham) if ham else ""
+
+
+def _dizgi_listesi(deger: Any) -> bool:
+    """Boş olmayan, öğeleri boş olmayan dizgi olan liste mi (sayfa + ürün ``kaynak`` ortak kuralı)."""
+    return isinstance(deger, list) and bool(deger) and all(isinstance(x, str) and x.strip() for x in deger)
 
 
 def denetle(kok: Path) -> tuple[list[str], int]:
@@ -73,12 +85,12 @@ def _es_hatalari(ad: str, fm: dict[str, Any], sayfalar: dict[str, dict[str, Any]
     """Eş kuralı: beyanlı eş öteki dilde olmalı (öz-eş / TR↔TR RED, ``durum``dan bağımsız);
     eş karşılıklı (``eşin eslesik`` = bu sayfa) ve aynı ``kimlik``te olmalı — eş yoksa yalnız
     ``durum: istenecek`` tolere edilir."""
-    es_ad = str(fm.get("eslesik") or "")
+    es_ad = es_yolu(fm)
     kendi, es_dil = ad.split("/")[0], es_ad.split("/")[0]
     if es_ad and (es_dil == kendi or es_dil not in DILLER):
         return [f"{ad}: TR↔EN eşi öteki dilde değil: {es_ad!r}"]
     es = sayfalar.get(es_ad)
-    if es is None or es.get("eslesik") != ad or es.get("kimlik") != fm.get("kimlik"):
+    if es is None or es_yolu(es) != ad or es.get("kimlik") != fm.get("kimlik"):
         if fm.get("durum") != "istenecek":
             return [f"{ad}: TR↔EN eşi yok/tutarsız: {es_ad!r}"]
     return []
@@ -107,6 +119,8 @@ def _veri_denetle(kok: Path, yollar: set[str], kimlikler: set[Any]) -> tuple[lis
     for u in _yaml(kok, "veri/urunler.yaml", hatalar).get("urunler") or []:
         if _bos(u.get("ad")) or _bos(u.get("kaynak")):
             hatalar.append(f"ürün {u.get('kimlik')!r}: ad/kaynak boş")
+        elif not _dizgi_listesi(u.get("kaynak")):  # G9: [""] / ["  "] / [k: v]
+            hatalar.append(f"ürün {u.get('kimlik')!r}: kaynak öğeleri boş olmayan dizgi olmalı")
         istenecek += sum(1 for v in (u.get("tek_cumle") or {}).values() if _bos(v))
     site = _yaml(kok, "site.yaml", hatalar)
     hatalar += [f"site.yaml menü: sayfa yok: {m.get('kimlik')!r}"
