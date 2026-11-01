@@ -1,7 +1,12 @@
 """tema/stil.css belirteçlerinden metin/zemin kontrast tablosu (km-074 iskelet-1; E1, WCAG 2.2 AA).
 
 Kullanım: ``python3 araclar/kontrast.py [stil.css]`` — Markdown tablo basar; eşik altı çift varsa rc=1.
-Renkler ``:root`` içindeki ``--ad: #rrggbb`` belirteçlerinden okunur (tablo CSS'ten kayamaz).
+Renk DEĞERLERİ ``:root`` içindeki ``--ad: #rrggbb`` belirteçlerinden okunur. Çift listesi (CIFTLER)
+elle yazılır; KULLANIM ise CSS'ten okunup listeye bağlanır (``kullanim_hatalari``): her ``color:
+var(--X)`` bir ``metin`` çiftinde ön plan, her düz ``background(-color): var(--Y)`` bir çiftte zemin,
+aynı kuraldaki color+background bir ``metin`` çifti; DEKORATIF belirteç yalnız gradyan/
+``background-image`` içinde geçer. Kenarlık/outline renkleri (arayüz çiftleri) bu bağın DIŞINDA, elle.
+Eşlenmemiş kullanım ya da eşik altı çift → rc=1.
 Eşikler: metin 4.5:1 · büyük metin 3:1 · arayüz bileşeni/odak (1.4.11) 3:1.
 """
 from __future__ import annotations
@@ -11,9 +16,10 @@ import sys
 from pathlib import Path
 
 ESIK = {"metin": 4.5, "buyuk": 3.0, "arayuz": 3.0}
-DEKORATIF = {"cekirdek-1", "cekirdek-2"}  # üstünde metin yok (aria-hidden)
+DEKORATIF = {"cekirdek-1", "cekirdek-2"}  # yalnız gradyanda; üstünde metin yok (aria-hidden)
 
-# (ön plan, zemin, tür, kullanım) — stil.css'teki her renkli kural buradaki bir çifte düşer.
+# (ön plan, zemin, tür, kullanım) — color/background kullanımının bu listeye düştüğünü
+# kullanim_hatalari() stil.css'ten okuyarak denetler; kenarlık/outline eşlemesi elle.
 CIFTLER: tuple[tuple[str, str, str, str], ...] = (
     ("metin", "zemin", "metin", "gövde, başlık, bağlantı üstüne gelme, marka"),
     ("metin", "yuzey", "metin", "kod, tablo başlığı/hücresi"),
@@ -35,6 +41,11 @@ ESKI: tuple[tuple[str, str, str], ...] = (
     ("#ffffff", "#00ff66", "T2 yeşil düğme üstü beyaz"),
 )
 _BELIRTEC = re.compile(r"--([\w-]+)\s*:\s*(#[0-9a-fA-F]{6})\b")
+_KURAL = re.compile(r"([^{}]+)\{([^{}]*)\}")
+_VAR = re.compile(r"var\(--([\w-]+)\)")
+_GRADYAN = re.compile(r"[\w-]*gradient\(")
+_HAM_RENK = re.compile(r"#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(")
+_ZEMIN_OZ = ("background", "background-color")
 
 
 def _kanal(c: float) -> float:
@@ -64,6 +75,73 @@ def belirtecler(css: str) -> dict[str, str]:
     return {ad: deger.lower() for ad, deger in _BELIRTEC.findall(m.group(1))}
 
 
+def _gradyan_ayir(deger: str) -> tuple[str, str]:
+    """Bildirim değerini (gradyan dışı, gradyan içi) metne ayırır; parantezler dengeli izlenir."""
+    dis, ic, i = [], [], 0
+    while (m := _GRADYAN.search(deger, i)) is not None:
+        dis.append(deger[i:m.start()])
+        derinlik, j = 0, m.end() - 1
+        while j < len(deger):
+            derinlik += {"(": 1, ")": -1}.get(deger[j], 0)
+            if derinlik == 0:
+                break
+            j += 1
+        ic.append(deger[m.start():j + 1])
+        i = j + 1
+    dis.append(deger[i:])
+    return "".join(dis), "".join(ic)
+
+
+def kullanimlar(css: str) -> list[tuple[str, str, str, str]]:
+    """``:root`` dışı her bildirim: (seçici, özellik, gradyan dışı değer, gradyan içi değer)."""
+    govde = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    sonuc = []
+    for secici, bildirimler in _KURAL.findall(govde):
+        secici = " ".join(secici.split())
+        if secici == ":root":
+            continue
+        for bildirim in bildirimler.split(";"):
+            ozellik, _, deger = bildirim.partition(":")
+            ozellik = ozellik.strip().lower()
+            if not ozellik or ozellik.startswith("--"):
+                continue
+            dis, ic = ("", deger) if ozellik == "background-image" else _gradyan_ayir(deger)
+            sonuc.append((secici, ozellik, dis.strip(), ic))
+    return sonuc
+
+
+def kullanim_hatalari(css: str) -> list[str]:
+    """CSS'teki renk kullanımı CIFTLER/DEKORATIF'e eşlenmiyorsa hata satırları (boş = eşlendi)."""
+    on_metin = {on for on, _, tur, _ in CIFTLER if tur == "metin"}
+    zeminler = {zemin for _, zemin, _, _ in CIFTLER}
+    metin_ciftleri = {(on, zemin) for on, zemin, tur, _ in CIFTLER if tur == "metin"}
+    hatalar: list[str] = []
+    kural_renk: dict[str, dict[str, str]] = {}
+    for secici, ozellik, dis, ic in kullanimlar(css):
+        yer = f"{secici} {{ {ozellik} }}"
+        dis_var = _VAR.findall(dis)
+        hatalar += [f"{yer}: DEKORATIF --{b} gradyan dışında" for b in dis_var if b in DEKORATIF]
+        hatalar += [f"{yer}: gradyanda çiftsiz/dekoratif olmayan --{b}" for b in _VAR.findall(ic)
+                    if b not in DEKORATIF | zeminler]
+        if ozellik == "color":
+            if not (dis_var and dis == f"var(--{dis_var[0]})") and dis.lower() not in ("inherit", "currentcolor"):
+                hatalar.append(f"{yer}: renk tek belirteç değil: {dis!r}")
+            hatalar += [f"{yer}: --{b} hiçbir metin çiftinde ön plan değil" for b in dis_var if b not in on_metin]
+            if dis_var:
+                kural_renk.setdefault(secici, {})["on"] = dis_var[-1]
+        elif ozellik in _ZEMIN_OZ or ozellik == "background-image":
+            if _HAM_RENK.search(dis):
+                hatalar.append(f"{yer}: belirteç dışı renk: {dis!r}")
+            hatalar += [f"{yer}: --{b} hiçbir çiftte zemin değil" for b in dis_var
+                        if b not in zeminler and b not in DEKORATIF]
+            if dis_var:
+                kural_renk.setdefault(secici, {})["zemin"] = dis_var[-1]
+    for secici, r in kural_renk.items():
+        if "on" in r and "zemin" in r and (r["on"], r["zemin"]) not in metin_ciftleri:
+            hatalar.append(f"{secici}: aynı kuralda --{r['on']} / --{r['zemin']} metin çifti yok")
+    return hatalar
+
+
 def tablo(css: str) -> tuple[list[str], bool]:
     """Markdown tablo satırları ve tüm çiftlerin eşiği geçip geçmediği."""
     renk = belirtecler(css)
@@ -84,10 +162,13 @@ def tablo(css: str) -> tuple[list[str], bool]:
 def main(argv: list[str]) -> int:
     """Komut satırı girişi."""
     yol = Path(argv[1]) if len(argv) > 1 else Path(__file__).resolve().parent.parent / "tema" / "stil.css"
-    satirlar, hepsi = tablo(yol.read_text(encoding="utf-8"))
-    print("\n".join(satirlar))
-    print(f"\nSonuç: {'tüm çiftler eşikte ya da üstünde' if hepsi else 'EŞİK ALTI ÇİFT VAR'}")
-    return 0 if hepsi else 1
+    css = yol.read_text(encoding="utf-8")
+    satirlar, hepsi = tablo(css)
+    hatalar = kullanim_hatalari(css)
+    print("\n".join(satirlar + [f"KULLANIM HATASI {h}" for h in hatalar]))
+    print(f"\nSonuç: {'tüm çiftler eşikte ya da üstünde' if hepsi else 'EŞİK ALTI ÇİFT VAR'}"
+          f" · eşlenmemiş kullanım: {len(hatalar)}")
+    return 0 if hepsi and not hatalar else 1
 
 
 if __name__ == "__main__":

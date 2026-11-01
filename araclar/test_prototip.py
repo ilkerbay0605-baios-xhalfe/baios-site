@@ -4,6 +4,7 @@ Tarayıcı ölçümü gerektirenler (M2 320px kaydırma, M4 %200 yakınlaştırm
 """
 from __future__ import annotations
 
+import re
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -79,3 +80,11 @@ def test_css_odak_hareket_hedef() -> None:
     assert "@media (prefers-reduced-motion: reduce)" in CSS and "animation: none" in CSS  # E4
     assert CSS.count("min-height: 2.75rem") >= 2  # M3: menü + düğme ≥44px (≥24px eşiği)
     assert "flex-wrap: wrap" in CSS and "overflow-wrap: anywhere" in CSS  # M5 + M2 yardımcı
+
+
+def test_m13_atlama_odakta_gorunur() -> None:
+    """E2/M13: .atla ekran dışında (top < 0) başlar, :focus'ta görünür konuma (top ≥ 0) gelir."""
+    taban = re.search(r"\.atla\s*\{([^}]*)\}", CSS).group(1)
+    odak = re.search(r"\.atla:focus\s*\{([^}]*)\}", CSS)
+    assert re.search(r"\btop:\s*-", taban)
+    assert odak and re.search(r"\btop:\s*\d", odak.group(1)), "`.atla:focus { top: … }` yok"

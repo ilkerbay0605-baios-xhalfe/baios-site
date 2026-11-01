@@ -1,6 +1,7 @@
 """icerik_dogrula + yaml_alt testleri: gerçek ağaç YEŞİL, bozuk kopyalar RED (km-074 iskelet-1)."""
 from __future__ import annotations
 
+import re
 import shutil
 import subprocess
 import sys
@@ -102,3 +103,78 @@ def test_cli_rc(agac: Path) -> None:
     _degistir(agac / "icerik" / "tr" / "404.md", "kaynak:\n  - AO", "kaynak: \"\"\nx:\n  - AO")
     sonuc = subprocess.run([sys.executable, str(betik), str(agac)], capture_output=True, text=True)
     assert sonuc.returncode == 1 and "HATA" in sonuc.stdout
+
+
+def _ikinci_tr_404(agac: Path, eslesik: str) -> None:
+    """tr/404.md ile aynı kimlikte ikinci TR sayfası (``tr/eski-404.md``)."""
+    metin = (agac / "icerik" / "tr" / "404.md").read_text(encoding="utf-8")
+    metin = metin.replace('slug: "404"', "slug: eski-404").replace("eslesik: en/404.md", f"eslesik: {eslesik}")
+    (agac / "icerik" / "tr" / "eski-404.md").write_text(metin, encoding="utf-8")
+
+
+@pytest.mark.parametrize("durum", ["taslak", "istenecek"])
+def test_g1_oz_es_red(agac: Path, durum: str) -> None:
+    """G1: EN eşi silinir, tr/404.md kendini eş gösterir — durum istenecek olsa da RED."""
+    (agac / "icerik" / "en" / "404.md").unlink()
+    _degistir(agac / "icerik" / "tr" / "404.md", "eslesik: en/404.md", "eslesik: tr/404.md")
+    _degistir(agac / "icerik" / "tr" / "404.md", "durum: taslak", f"durum: {durum}\nistenecek:\n  - EN metni")
+    assert any("tr/404.md: TR↔EN eşi öteki dilde değil" in h for h in d.denetle(agac)[0])
+
+
+def test_g2_tr_tr_karsilikli_es_red(agac: Path) -> None:
+    """G2: EN yok; iki TR sayfası karşılıklı eş ve aynı kimlikte → ikisi de RED."""
+    (agac / "icerik" / "en" / "404.md").unlink()
+    _degistir(agac / "icerik" / "tr" / "404.md", "eslesik: en/404.md", "eslesik: tr/eski-404.md")
+    _ikinci_tr_404(agac, "tr/404.md")
+    hatalar = d.denetle(agac)[0]
+    for ad in ("tr/404.md", "tr/eski-404.md"):
+        assert any(f"{ad}: TR↔EN eşi öteki dilde değil" in h for h in hatalar), hatalar
+
+
+def test_bilinmeyen_dil_esi_red(agac: Path) -> None:
+    _degistir(agac / "icerik" / "tr/404.md", "eslesik: en/404.md", "eslesik: fr/404.md")
+    assert any("tr/404.md: TR↔EN eşi öteki dilde değil" in h for h in d.denetle(agac)[0])
+
+
+def test_tek_yonlu_es_red(agac: Path) -> None:
+    """tr/404 → en/404 ama en/404 → tr/index: dil farklı, kimlik aynı; yalnız karşılıklılık RED verir."""
+    _degistir(agac / "icerik" / "en" / "404.md", "eslesik: tr/404.md", "eslesik: tr/index.md")
+    assert any("tr/404.md: TR↔EN eşi yok/tutarsız" in h for h in d.denetle(agac)[0])
+
+
+@pytest.mark.parametrize(("eski", "yeni", "beklenen"), [
+    ("kaynak:\n  - AO", "kaynak: []\nx:\n  - AO", "zorunlu alan eksik/boş: kaynak"),  # M2
+    ("kaynak:\n  - AO", 'kaynak: [""]\nx:\n  - AO', "kaynak/istenecek listesinde boş öğe"),  # G3
+    ("kaynak:\n  - AO", 'kaynak:\n  - ""\nx:\n  - AO', "kaynak/istenecek listesinde boş öğe"),  # G3 blok biçimi
+])
+def test_bos_kaynak_red(agac: Path, eski: str, yeni: str, beklenen: str) -> None:
+    _degistir(agac / "icerik" / "tr" / "404.md", eski, yeni)
+    assert any(f"tr/404.md: {beklenen}" in h for h in d.denetle(agac)[0])
+
+
+def test_bos_gerekce_red(agac: Path) -> None:
+    _degistir(agac / "veri" / "yonlendirmeler.yaml", "gerekce: AO:§1 P11 (eski yol EV:21 sitemap'te)", 'gerekce: ""')
+    assert any("'/gizlilik.html': kaynak_yol/gerekce boş" in h for h in d.denetle(agac)[0])
+
+
+def _istenecek_metinden(kok: Path) -> int:
+    """istenecek sayısını yaml_alt'tan bağımsız, düz metinden sayar (sayfa listesi + boş tek_cumle + marka)."""
+    toplam = 0
+    for yol in (kok / "icerik").rglob("*.md"):
+        on = yol.read_text(encoding="utf-8").split("---\n")[1]
+        blok = re.search(r"^istenecek:\n((?:  - .*\n)*)", on, re.M)
+        toplam += blok.group(1).count("  - ") if blok else 0
+    urun = (kok / "veri" / "urunler.yaml").read_text(encoding="utf-8")
+    toplam += sum(m.count('""') for m in re.findall(r"tek_cumle: \{(.*)\}", urun))
+    site = (kok / "site.yaml").read_text(encoding="utf-8")
+    return toplam + site.split("\nmarka:\n")[1].count("durum: istenecek")
+
+
+def test_istenecek_sayaci_agactan(agac: Path) -> None:
+    """M8: sayaç sabit değil; metinden sayılan = denetle = CLI raporu; +1 öğe → +1."""
+    beklenen = _istenecek_metinden(KOK)
+    assert d.denetle(KOK)[1] == beklenen
+    cikti = subprocess.run([sys.executable, str(Path(d.__file__)), str(KOK)], capture_output=True, text=True).stdout
+    assert int(re.search(r"istenecek öğe: (\d+)", cikti).group(1)) == beklenen
+    _degistir(agac / "icerik" / "tr" / "index.md", "istenecek:\n", "istenecek:\n  - ek öğe\n")
+    assert d.denetle(agac)[1] == beklenen + 1 == _istenecek_metinden(agac)

@@ -1,9 +1,9 @@
 """baios.dev içerik ağacı şema denetimi (km-074 iskelet-1; CMS-1 a motorunun ilk taşı, HTML üretmez).
 
 Kullanım: ``python3 araclar/icerik_dogrula.py [KOK]`` — hata yoksa rc=0, varsa her hatayı basar, rc=1.
-Denetler: ön bilgi zorunlu alanları · durum/dil değerleri · TR↔EN eşi (``eslesik`` karşılıklı, aynı
-``kimlik``; yoksa ``durum: istenecek``) · ``kaynak`` boş değil · yönlendirme hedefi var · veri/site
-YAML'leri ayrışır. YAML alt kümesi: ``yaml_alt`` modülü.
+Denetler: ön bilgi zorunlu alanları · durum/dil değerleri · TR↔EN eşi (``eslesik`` öteki dilde,
+karşılıklı, aynı ``kimlik``; yoksa ``durum: istenecek``) · ``kaynak`` boş değil, öğeleri boş olmayan
+dizgi · yönlendirme hedefi var · veri/site YAML'leri ayrışır. YAML alt kümesi: ``yaml_alt`` modülü.
 """
 from __future__ import annotations
 
@@ -58,16 +58,30 @@ def denetle(kok: Path) -> tuple[list[str], int]:
         listeler = [x for a in ("kaynak", "istenecek") for x in (fm.get(a) if isinstance(fm.get(a), list) else [])]
         if any(not isinstance(x, str) for x in listeler):
             hatalar.append(f"{ad}: kaynak/istenecek öğeleri dizgi olmalı ('k: v' değil)")
+        if any(isinstance(x, str) and not x.strip() for x in listeler):
+            hatalar.append(f"{ad}: kaynak/istenecek listesinde boş öğe")
         if fm.get("durum") == "istenecek" and _bos(fm.get("istenecek")):
             hatalar.append(f"{ad}: durum istenecek ama istenecek listesi boş")
-        es = sayfalar.get(str(fm.get("eslesik") or ""))
-        if es is None or es.get("eslesik") != ad or es.get("kimlik") != fm.get("kimlik"):
-            if fm.get("durum") != "istenecek":
-                hatalar.append(f"{ad}: TR↔EN eşi yok/tutarsız: {fm.get('eslesik')!r}")
+        hatalar += _es_hatalari(ad, fm, sayfalar)
     yollar = {sayfa_yolu(Path(ad)) for ad in sayfalar}
     kimlikler = {fm.get("kimlik") for fm in sayfalar.values()}
     veri_hata, veri_ist = _veri_denetle(kok, yollar, kimlikler)
     return hatalar + veri_hata, istenecek + veri_ist
+
+
+def _es_hatalari(ad: str, fm: dict[str, Any], sayfalar: dict[str, dict[str, Any]]) -> list[str]:
+    """Eş kuralı: beyanlı eş öteki dilde olmalı (öz-eş / TR↔TR RED, ``durum``dan bağımsız);
+    eş karşılıklı (``eşin eslesik`` = bu sayfa) ve aynı ``kimlik``te olmalı — eş yoksa yalnız
+    ``durum: istenecek`` tolere edilir."""
+    es_ad = str(fm.get("eslesik") or "")
+    kendi, es_dil = ad.split("/")[0], es_ad.split("/")[0]
+    if es_ad and (es_dil == kendi or es_dil not in DILLER):
+        return [f"{ad}: TR↔EN eşi öteki dilde değil: {es_ad!r}"]
+    es = sayfalar.get(es_ad)
+    if es is None or es.get("eslesik") != ad or es.get("kimlik") != fm.get("kimlik"):
+        if fm.get("durum") != "istenecek":
+            return [f"{ad}: TR↔EN eşi yok/tutarsız: {es_ad!r}"]
+    return []
 
 
 def _yaml(kok: Path, goreli: str, hatalar: list[str]) -> dict[str, Any]:
