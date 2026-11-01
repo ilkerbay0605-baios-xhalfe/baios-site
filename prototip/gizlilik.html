@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<!-- PROTOTİP (km-074 iskelet-1): elle yazıldı, yerel gözden geçirme için; YAYINLANMAZ.
+     Metin icerik/tr/gizlilik.md'den (mevcut gizlilik.html, 2026-10-22; yalnız MD artıkları temizlendi). -->
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Gizlilik &amp; Kullanım — baios — prototip</title>
+<meta name="description" content="KVKK aydınlatma, gizlilik politikası, kullanım şartları ve sorumluluk reddi.">
+<link rel="canonical" href="https://baios.dev/gizlilik/">
+<link rel="alternate" hreflang="tr" href="https://baios.dev/gizlilik/">
+<link rel="alternate" hreflang="en" href="https://baios.dev/en/privacy/">
+<link rel="alternate" hreflang="x-default" href="https://baios.dev/gizlilik/">
+<link rel="stylesheet" href="../tema/stil.css">
+</head>
+<body>
+<a class="atla" href="#icerik">İçeriğe geç</a>
+<header class="ust">
+  <div class="kap">
+    <a class="marka" href="index.html">baios</a>
+    <nav class="menu" aria-label="Ana menü">
+      <ul>
+        <li><a href="index.html">Ana sayfa</a></li>
+        <li><a href="/urunler/fabrika/">baios fabrika</a></li>
+        <li><a href="/urunler/kontrol-merkezi/">baios kontrol merkezi</a></li>
+        <li><a href="/danismanlik/">Danışmanlık</a></li>
+        <li><a href="/hakkinda/">Hakkında</a></li>
+        <li><a href="gizlilik.html" aria-current="page">Gizlilik</a></li>
+      </ul>
+    </nav>
+    <a class="dil-sec" href="/en/privacy/" hreflang="en" lang="en">English</a>
+  </div>
+</header>
+<main id="icerik" class="kap" tabindex="-1">
+  <h1>Gizlilik &amp; Kullanım</h1>
+  <p>Son güncelleme: 2026-10-22 · Erken sürüm.</p>
+  <div class="istenecek">
+    <p><span class="etiket">İstenecek</span> S4 a hukuk teyidi durumu (KR:298 S4 a · AO:§1 istenecek 5).</p>
+    <p><span class="etiket">İstenecek</span> Metindeki "BAIOS" ürün (asistan) anlamında; KR:298 tasnifine göre güncel ad ve metin.</p>
+    <p><span class="etiket">İstenecek</span> "Bağlantı (callback) sayfası" cümlesi KR:293 sonrası güncel mi.</p>
+  </div>
+
+  <h2>Veri Sorumlusu</h2>
+  <p>baios.dev İlker Bayraktar tarafından yürütülmektedir. İletişim: <strong>gdpr@baios.dev</strong>
+  (İletişim ve KVKK başvuruları bu adresten yapılır.)</p>
+
+  <h2>Çerez ve İzleme</h2>
+  <p><strong>Bu site çerez kullanmaz, analitik/izleme aracı çalıştırmaz.</strong> Ziyaretiniz
+  sırasında reklam/profilleme amaçlı veri toplanmaz. Sunucu erişim kayıtları
+  (IP, tarih) yalnızca güvenlik ve teknik işletim için tutulabilir.</p>
+
+  <h2>Toplanan Kişisel Veri</h2>
+  <p>Yalnızca <strong>kendi isteğinizle ilettiğiniz</strong> veriyi işleriz:</p>
+  <ul>
+    <li><strong>İletişim / erken-test başvurusu:</strong> Bize e-posta gönderdiğinizde adres ve
+    içeriğiniz, talebinizi yanıtlamak amacıyla işlenir (KVKK m.5/2-c ve m.5/2-f).</li>
+  </ul>
+
+  <h2>Yerelde Ne Saklanıyor</h2>
+  <p>BAIOS <strong>kendi bilgisayarınızda</strong> çalışır. Aşağıdakiler <code>~/.baios/</code> içinde,
+  <strong>yalnızca sizin okuyabileceğiniz</strong> izinlerle (<code>0600</code>) tutulur;
+  <strong>işi yaparken gereken kısım (sizi tanıması için gerekenler dahil), yalnızca o sırada, seçtiğiniz model sağlayıcısına gönderilir</strong>:</p>
+  <table>
+    <thead><tr><th scope="col">Ne</th><th scope="col">Örnek</th><th scope="col">Nerede</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Kimlik bilgileriniz</strong></td><td>ad, e-posta adresi, görünen ad</td><td><code>config.json</code>, <code>profiles/</code></td></tr>
+      <tr><td><strong>Tercihleriniz</strong></td><td>dil, üslup, bildirim kanalı, ses</td><td><code>config.json</code>, <code>profiles/</code></td></tr>
+      <tr><td><strong>İşiniz</strong></td><td>takvim, yapılacaklar, notlar, sohbet geçmişi</td><td><code>*.db</code>, <code>context/</code></td></tr>
+      <tr><td><strong>Erişim anahtarlarınız</strong></td><td>servis anahtarları, bağlantı token'ları</td><td><strong>şifreli kasa</strong> (<code>vault.enc</code>)</td></tr>
+    </tbody>
+  </table>
+  <p>Erişim anahtarları <strong>şifreli kasada</strong> tutulur; kimlik ve tercih bilgileri düz metindir —
+  çünkü asistanın sizi tanıması için onları okuyabilmesi gerekir. Bunlar bilgisayarınızda
+  saklanır; işi yaparken gereken kısım (sizi tanıması için gerekenler dahil) yalnızca o
+  sırada seçtiğiniz sağlayıcıya gider.</p>
+  <p><strong>Silme:</strong> kimlik bilgilerinizi istediğiniz an kalıcı olarak silebilirsiniz
+  (<code>DELETE /api/profile/identity</code>); tercihleriniz ve işiniz korunur. Öğrenilen kişisel
+  bilgiler, sohbet geçmişi ve çıkarımlar için de ayrı silme uçları vardır
+  (<code>/api/profile/facts</code>, <code>/api/profile/conversations</code>, <code>/api/profile/learns</code>).</p>
+  <p>Bu silme işlemleri bugün <strong>yerel API üzerinden</strong> yapılır; tek-tıkla arayüz düğmesi
+  henüz eklenmedi.</p>
+  <p>Bulut/çok-kullanıcılı bir kuruluma geçilirse bu bölüm yeniden değerlendirilir.</p>
+
+  <h2>Üçüncü-Taraf Entegrasyon Bağlantıları</h2>
+  <p>BAIOS'u üçüncü-taraf bir hizmete bağladığınızda (ör. bir muhasebe ya da iş
+  yönetimi servisi), yetkilendirme akışından dönen erişim/yetki bilgisi (ör. bir
+  <code>code</code> veya anahtar) <strong>yalnızca tarayıcınızda</strong> alınır ve <strong>kendi bilgisayarınızda
+  çalışan yerel BAIOS uygulamanıza</strong> iletilir. <strong>Bu veri baios.dev sunucularında
+  saklanmaz, kaydedilmez, üçüncü tarafa aktarılmaz.</strong> İlgili hizmete erişim sizin
+  makinenizde, sizin anahtarınızla gerçekleşir; bu işlemede veri sorumlusu, kendi
+  verisini işleyen kullanıcı olarak sizsiniz. Her entegrasyonun bağlantı (callback)
+  sayfasında o entegrasyona özel kısa bir aydınlatma da gösterilir.</p>
+
+  <h2>KVKK Haklarınız (m.11)</h2>
+  <p>Kişisel verinize erişme, düzeltme, silme ve işlemeye itiraz haklarınızı
+  <strong>gdpr@baios.dev</strong> üzerinden kullanabilirsiniz.</p>
+
+  <h2>Kullanım Şartları &amp; Sorumluluk Reddi</h2>
+  <ul>
+    <li>BAIOS <strong>erken sürümdür</strong>; özellikler geliştirme aşamasındadır ve değişebilir.</li>
+    <li>BAIOS'un ürettiği çıktılar (özet, taslak, analiz, hesap) <strong>bilgilendirme
+    amaçlıdır</strong>; hukuki, mali veya muhasebe danışmanlığı yerine geçmez. Mali/hukuki
+    sonuç doğuran kullanımlardan önce yetkili bir uzmana danışın.</li>
+    <li>Yazılım "olduğu gibi" sunulur; kullanım kullanıcının sorumluluğundadır.</li>
+  </ul>
+  <p><a class="blok" href="index.html">Ana sayfa →</a></p>
+</main>
+<footer class="alt">
+  <div class="kap">baios · 2026 · <a href="gizlilik.html" aria-current="page">Gizlilik</a></div>
+</footer>
+</body>
+</html>

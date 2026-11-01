@@ -1,0 +1,29 @@
+# Ürün kartları (AO:§2 ürün türü). Adlar KR:298/KR:291 ile birebir; EN ad kararı yok → adlar çevrilmez.
+# tek_cumle boş = istenecek (AO:§1 baios'tan istenecek 2-3). Kaynak kısaltmaları site.yaml başında.
+urunler:
+  - kimlik: urun-fabrika
+    ad: baios fabrika
+    tek_cumle: {tr: "", en: ""}
+    durum: v1-disi
+    baglanti: {tr: /urunler/fabrika/, en: /en/products/factory/}
+    kaynak:
+      - KR:291 (ürün listesi)
+      - KR:298 S1 (v1 = kişisel asistan) + S3 b (kur-kullan paketi; satış sonra) + S5 a
+  - kimlik: urun-kontrol-merkezi
+    ad: baios kontrol merkezi
+    tek_cumle: {tr: "", en: ""}
+    durum: v1-disi
+    baglanti: {tr: /urunler/kontrol-merkezi/, en: /en/products/control-center/}
+    kaynak:
+      - KR:291 (ürün listesi)
+      - KR:298 S1 (v1 = kişisel asistan) + S3 b (aynı paketin parçası)
+  - kimlik: urun-xhalfe
+    ad: xhalfe
+    tek_cumle: {tr: "", en: ""}
+    durum: v1-ici
+    baglanti: {tr: https://xhalfe.com, en: https://xhalfe.com}
+    baglanti_durum: W1-bekler
+    kaynak:
+      - KR:292 (semantik kabuk xhalfe'nin parçası)
+      - KR:298 (ad xhalfe; S1 v1 = kişisel asistan)
+      - KR:290 W1 (xhalfe.com barındırması kararsız)

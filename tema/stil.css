@@ -1,0 +1,107 @@
+/* baios.dev tema — km-074 iskelet-1 TASLAK (SC T2 "Brütalist Güvenlik" paleti yalnız taslak belirteç, karar değil).
+   Kural: renk değeri YALNIZ :root belirteçlerinde; kurallar var(--…) kullanır. Metin/zemin çiftlerinin
+   kontrastı araclar/kontrast.py ile ölçülür (metin ≥4.5:1, büyük metin/arayüz ≥3:1; WCAG 2.2 AA). */
+:root {
+  --zemin: #0d0d0d;          /* obsidyen; ana zemin */
+  --yuzey: #171717;          /* kart, tablo, kod zemini */
+  --metin: #f5f5f5;          /* gövde metni, başlıklar, bağlantı üstüne gelme */
+  --metin-ikincil: #a3a3a3;  /* menü, altbilgi, yer tutucu metni (eski altbilgi #5b6473 = 3.30 yerine) */
+  --vurgu: #00ff66;          /* bağlantı, odak halkası, düğme zemini */
+  --vurgu-uzeri: #0d0d0d;    /* yeşil zemin üstü metin: koyu (beyaz 1.36 geçmez) */
+  --cizgi: #737373;          /* kabuk çizgisi (arayüz, ≥3:1) */
+  --uyari: #ffcc00;          /* "istenecek" etiketi zemini */
+  --uyari-uzeri: #0d0d0d;    /* "istenecek" etiketi metni */
+  --cekirdek-1: #2e1065;     /* DEKORATİF: akışkan çekirdek; üstünde metin yok */
+  --cekirdek-2: #0b1d4d;     /* DEKORATİF: akışkan çekirdek; üstünde metin yok */
+  --yazi: "Inter", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --yazi-es: ui-monospace, "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+  --cerceve: 2px solid var(--cizgi);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--zemin);
+  color: var(--metin);
+  font-family: var(--yazi);
+  font-size: 1rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.kap { max-width: 46rem; margin: 0 auto; padding: 0 1rem; }
+
+/* E2: atlama bağlantısı + görünür odak */
+.atla {
+  position: absolute; left: 1rem; top: -10rem; z-index: 10;
+  padding: .75rem 1rem; background: var(--vurgu); color: var(--vurgu-uzeri);
+  font-weight: 700; text-decoration: none;
+}
+.atla:focus { top: 1rem; }
+:focus-visible { outline: 3px solid var(--vurgu); outline-offset: 3px; }
+
+a { color: var(--vurgu); text-decoration: underline; text-underline-offset: .2em; }
+a:hover { color: var(--metin); }
+
+/* Üst bant: kabuk çizgisi, sarmalanan menü (M5) */
+.ust { border-bottom: var(--cerceve); }
+.ust .kap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding-top: .75rem; padding-bottom: .75rem; }
+.marka { color: var(--metin); font-weight: 800; font-size: 1.375rem; letter-spacing: .02em; text-decoration: none; }
+.menu ul { display: flex; flex-wrap: wrap; gap: .25rem; margin: 0; padding: 0; list-style: none; }
+.menu a, .dil-sec {
+  display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 .75rem; /* M3: ≥24px */
+  color: var(--metin-ikincil); text-decoration: none; font-size: .9375rem;
+}
+.menu a:hover, .dil-sec:hover { color: var(--metin); text-decoration: underline; }
+.menu a[aria-current="page"] { color: var(--metin); text-decoration: underline; text-decoration-thickness: 2px; }
+
+main { padding: 2rem 0 3rem; }
+h1, h2, h3 { line-height: 1.2; margin: 2rem 0 .75rem; }
+h1 { font-size: clamp(2rem, 9vw, 3.5rem); font-weight: 800; letter-spacing: -.02em; margin-top: 0; }
+h2 { font-size: 1.5rem; border-top: var(--cerceve); padding-top: 1.25rem; }
+h3 { font-size: 1.125rem; }
+p, li { max-width: 65ch; }
+code { font-family: var(--yazi-es); font-size: .9em; background: var(--yuzey); color: var(--metin); padding: .1em .35em; }
+
+/* Kahraman: akışkan çekirdek dekoratif; hareket azaltmada durur (E4) */
+.kahraman { position: relative; padding: 2rem 0 1rem; }
+.cekirdek {
+  height: 9rem; margin: 1.5rem 0; border: var(--cerceve);
+  background: radial-gradient(circle at 30% 40%, var(--cekirdek-1), transparent 60%),
+              radial-gradient(circle at 70% 60%, var(--cekirdek-2), transparent 60%), var(--zemin);
+  background-size: 200% 200%;
+  animation: akis 24s ease-in-out infinite alternate;
+}
+@keyframes akis { from { background-position: 0% 0%; } to { background-position: 100% 100%; } }
+
+/* Kabuk kartları (ürünler) */
+.kartlar { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 1rem; padding: 0; list-style: none; }
+.kart { background: var(--yuzey); border: var(--cerceve); padding: 1rem; }
+.kart h3 { margin-top: 0; font-family: var(--yazi-es); }
+.kart p { color: var(--metin-ikincil); }
+
+/* M3: tek başına duran bağlantılar ≥24px hedef (metin içi bağlantılar 2.5.8 istisnası) */
+.kart a, .alt a, a.blok { display: inline-block; padding: .3rem 0; }
+
+.dugme {
+  display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1.25rem;
+  background: var(--vurgu); color: var(--vurgu-uzeri); font-weight: 700; text-decoration: none;
+  border: 2px solid var(--vurgu);
+}
+.dugme:hover { background: var(--zemin); color: var(--vurgu); }
+
+/* "istenecek" yer tutucusu: içerik eksik, uydurma metin yok */
+.istenecek { border: 2px dashed var(--cizgi); background: var(--yuzey); color: var(--metin-ikincil); padding: .75rem 1rem; margin: 1rem 0; }
+.istenecek p { margin: .25rem 0; }
+.etiket { display: inline-block; background: var(--uyari); color: var(--uyari-uzeri); font-family: var(--yazi-es); font-size: .8125rem; font-weight: 700; padding: .1em .5em; text-transform: uppercase; letter-spacing: .04em; }
+
+table { width: 100%; border-collapse: collapse; margin: 1rem 0; background: var(--yuzey); font-size: .9375rem; }
+th, td { border: 1px solid var(--cizgi); padding: .5rem .625rem; text-align: left; vertical-align: top; }
+th { color: var(--metin); }
+
+.alt { border-top: var(--cerceve); color: var(--metin-ikincil); font-size: .875rem; }
+.alt .kap { padding-top: 1.25rem; padding-bottom: 2rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

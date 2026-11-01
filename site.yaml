@@ -1,0 +1,55 @@
+# baios.dev site yapılandırması (km-074 iskelet-1; CMS-1 a motoru okur — motor henüz yok).
+# Biçim: araclar/icerik_dogrula.py docstring'indeki YAML alt kümesi (stdlib ayrıştırıcı).
+# Kaynak kısaltmaları (KM reposu): KR = docs/KARARLAR.md satırı · AO = docs/web/baios-dev/analiz_onyuz_2026-11-01.md
+#   · EV = docs/web/baios-dev/envanter_baios_site_2026-10-31.md · SC = docs/web/sanatsal_cerceve_taslak_2026-10-31.md
+#   · S = aynalar/km-posta/ekler/c9b0d302/SENTEZ_sabitleme_v1.md
+alan_adi: baios.dev
+kaynak:
+  - KR:291 (baios = şirket; baios.dev = şirket sitesi)
+  - KR:307 (CMS-1 a)
+  - AO:§2 site yapılandırması
+diller:
+  - kod: tr
+    onek: /
+    varsayilan: true
+  - kod: en
+    onek: /en/
+    varsayilan: false
+menu:
+  - kimlik: ana
+    etiket: {tr: Ana sayfa, en: Home}
+  - kimlik: urun-fabrika
+    etiket: {tr: baios fabrika, en: baios fabrika}
+  - kimlik: urun-kontrol-merkezi
+    etiket: {tr: baios kontrol merkezi, en: baios kontrol merkezi}
+  - kimlik: danismanlik
+    etiket: {tr: Danışmanlık, en: Consulting}
+  - kimlik: hakkinda
+    etiket: {tr: Hakkında, en: About}
+  - kimlik: gizlilik
+    etiket: {tr: Gizlilik, en: Privacy}
+iletisim:
+  genel: integrations@baios.dev
+  kvkk: gdpr@baios.dev
+  kaynak: EV:16, EV:36
+altbilgi:
+  tr: baios · 2026
+  en: baios · 2026
+  not: eski altbilgideki "Semantik İşletim Sistemi" taşınmaz (AO:§1 kısıtlar, T-1)
+marka:
+  logo:
+    yol: logo.png
+    durum: istenecek
+    not: logo.png 512x512 tek renk (#161B22, tüm pikseller aynı) — logo içeriği yok; favicon/og bundan üretilemez
+  favicon:
+    yol: statik/favicon.svg
+    durum: istenecek
+    not: logo istenecek (AO:§5 madde 8 bu yüzden uygulanmadı)
+  og_gorsel:
+    yol: statik/og.png
+    durum: istenecek
+    not: logo istenecek
+  renkler:
+    yol: tema/stil.css
+    durum: taslak
+    not: SC T2 paleti yalnız taslak belirteç (karar değil); kontrast araclar/kontrast.py
