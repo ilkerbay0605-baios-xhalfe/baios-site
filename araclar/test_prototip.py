@@ -88,3 +88,21 @@ def test_m13_atlama_odakta_gorunur() -> None:
     odak = re.search(r"\.atla:focus\s*\{([^}]*)\}", CSS)
     assert re.search(r"\btop:\s*-", taban)
     assert odak and re.search(r"\btop:\s*\d", odak.group(1)), "`.atla:focus { top: … }` yok"
+
+
+SATIR_ICI = re.compile(r"<style\b|(?<![\w-])style\s*=", re.IGNORECASE)
+STIL_TARANAN = [*SAYFALAR, KOK / "tema" / "temel.html"]
+
+
+@pytest.mark.parametrize("sayfa", STIL_TARANAN, ids=lambda p: p.name)
+def test_s4_satir_ici_stil_yasak_tek_kaynak_stil_css(sayfa: Path) -> None:
+    """Ş4: prototip/*.html ve tema/temel.html'de ``<style`` etiketi ve ``style=`` özniteliği yasak.
+
+    Neden: ``kontrast.kullanim_hatalari`` yalnız ``tema/stil.css``'i okur; satır içi stil
+    kontrast denetiminin dışında kalır (R3 mutantı yaşardı). Tek stil kaynağı stil.css bağlantısıdır.
+    """
+    metin = sayfa.read_text(encoding="utf-8")
+    assert not SATIR_ICI.findall(metin), f"{sayfa.name}: satır içi stil {SATIR_ICI.findall(metin)}"
+    stiller = [o.get("href") or "" for t, o in _oku(sayfa)
+               if t == "link" and "stylesheet" in (o.get("rel") or "").lower().split()]
+    assert len(stiller) == 1 and stiller[0].endswith("tema/stil.css"), stiller
