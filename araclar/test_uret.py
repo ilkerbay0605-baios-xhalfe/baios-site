@@ -4,6 +4,7 @@
 """
 from __future__ import annotations
 
+import dataclasses
 import shutil
 from html import escape
 from pathlib import Path
@@ -144,6 +145,14 @@ def test_mutantlar_kirmizi(tmp_path: Path) -> None:
                                         "d1-h1-cift", "d2-bolge-cift", "d3-atla-sinif", "d4-stil-bag",
                                         "d5-lang-gecersiz", "d6-parca-yok", "d7-karsilikli", "p1-lang-ters"}
     assert [(a, d) for a, d, _ in sonuc[1:] if d != "ÖLDÜ"] == []
+
+
+def test_yalniz_mutant_baska_kural_karisik(tmp_path: Path) -> None:
+    """``yalniz`` mutantta başka kural da ateşlerse ÖLDÜ değil KARIŞIK (atla href ``#yok`` → ``#parça`` da)."""
+    d3 = next(m for m in mutant_kos.MUTANTLAR if m.ad == "d3-atla-sinif")
+    karisik = dataclasses.replace(d3, yeni='<a class="atla" href="#yok">')
+    assert mutant_kos.mutant_kos(karisik, tmp_path / "a")[0] == "KARIŞIK"
+    assert mutant_kos.mutant_kos(dataclasses.replace(karisik, yalniz=False), tmp_path / "b")[0] == "ÖLDÜ"
 
 
 def test_md_alt_kumesi() -> None:
