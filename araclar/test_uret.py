@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import shutil
+from html import escape
 from pathlib import Path
 
 import pytest
@@ -17,6 +18,7 @@ import uret
 from kaskad import KaskadHatasi, kaskad_hatalari
 from md_alt import MdHatasi, cevir
 from sayfa_model import UretHatasi, dosya_yolu
+from yaml_alt import yaml_oku
 
 KOK = Path(__file__).resolve().parent.parent
 SAYFALAR = {  # üretilen HTML sayfaları (14 içerik + 2 yönlendirme); W1-bekler callback YOK
@@ -43,6 +45,11 @@ def agac(tmp_path: Path) -> Path:
         shutil.copytree(KOK / ad, tmp_path / ad)
     shutil.copy(KOK / "site.yaml", tmp_path / "site.yaml")
     return tmp_path
+
+
+def _hazirlaniyor(kok: Path, dil: str) -> str:
+    """İskelet metni ``site.yaml arayuz.hazirlaniyor``'dan (G1: TASLAK metin değişince bekçi kırılmasın)."""
+    return escape(str(yaml_oku((kok / "site.yaml").read_text(encoding="utf-8"))["arayuz"]["hazirlaniyor"][dil]))
 
 
 def _agac_baytlari(kok: Path) -> dict[str, bytes]:
@@ -80,7 +87,7 @@ def test_es_yoksa_istenecek_iskeleti_uretilir(agac: Path, tmp_path: Path) -> Non
     hedef = tmp_path / "c"
     uret.uret(agac, hedef)
     iskelet = (hedef / "en" / "danismanlik" / "index.html").read_text(encoding="utf-8")
-    assert 'class="istenecek"' in iskelet and "This page is being prepared." in iskelet
+    assert 'class="istenecek"' in iskelet and _hazirlaniyor(agac, "en") in iskelet
     assert '<link rel="alternate" hreflang="tr" href="https://baios.dev/danismanlik/">' in iskelet
     assert cikti_denetle.denetle(hedef, agac) == []
 
@@ -94,7 +101,7 @@ def test_istenecek_sayfalari_hazirlaniyor_iskeleti(cikti: Path) -> None:
     for md in sorted((KOK / "icerik").rglob("*.md")):
         fm = icerik_dogrula.on_bilgi(md)
         sayfa = (cikti / dosya_yolu(icerik_dogrula.sayfa_yolu(md.relative_to(KOK / "icerik")))).read_text("utf-8")
-        hazir = {"tr": "Bu sayfa hazırlanıyor.", "en": "This page is being prepared."}[fm["dil"]]
+        hazir = _hazirlaniyor(KOK, fm["dil"])
         assert (hazir in sayfa) == (fm["durum"] == "istenecek"), md.name
         for oge in fm.get("istenecek") or []:
             assert sayfa.count(str(oge).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")) == 1, (md.name, oge)
@@ -130,10 +137,12 @@ def test_koku_kapsayan_cikti_red(agac: Path) -> None:
 
 
 def test_mutantlar_kirmizi(tmp_path: Path) -> None:
-    """Brief §5 mutantları + R1/R2/R4/Ş4/G9: taban YEŞİL, her mutant ÖLDÜ (koşucu: mutant_kos.py)."""
+    """Brief §5 + R1/R2/R4/Ş4/G9 + motor-1-Ş D1–D7/P1 (kural tek başına): taban YEŞİL, her mutant ÖLDÜ."""
     sonuc = mutant_kos.hepsi(tmp_path)
     assert sonuc[0][:2] == ("taban", "YEŞİL"), sonuc[0]
-    assert {a for a, _, _ in sonuc} >= {"hreflang-sil", "nojekyll-sil", "w1-uret", "kirik-menu", "kirik-icerik"}
+    assert {a for a, _, _ in sonuc} >= {"hreflang-sil", "nojekyll-sil", "w1-uret", "kirik-menu", "kirik-icerik",
+                                        "d1-h1-cift", "d2-bolge-cift", "d3-atla-sinif", "d4-stil-bag",
+                                        "d5-lang-gecersiz", "d6-parca-yok", "d7-karsilikli", "p1-lang-ters"}
     assert [(a, d) for a, d, _ in sonuc[1:] if d != "ÖLDÜ"] == []
 
 

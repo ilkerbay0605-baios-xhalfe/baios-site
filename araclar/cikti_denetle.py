@@ -1,9 +1,9 @@
 """Üretilen ``_cikti/`` ağacının yapı denetimi (km-074 motor-1; yayın öncesi bekçi, stdlib).
 
 Kullanım: ``python3 araclar/cikti_denetle.py [CIKTI] [KOK]`` — hata yoksa rc=0, varsa her hatayı basar, rc=1.
-Her HTML sayfası: ``<html lang>`` (tr|en) · ``hreflang`` tam olarak {tr, en, x-default}, ``en``/``tr``
-öbeği karşılıklı (A'nın en'i B ise B'nin tr'si A) · tek ``<h1>`` · header/nav/main/footer birer kez · ilk
-odaklanabilir öğe ``a.atla → #icerik`` ve ``main#icerik`` · tek stil bağı ``/tema/stil.css`` · satır içi
+Her HTML sayfası: ``<html lang>`` = sayfanın dili (``en/`` altı en, değilse tr; Ş2) · ``hreflang`` tam
+olarak {tr, en, x-default}, ``en``/``tr`` öbeği karşılıklı (A'nın en'i B ise B'nin tr'si A) · tek ``<h1>``
+· header/nav/main/footer birer kez · ilk odaklanabilir öğe ``a.atla → #icerik`` ve ``main#icerik`` · tek stil bağı ``/tema/stil.css`` · satır içi
 stil yok (Ş4, ``test_prototip.SATIR_ICI`` ile aynı desen). Bütün iç bağlantılar (``href``/``src``,
 ``https://baios.dev/…`` canonical/alternate, meta-refresh ``url=``, ``#parça``) çıktıda bir dosyaya ve
 varsa kimliğe çözülür; boş ``href`` kırıktır. Ağaç: ``.nojekyll`` var · ``W1-bekler`` yönlendirme yolu YOK.
@@ -66,6 +66,11 @@ def _sayfa_yolu(goreli: str) -> str:
     return "/" + goreli
 
 
+def sayfa_dili(goreli: str) -> str:
+    """Sayfanın kendi dili, yolundan: ``en/`` altı → ``en``, değilse ``tr`` (yönlendirme de yolunun dili)."""
+    return "en" if goreli.startswith("en/") else "tr"
+
+
 def denetle(cikti: Path, kok: Path | None = None) -> list[str]:
     """Çıktı ağacını denetler; hata satırları döner (boş = geçti)."""
     hatalar: list[str] = []
@@ -83,8 +88,8 @@ def denetle(cikti: Path, kok: Path | None = None) -> list[str]:
         if SATIR_ICI.search(html):
             hatalar.append(f"{yer} satır içi stil (Ş4)")
         dil = next((o.get("lang") for t, o in etiket if t == "html"), None)
-        if dil not in ("tr", "en"):
-            hatalar.append(f"{yer} html lang {dil!r}")
+        if dil != (beklenen := sayfa_dili(ad)):
+            hatalar.append(f"{yer} html lang {dil!r} (sayfanın dili {beklenen!r})")
         alt = {o.get("hreflang", ""): o.get("href", "") for t, o in etiket
                if t == "link" and o.get("rel") == "alternate"}
         if sorted(alt) != ["en", "tr", "x-default"] or len(alt) != sum(

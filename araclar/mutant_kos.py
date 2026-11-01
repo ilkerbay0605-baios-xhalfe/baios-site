@@ -3,8 +3,9 @@
 Kullanım: ``python3 araclar/mutant_kos.py [ÇALIŞMA_DİZİNİ]`` — her mutant için ağaç (araclar, icerik, veri,
 tema, site.yaml) ``ÇALIŞMA_DİZİNİ/<ad>/kok``'a kopyalanır (varsayılan: geçici dizin), tek dizgi değişikliği
 uygulanır, ``uret.py`` koşar, sonra beklenen denetçi koşar. Durum: ÖLDÜ (denetçi rc≠0 ve beklenen iz
-çıktıda) · YAŞADI (denetçi geçti — bekçi açığı) · ÇÖKTÜ (beklenmeyen üretim hatası) · UYGULANAMADI (eski
-dizgi kaynakta tam 1 kez yok). Önce değişikliksiz taban koşulur; taban yeşil değilse sonuç geçersiz.
+çıktıda) · YAŞADI (denetçi geçti — bekçi açığı) · KARIŞIK (``yalniz`` mutantta başka kural da ateşledi;
+fikstür tek kuralı sınamıyor) · ÇÖKTÜ (beklenmeyen üretim hatası) · UYGULANAMADI (eski dizgi kaynakta tam
+1 kez yok). Önce değişikliksiz taban koşulur; taban yeşil değilse sonuç geçersiz.
 Asıl çalışma ağacına yazılmaz. Tüm mutantlar ÖLDÜ ise rc=0.
 """
 from __future__ import annotations
@@ -37,6 +38,7 @@ class Mutant:
     yeni: str
     denetci: str
     iz: str
+    yalniz: bool = False  # True: her HATA satırı ``iz`` taşımalı (kural tek başına ateşler; motor-1-Ş Ş1)
 
 
 MUTANTLAR: tuple[Mutant, ...] = (
@@ -60,6 +62,23 @@ MUTANTLAR: tuple[Mutant, ...] = (
     Mutant("g9-bos-kaynak", "veri/urunler.yaml", "    kaynak:\n      - KR:291 (ürün listesi)\n"
            "      - KR:298 S1 (v1 = kişisel asistan) + S3 b (kur-kullan paketi; satış sonra) + S5 a\n",
            '    kaynak: [""]\n', "uret", "kaynak öğeleri"),
+    # Ş1 (denetim D1–D7): her kural için tek başına ateşleyen bozuk çıktı — kural silinirse mutant YAŞAR.
+    Mutant("d1-h1-cift", "tema/temel.html", '<main id="icerik" class="kap" tabindex="-1">\n',
+           '<main id="icerik" class="kap" tabindex="-1">\n<h1>x</h1>\n', "cikti", "h1 sayısı", True),
+    Mutant("d2-bolge-cift", "tema/temel.html", "</footer>\n", "</footer>\n<footer></footer>\n",
+           "cikti", "<footer> sayısı", True),
+    Mutant("d3-atla-sinif", "tema/temel.html", '<a class="atla" href="#icerik">', '<a class="atlama" href="#icerik">',
+           "cikti", "atlama bağlantısı", True),
+    Mutant("d4-stil-bag", "tema/temel.html", '<link rel="stylesheet" href="/tema/stil.css">',
+           '<link rel="stylesheets" href="/tema/stil.css">', "cikti", "stil bağları", True),
+    Mutant("d5-lang-gecersiz", "tema/temel.html", '<html lang="{{dil}}">', '<html lang="xx">',
+           "cikti", "html lang", True),
+    Mutant("d6-parca-yok", "icerik/tr/404.md", "[Ana sayfaya dön](/)", "[Ana sayfaya dön](/#yok)",
+           "cikti", "kimliği yok", True),
+    Mutant("d7-karsilikli", "tema/temel.html", 'hreflang="en" href="https://{{alan_adi}}{{yol_en}}">',
+           'hreflang="en" href="https://{{alan_adi}}/en/">', "cikti", "karşılıklı değil", True),
+    Mutant("p1-lang-ters", "araclar/uret.py", '"dil": dil, "alan_adi"', '"dil": es_dil, "alan_adi"',
+           "cikti", "html lang", True),  # Ş2: geçerli değer, yanlış bağlam (TR sayfa lang="en")
 )
 
 
@@ -107,8 +126,14 @@ def mutant_kos(m: Mutant | None, calisma: Path) -> tuple[str, str]:
         kirmizi = [f"{ad} rc={r}" for ad, (r, _) in sonuc.items() if r]
         return ("YEŞİL", "tüm denetçiler rc=0") if not kirmizi else ("KIRMIZI", ", ".join(kirmizi))
     rc, cik = sonuc[m.denetci]
+    hata = [s for s in cik.splitlines() if s.startswith("HATA ")]
     satir = next((s for s in cik.splitlines() if m.iz in s), "")
-    return ("ÖLDÜ", satir.strip()[:120]) if rc and satir else ("YAŞADI", f"{m.denetci} rc={rc}")
+    if not (rc and satir):
+        return "YAŞADI", f"{m.denetci} rc={rc}"
+    yabanci = [s for s in hata if m.iz not in s]
+    if m.yalniz and yabanci:
+        return "KARIŞIK", f"{len(yabanci)}/{len(hata)} HATA başka kural: {yabanci[0][:90]}"
+    return "ÖLDÜ", (f"{len(hata)} HATA · " if hata else "") + satir.strip()[:110]
 
 
 def hepsi(calisma: Path) -> list[tuple[str, str, str]]:
