@@ -229,3 +229,33 @@ def test_g10_es_yolu_normalize(agac: Path) -> None:
     _degistir(agac / "icerik" / "tr" / "danismanlik.md", "eslesik: en/../tr/danismanlik.md",
               "eslesik: en/./consulting.md")
     assert d.denetle(agac)[0] == []
+
+
+def _uc_dil_agac(kok: Path, sayfa_dilleri: tuple[str, ...], durum: str) -> None:
+    """``_UC_DIL`` beyanlı asgari ağaç: her sayfa ``a.md`` (aynı kimlik), ``eslesik`` öteki iki dil (liste)."""
+    satir = ["alan_adi: ornek.test", "diller:"]
+    for dl in _UC_DIL["diller"]:
+        satir += [f"  - kod: {dl['kod']}", f"    onek: {dl['onek']}",
+                  f"    varsayilan: {str(dl['varsayilan']).lower()}", f"    locale: {dl['locale']}"]
+    (kok / "site.yaml").write_text("\n".join(satir) + "\n", encoding="utf-8")
+    for dil in sayfa_dilleri:
+        esler = "".join(f"  - {e}/a.md\n" for e in ("tr", "en", "de") if e != dil)
+        ek = "istenecek:\n  - eş metni\n" if durum == "istenecek" else ""
+        (kok / "icerik" / dil).mkdir(parents=True)
+        (kok / "icerik" / dil / "a.md").write_text(
+            f"---\nkimlik: a\ndil: {dil}\nslug: a\nbaslik: A\ndurum: {durum}\nkaynak:\n  - fikstür\n"
+            f"eslesik:\n{esler}{ek}---\nmetin\n", encoding="utf-8")
+
+
+@pytest.mark.parametrize(("sayfa_dilleri", "durum", "red"), [
+    (("tr", "en"), "taslak", True),  # Ş4 (M14): 3 dilde yalnız bir geçerli eş yetmez
+    (("tr", "en"), "istenecek", False),  # eksik dil iskeletle tamamlanır
+    (("tr", "en", "de"), "taslak", False),  # tam grup: kural aşırı katı değil
+])
+def test_s4_uc_dilde_her_dilde_es_gerekir(tmp_path: Path, sayfa_dilleri: tuple[str, ...], durum: str,
+                                          red: bool) -> None:
+    """Ş4 (Sapma 3, n≥3): ``durum: taslak`` sayfanın öteki HER dilde geçerli eşi olmalı."""
+    _uc_dil_agac(tmp_path, sayfa_dilleri, durum)
+    hatalar = d.denetle(tmp_path)[0]
+    assert sorted(h.split(":")[0] for h in hatalar) == (["en/a.md", "tr/a.md"] if red else []), hatalar
+    assert all("TR↔EN eşi yok/tutarsız" in h for h in hatalar), hatalar
