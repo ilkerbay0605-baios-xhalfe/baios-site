@@ -8,9 +8,12 @@ scripts/build_site.py``). Kopya + içerik modeline uyarlama:
   menü/arayüz dizgileri ``site.yaml``'dan, Markdown ``md_alt``, kök-mutlak yollar (``_rel_path`` yok);
   çıkan — ``site_inventory``/``build_seo`` alt süreçleri (baios ürün koduna bağ, AO R6), satır içi TL;DR
   stili (Ş4), gömülü CSS (tek kaynak ``tema/stil.css``), JSON-LD breadcrumb (sonraki dilim).
+  km-075 w2a — site bilgisi yalnız ``site.yaml``: ``marka.ad`` (başlık eki + ``{{marka_ad}}``), ``diller[]``
+  (``dil.py``; 1..n dil, ``{{alternatifler}}``/``{{dil_secici}}``, ``locale``), ``altbilgi.baglanti_kimlik``.
 Kurallar: içerik denetimi (``icerik_dogrula``) RED ise üretim yok · ``durum: istenecek`` → "hazırlanıyor"
-iskeleti, metin uydurulmaz · geçerli eşi olmayan sayfaya öteki dilde iskelet eş · ``W1-bekler``
-yönlendirme ÜRETİLMEZ · ``.nojekyll`` (O1) · iki dosya aynı yola düşerse RED.
+iskeleti, metin uydurulmaz · geçerli eşi olmayan her beyanlı dilde iskelet eş · ``W1-bekler``
+yönlendirme ÜRETİLMEZ · ``.nojekyll`` (O1) · iki dosya aynı yola düşerse RED · ``veri/*.yaml`` isteğe bağlı,
+ama ``kartlar`` kancası ürün verisi olmadan RED.
 
 Kullanım: ``python3 araclar/uret.py [KOK] [CIKTI]`` (CIKTI varsayılanı ``KOK/_cikti``).
 """
@@ -27,12 +30,12 @@ _ARACLAR = str(Path(__file__).resolve().parent)  # build_site.py idiom'u: karde�
 if _ARACLAR not in sys.path:
     sys.path.insert(0, _ARACLAR)
 
+from dil import DilHatasi, Diller  # noqa: E402
 from icerik_dogrula import BEKLEYEN, denetle  # noqa: E402
 from md_alt import MdHatasi, cevir  # noqa: E402
 from sayfa_model import Sayfa, UretHatasi, dosya_yolu, esleri_kur, sayfalari_oku  # noqa: E402
 from yaml_alt import SemaHatasi, yaml_oku  # noqa: E402
 
-OG_LOCALE = {"tr": "tr_TR", "en": "en_US"}
 ISARET = ".nojekyll"  # O1: Pages Jekyll'ini kapatır; aynı zamanda "bu dizin üretici çıktısıdır" işareti
 _ALAN = re.compile(r"\{\{(\w+)\}\}")
 
@@ -42,15 +45,19 @@ class _Uretici:
 
     def __init__(self, kok: Path) -> None:
         self.site = yaml_oku((kok / "site.yaml").read_text(encoding="utf-8"))
-        self.urunler = yaml_oku((kok / "veri/urunler.yaml").read_text(encoding="utf-8")).get("urunler") or []
-        self.yonlendirmeler = yaml_oku((kok / "veri/yonlendirmeler.yaml").read_text(encoding="utf-8")
-                                       ).get("yonlendirmeler") or []
+        self.diller = Diller.site(self.site)
+        marka = self.site.get("marka") or {}
+        self.marka = str(marka.get("ad") or "") if isinstance(marka, dict) else ""
+        if not self.marka:
+            raise UretHatasi("site.yaml marka.ad yok (başlık eki ve üst bilgi marka metni)")
+        urunler = _veri(kok, "veri/urunler.yaml")
+        self.urunler = None if urunler is None else urunler.get("urunler") or []
+        self.yonlendirmeler = (_veri(kok, "veri/yonlendirmeler.yaml") or {}).get("yonlendirmeler") or []
         ham = (kok / "tema/temel.html").read_text(encoding="utf-8")
         self.sablon = re.sub(r"<!--.*?-->\n?", "", ham, flags=re.S)  # şablon yorumları çıktıya girmez
-        self.sayfalar, self.esler = esleri_kur(sayfalari_oku(kok))
+        self.sayfalar, self.gruplar = esleri_kur(sayfalari_oku(kok, self.diller), self.diller)
         self.yol_sayfa = {s.yol: s for s in self.sayfalar.values()}
         self.kimlik_yol = {(s.fm.get("kimlik"), s.dil): s.yol for s in self.sayfalar.values()}
-        self.onek = {d["kod"]: d["onek"] for d in self.site["diller"]}
 
     def ui(self, anahtar: str, dil: str) -> str:
         try:
@@ -77,6 +84,8 @@ class _Uretici:
         return '<div class="istenecek">\n' + "\n".join(satir) + "\n</div>" if satir else ""
 
     def _kartlar(self, dil: str) -> str:
+        if self.urunler is None:
+            raise UretHatasi("kartlar kancası kullanıldı ama veri/urunler.yaml yok")
         ogeler = []
         for u in self.urunler:
             ad, cumle = escape(str(u["ad"])), str((u.get("tek_cumle") or {}).get(dil) or "")
@@ -89,21 +98,24 @@ class _Uretici:
             ogeler.append(f'<li class="kart">\n<h3>{ad}</h3>\n<p>{metin}</p>\n{bag}\n</li>')
         return '<ul class="kartlar">\n' + "\n".join(ogeler) + "\n</ul>"
 
-    def _kabuk(self, dil: str, yol: str, yol_tr: str, yol_en: str, alanlar: dict[str, str],
+    def _kabuk(self, dil: str, yol: str, yollar: dict[str, str], alanlar: dict[str, str],
                aktif: str | None = None) -> str:
-        es_dil = "en" if dil == "tr" else "tr"
-        gizlilik = next((m for m in self.site.get("menu") or [] if m.get("kimlik") == "gizlilik"), None)
-        if gizlilik is None:
-            raise UretHatasi("site.yaml menüsünde gizlilik yok (altbilgi bağlantısı)")
+        altbilgi = self.site.get("altbilgi") or {}
+        bag_kimlik = str(altbilgi.get("baglanti_kimlik") or "gizlilik")  # Karar 4: varsayılan geriye uyum
+        bag = next((m for m in self.site.get("menu") or [] if m.get("kimlik") == bag_kimlik), None)
+        if bag is None:
+            raise UretHatasi(f"site.yaml menüsünde {bag_kimlik} yok (altbilgi bağlantısı)")
+        alan = escape(str(self.site["alan_adi"]))
         degerler = {
-            "dil": dil, "alan_adi": escape(str(self.site["alan_adi"])), "yol": escape(yol),
-            "yol_tr": escape(yol_tr), "yol_en": escape(yol_en), "og_locale": OG_LOCALE[dil],
+            "dil": dil, "alan_adi": alan, "yol": escape(yol), "marka_ad": escape(self.marka),
+            "alternatifler": alternatifler(alan, yollar, self.diller), "og_locale": escape(self.diller.locale[dil]),
             "atla_etiketi": self.ui("atla", dil), "menu_etiketi": self.ui("menu", dil),
-            "ana_yol": escape(self.onek[dil]), "menu_ogeleri": self._menu(dil, yol if aktif is None else aktif),
-            "es_yol": escape(yol_en if dil == "tr" else yol_tr), "es_dil": es_dil,
-            "es_dil_adi": self.ui("dil_adi", es_dil), "altbilgi": escape(str(self.site["altbilgi"][dil])),
-            "gizlilik_yol": escape(self._yol("gizlilik", dil)), "gizlilik_etiketi": escape(str(gizlilik["etiket"][dil])),
-            "ozet_meta": "", "ek_bas": "", **alanlar,
+            "ana_yol": escape(self.diller.onek[dil]), "menu_ogeleri": self._menu(dil, yol if aktif is None else aktif),
+            "dil_secici": "\n    ".join(
+                f'<a class="dil-sec" href="{escape(yollar[d])}" hreflang="{d}" lang="{d}">{self.ui("dil_adi", d)}</a>'
+                for d in self.diller.kodlar if d != dil),
+            "altbilgi": escape(str(altbilgi[dil])), "altbilgi_yol": escape(self._yol(bag_kimlik, dil)),
+            "altbilgi_etiketi": escape(str(bag["etiket"][dil])), "ozet_meta": "", "ek_bas": "", **alanlar,
         }
 
         def koy(m: re.Match[str]) -> str:
@@ -112,14 +124,14 @@ class _Uretici:
             return degerler[m.group(1)]
         return re.sub(r"\n[ \t]*(?=\n)", "", _ALAN.sub(koy, self.sablon))  # boş yuvaların satırları
 
-    def _cift(self, s: Sayfa) -> tuple[str, str]:
-        es = self.sayfalar[self.esler[s.ad]]
-        return (s.yol, es.yol) if s.dil == "tr" else (es.yol, s.yol)
+    def _yollar(self, s: Sayfa) -> dict[str, str]:
+        """Sayfanın eş grubu: beyanlı her dil → URL yolu (eksik dil iskeletle tamamlanmıştır)."""
+        return {d: self.sayfalar[ad].yol for d, ad in self.gruplar[s.ad].items()}
 
     def _sayfa_html(self, s: Sayfa) -> str:
         fm, dil = s.fm, s.dil
         baslik = str(fm.get("baslik") or "")
-        tam = baslik if "baios" in baslik else f"{baslik} — baios"  # build_site.py başlık kuralı
+        tam = baslik if self.marka in baslik else f"{baslik} — {self.marka}"  # build_site.py başlık kuralı
         ozet = str(fm.get("ozet") or "")
         ozet_meta = (f'<meta name="description" content="{escape(ozet)}">\n'
                      f'<meta property="og:description" content="{escape(ozet)}">') if ozet else ""
@@ -136,18 +148,17 @@ class _Uretici:
         bas = (f'<section class="kahraman" aria-labelledby="baslik">\n{h1}\n{blok}\n'
                f'<div class="cekirdek" aria-hidden="true"></div>\n</section>') if ana else f"{h1}\n{blok}"
         govde = bas + "\n" + cevir(s.govde, kanca, bolumle=ana, kullanilan={"icerik", "baslik"})
-        yol_tr, yol_en = self._cift(s)
-        return self._kabuk(dil, s.yol, yol_tr, yol_en, {
+        return self._kabuk(dil, s.yol, self._yollar(s), {
             "tam_baslik": escape(tam), "baslik": escape(baslik), "ozet_meta": ozet_meta, "govde": govde})
 
     def _yonlendirme_html(self, y: dict[str, Any]) -> str:
-        hedef, dil = str(y.get("hedef") or ""), str(y.get("dil") or "tr")
+        hedef, dil = str(y.get("hedef") or ""), str(y.get("dil") or self.diller.varsayilan)
         if hedef.startswith(("http://", "https://")):
             raise UretHatasi(f"yönlendirme {y.get('kaynak_yol')!r}: dış hedef bu dilimde desteklenmez")
         hedef_sayfa = self.yol_sayfa.get(hedef)
-        yol_tr, yol_en = self._cift(hedef_sayfa) if hedef_sayfa else (hedef, hedef)
+        yollar = self._yollar(hedef_sayfa) if hedef_sayfa else {d: hedef for d in self.diller.kodlar}
         tasindi, h = self.ui("tasindi", dil), escape(hedef)
-        return self._kabuk(dil, hedef, yol_tr, yol_en, {
+        return self._kabuk(dil, hedef, yollar, {
             "tam_baslik": tasindi, "baslik": tasindi,
             "ek_bas": f'<meta http-equiv="refresh" content="0; url={h}">\n<meta name="robots" content="noindex">',
             "govde": f'<h1 id="baslik">{tasindi}</h1>\n<p><a class="blok" href="{h}">{h}</a></p>'}, aktif="")
@@ -169,6 +180,20 @@ class _Uretici:
         ekle("tema/stil.css", (kok / "tema/stil.css").read_text(encoding="utf-8"))
         ekle(ISARET, "")
         return cikti
+
+
+def _veri(kok: Path, goreli: str) -> dict[str, Any] | None:
+    """İsteğe bağlı veri dosyası (Karar 5): yoksa ``None``; varsa ayrıştırılmış eşleme."""
+    try:
+        return yaml_oku((kok / goreli).read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return None
+
+
+def alternatifler(alan: str, yollar: dict[str, str], diller: Diller) -> str:
+    """``hreflang`` satırları: beyanlı diller ``site.yaml`` sırasıyla + ``x-default`` (varsayılan dil)."""
+    hedefler = [(d, yollar[d]) for d in diller.kodlar] + [("x-default", yollar[diller.varsayilan])]
+    return "\n".join(f'<link rel="alternate" hreflang="{d}" href="https://{alan}{escape(y)}">' for d, y in hedefler)
 
 
 def _temizle(kok: Path, cikti: Path) -> None:
@@ -201,7 +226,7 @@ def main(argv: list[str]) -> int:
     cikti = Path(argv[2]).resolve() if len(argv) > 2 else kok / "_cikti"
     try:
         yazilan = uret(kok, cikti)
-    except (UretHatasi, SemaHatasi, MdHatasi, OSError, KeyError) as hata:
+    except (UretHatasi, SemaHatasi, MdHatasi, DilHatasi, OSError, KeyError) as hata:
         print(f"HATA {hata}")
         return 1
     print("\n".join(f"  ✓ {g}" for g in yazilan) + f"\n{len(yazilan)} dosya → {cikti} (yayın yok)")

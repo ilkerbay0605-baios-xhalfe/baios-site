@@ -1,9 +1,10 @@
 """baios.dev içerik ağacı şema denetimi (km-074 iskelet-1; CMS-1 a motorunun ilk taşı, HTML üretmez).
 
 Kullanım: ``python3 araclar/icerik_dogrula.py [KOK]`` — hata yoksa rc=0, varsa her hatayı basar, rc=1.
-Denetler: ön bilgi zorunlu alanları · durum/dil değerleri · TR↔EN eşi (``eslesik`` öteki dilde,
-karşılıklı, aynı ``kimlik``, yol normalize; yoksa ``durum: istenecek``) · ``kaynak`` boş değil, öğeleri boş olmayan
-dizgi · yönlendirme hedefi var · veri/site YAML'leri ayrışır. YAML alt kümesi: ``yaml_alt`` modülü.
+Denetler: ön bilgi zorunlu alanları · durum/dil değerleri (dil kümesi ``site.yaml diller[]``, ``dil.py``) ·
+diller arası eş (``eslesik`` öteki beyanlı dilde, karşılıklı, aynı ``kimlik``, yol normalize; yoksa ``durum:
+istenecek``; tek dilli sitede ``eslesik`` istenmez) · ``kaynak`` boş değil, öğeleri boş olmayan dizgi ·
+yönlendirme hedefi var · veri/site YAML'leri ayrışır (``veri/*.yaml`` yoksa boş). YAML alt kümesi: ``yaml_alt``.
 """
 from __future__ import annotations
 
@@ -12,31 +13,28 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from dil import DilHatasi, Diller
 from yaml_alt import SemaHatasi, on_bilgi, yaml_oku
 
-ZORUNLU = ("kimlik", "dil", "slug", "baslik", "durum", "kaynak", "eslesik")
+ZORUNLU = ("kimlik", "dil", "slug", "baslik", "durum", "kaynak", "eslesik")  # eslesik yalnız ≥2 dilde
 DURUMLAR = {"taslak", "istenecek", "onayli", "yayinda"}
-DILLER = {"tr", "en"}
 BEKLEYEN = {"W1-bekler", "istenecek"}
-
-
-def sayfa_yolu(goreli: Path) -> str:
-    """``tr/gizlilik.md`` → ``/gizlilik/``; ``en/index.md`` → ``/en/``; 404 → ``…/404.html``."""
-    onek = "/" if goreli.parts[0] == "tr" else "/en/"
-    govde = Path(*goreli.parts[1:]).with_suffix("")
-    if govde.name == "404":
-        return f"{onek}404.html"
-    return onek if govde.name == "index" else f"{onek}{govde.as_posix()}/"
+VERI_YOKSA_BOS = ("veri/urunler.yaml", "veri/yonlendirmeler.yaml")  # Karar 5: kart/yönlendirme verisi isteğe bağlı
 
 
 def _bos(deger: Any) -> bool:
     return deger in (None, "", [], {})
 
 
+def es_yollari(fm: dict[str, Any]) -> list[str]:
+    """``eslesik`` normalize (G10): ``en/../tr/404.md`` → ``tr/404.md``; dizgi ya da (≥3 dilde) liste; boşsa ``[]``."""
+    ham = fm.get("eslesik")
+    return [posixpath.normpath(str(x)) for x in (ham if isinstance(ham, list) else [ham]) if x]
+
+
 def es_yolu(fm: dict[str, Any]) -> str:
-    """``eslesik`` normalize (G10): ``en/../tr/404.md`` → ``tr/404.md``; boşsa ``""``."""
-    ham = str(fm.get("eslesik") or "")
-    return posixpath.normpath(ham) if ham else ""
+    """İlk normalize eş yolu; boşsa ``""`` (iki dilli sitenin tek eşi)."""
+    return (es_yollari(fm) or [""])[0]
 
 
 def _dizgi_listesi(deger: Any) -> bool:
@@ -48,6 +46,12 @@ def denetle(kok: Path) -> tuple[list[str], int]:
     """İçerik ağacını denetler; (hatalar, istenecek öğe sayısı) döner."""
     hatalar: list[str] = []
     istenecek = 0
+    site = _yaml(kok, "site.yaml", hatalar)
+    try:
+        diller = Diller.site(site)
+    except DilHatasi as hata:
+        return hatalar + [str(hata)], 0
+    zorunlu = ZORUNLU if diller.cok else tuple(a for a in ZORUNLU if a != "eslesik")
     sayfalar: dict[str, dict[str, Any]] = {}
     for yol in sorted((kok / "icerik").rglob("*.md")):
         ad = yol.relative_to(kok / "icerik").as_posix()
@@ -56,9 +60,9 @@ def denetle(kok: Path) -> tuple[list[str], int]:
         except (SemaHatasi, UnicodeDecodeError) as hata:
             hatalar.append(f"{ad}: {hata}")
     for ad, fm in sayfalar.items():
-        eksik = [a for a in ZORUNLU if a not in fm or (a != "eslesik" and _bos(fm[a]))]
+        eksik = [a for a in zorunlu if a not in fm or (a != "eslesik" and _bos(fm[a]))]
         hatalar += [f"{ad}: zorunlu alan eksik/boş: {a}" for a in eksik]
-        if fm.get("dil") not in DILLER or fm.get("dil") != ad.split("/")[0]:
+        if fm.get("dil") not in diller.kodlar or fm.get("dil") != ad.split("/")[0]:
             hatalar.append(f"{ad}: dil {fm.get('dil')!r} dizinle uyumsuz")
         if fm.get("durum") not in DURUMLAR:
             hatalar.append(f"{ad}: geçersiz durum {fm.get('durum')!r}")
@@ -74,37 +78,41 @@ def denetle(kok: Path) -> tuple[list[str], int]:
             hatalar.append(f"{ad}: kaynak/istenecek listesinde boş öğe")
         if fm.get("durum") == "istenecek" and _bos(fm.get("istenecek")):
             hatalar.append(f"{ad}: durum istenecek ama istenecek listesi boş")
-        hatalar += _es_hatalari(ad, fm, sayfalar)
-    yollar = {sayfa_yolu(Path(ad)) for ad in sayfalar}
+        hatalar += _es_hatalari(ad, fm, sayfalar, diller) if diller.cok else []
+    yollar = {diller.sayfa_yolu(Path(ad)) for ad in sayfalar if ad.split("/")[0] in diller.onek}
     kimlikler = {fm.get("kimlik") for fm in sayfalar.values()}
-    veri_hata, veri_ist = _veri_denetle(kok, yollar, kimlikler)
+    veri_hata, veri_ist = _veri_denetle(kok, site, yollar, kimlikler)
     return hatalar + veri_hata, istenecek + veri_ist
 
 
-def _es_hatalari(ad: str, fm: dict[str, Any], sayfalar: dict[str, dict[str, Any]]) -> list[str]:
-    """Eş kuralı: beyanlı eş öteki dilde olmalı (öz-eş / TR↔TR RED, ``durum``dan bağımsız);
-    eş karşılıklı (``eşin eslesik`` = bu sayfa) ve aynı ``kimlik``te olmalı — eş yoksa yalnız
-    ``durum: istenecek`` tolere edilir."""
-    es_ad = es_yolu(fm)
-    kendi, es_dil = ad.split("/")[0], es_ad.split("/")[0]
-    if es_ad and (es_dil == kendi or es_dil not in DILLER):
-        return [f"{ad}: TR↔EN eşi öteki dilde değil: {es_ad!r}"]
-    es = sayfalar.get(es_ad)
-    if es is None or es_yolu(es) != ad or es.get("kimlik") != fm.get("kimlik"):
-        if fm.get("durum") != "istenecek":
-            return [f"{ad}: TR↔EN eşi yok/tutarsız: {es_ad!r}"]
+def _es_hatalari(ad: str, fm: dict[str, Any], sayfalar: dict[str, dict[str, Any]], diller: Diller) -> list[str]:
+    """Eş kuralı (≥2 dil): her beyanlı eş başka beyanlı dilde, diller tekrarsız (öz-eş / TR↔TR RED, ``durum``dan
+    bağımsız); eş karşılıklı (eşin ``eslesik``i bu sayfayı içerir) ve aynı ``kimlik``te — öteki her dilde geçerli
+    eş yoksa yalnız ``durum: istenecek`` tolere edilir."""
+    hedefler = es_yollari(fm)
+    kendi, es_dilleri = ad.split("/")[0], [h.split("/")[0] for h in hedefler]
+    if any(d == kendi or d not in diller.kodlar for d in es_dilleri) or len(set(es_dilleri)) != len(es_dilleri):
+        return [f"{ad}: TR↔EN eşi öteki dilde değil: {', '.join(hedefler)!r}"]
+    gecerli = {h.split("/")[0] for h in hedefler if (es := sayfalar.get(h)) is not None
+               and ad in es_yollari(es) and es.get("kimlik") == fm.get("kimlik")}
+    if gecerli != set(diller.kodlar) - {kendi} and fm.get("durum") != "istenecek":
+        return [f"{ad}: TR↔EN eşi yok/tutarsız: {', '.join(hedefler)!r}"]
     return []
 
 
 def _yaml(kok: Path, goreli: str, hatalar: list[str]) -> dict[str, Any]:
     try:
         return yaml_oku((kok / goreli).read_text(encoding="utf-8"))
+    except FileNotFoundError as hata:
+        if goreli not in VERI_YOKSA_BOS:
+            hatalar.append(f"{goreli}: {hata}")
+        return {}
     except (OSError, SemaHatasi, UnicodeDecodeError) as hata:
         hatalar.append(f"{goreli}: {hata}")
         return {}
 
 
-def _veri_denetle(kok: Path, yollar: set[str], kimlikler: set[Any]) -> tuple[list[str], int]:
+def _veri_denetle(kok: Path, site: dict[str, Any], yollar: set[str], kimlikler: set[Any]) -> tuple[list[str], int]:
     """site.yaml + veri/*.yaml: yönlendirme hedefi, ürün kaynağı, menü kimliği, marka varlıkları."""
     hatalar: list[str] = []
     istenecek = 0
@@ -122,10 +130,11 @@ def _veri_denetle(kok: Path, yollar: set[str], kimlikler: set[Any]) -> tuple[lis
         elif not _dizgi_listesi(u.get("kaynak")):  # G9: [""] / ["  "] / [k: v]
             hatalar.append(f"ürün {u.get('kimlik')!r}: kaynak öğeleri boş olmayan dizgi olmalı")
         istenecek += sum(1 for v in (u.get("tek_cumle") or {}).values() if _bos(v))
-    site = _yaml(kok, "site.yaml", hatalar)
     hatalar += [f"site.yaml menü: sayfa yok: {m.get('kimlik')!r}"
                 for m in site.get("menu") or [] if m.get("kimlik") not in kimlikler]
     for ad, varlik in (site.get("marka") or {}).items():
+        if not isinstance(varlik, dict):
+            continue  # marka.ad (Karar 1) dizgidir; varlık değil
         if varlik.get("durum") == "istenecek":
             istenecek += 1
         elif not (kok / str(varlik.get("yol"))).exists():

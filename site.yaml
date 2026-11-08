@@ -12,9 +12,11 @@ diller:
   - kod: tr
     onek: /
     varsayilan: true
+    locale: tr_TR
   - kod: en
     onek: /en/
     varsayilan: false
+    locale: en_US
 menu:
   - kimlik: ana
     etiket: {tr: Ana sayfa, en: Home}
@@ -48,6 +50,7 @@ altbilgi:
   en: baios · 2026
   not: eski altbilgideki "Semantik İşletim Sistemi" taşınmaz (AO:§1 kısıtlar, T-1)
 marka:
+  ad: baios
   logo:
     yol: logo.png
     durum: istenecek

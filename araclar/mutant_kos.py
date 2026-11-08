@@ -42,8 +42,9 @@ class Mutant:
 
 
 MUTANTLAR: tuple[Mutant, ...] = (
-    Mutant("hreflang-sil", "tema/temel.html",
-           '<link rel="alternate" hreflang="en" href="https://{{alan_adi}}{{yol_en}}">\n', "", "cikti", "hreflang"),
+    # km-075 w2a: hreflang satırları artık uret.alternatifler'de (site.yaml diller[]); hreflang-sil/d7/p1 oraya bağlı.
+    Mutant("hreflang-sil", "araclar/uret.py", "[(d, yollar[d]) for d in diller.kodlar]",
+           "[(d, yollar[d]) for d in diller.kodlar[:1]]", "cikti", "hreflang"),
     Mutant("nojekyll-sil", "araclar/uret.py", '        ekle(ISARET, "")\n', "", "cikti", ".nojekyll"),
     Mutant("w1-uret", "araclar/uret.py", '            if y.get("durum") in BEKLEYEN:\n'
            "                continue  # W1-bekler: karar gelene kadar ÜRETİLMEZ (KR:306)\n", "", "cikti", "KR:306"),
@@ -75,9 +76,10 @@ MUTANTLAR: tuple[Mutant, ...] = (
            "cikti", "html lang", True),
     Mutant("d6-parca-yok", "icerik/tr/404.md", "[Ana sayfaya dön](/)", "[Ana sayfaya dön](/#yok)",
            "cikti", "kimliği yok", True),
-    Mutant("d7-karsilikli", "tema/temel.html", 'hreflang="en" href="https://{{alan_adi}}{{yol_en}}">',
-           'hreflang="en" href="https://{{alan_adi}}/en/">', "cikti", "karşılıklı değil", True),
-    Mutant("p1-lang-ters", "araclar/uret.py", '"dil": dil, "alan_adi"', '"dil": es_dil, "alan_adi"',
+    Mutant("d7-karsilikli", "araclar/uret.py", "[(d, yollar[d]) for d in diller.kodlar]",
+           '[(d, "/en/" if d == "en" else yollar[d]) for d in diller.kodlar]', "cikti", "karşılıklı değil", True),
+    Mutant("p1-lang-ters", "araclar/uret.py", '"dil": dil, "alan_adi"',
+           '"dil": next(d for d in self.diller.kodlar if d != dil), "alan_adi"',
            "cikti", "html lang", True),  # Ş2: geçerli değer, yanlış bağlam (TR sayfa lang="en")
 )
 

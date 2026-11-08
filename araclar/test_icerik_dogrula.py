@@ -6,10 +6,12 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any
 
 import pytest
 
 import icerik_dogrula as d
+from dil import DilHatasi, Diller
 from yaml_alt import SemaHatasi, yaml_oku
 
 KOK = Path(__file__).resolve().parent.parent
@@ -44,11 +46,35 @@ def test_yaml_alt_belirsiz_red(metin: str) -> None:
         yaml_oku(metin)
 
 
+_UC_DIL = {"diller": [{"kod": "tr", "onek": "/", "varsayilan": True, "locale": "tr_TR"},
+                      {"kod": "en", "onek": "/en/", "varsayilan": False, "locale": "en_US"},
+                      {"kod": "de", "onek": "/de/", "varsayilan": False, "locale": "de_DE"}]}
+
+
 def test_sayfa_yolu() -> None:
-    assert d.sayfa_yolu(Path("tr/index.md")) == "/"
-    assert d.sayfa_yolu(Path("en/index.md")) == "/en/"
-    assert d.sayfa_yolu(Path("tr/urunler/fabrika.md")) == "/urunler/fabrika/"
-    assert d.sayfa_yolu(Path("en/404.md")) == "/en/404.html"
+    """Önek ``site.yaml diller[].onek``'ten (km-075 w2a K3); yol → dil en uzun önekle."""
+    dl = Diller.site(yaml_oku((KOK / "site.yaml").read_text(encoding="utf-8")))
+    assert dl.sayfa_yolu(Path("tr/index.md")) == "/"
+    assert dl.sayfa_yolu(Path("en/index.md")) == "/en/"
+    assert dl.sayfa_yolu(Path("tr/urunler/fabrika.md")) == "/urunler/fabrika/"
+    assert dl.sayfa_yolu(Path("en/404.md")) == "/en/404.html"
+    uc = Diller.site(_UC_DIL)
+    assert uc.kodlar == ("tr", "en", "de") and uc.varsayilan == "tr" and uc.locale["de"] == "de_DE"
+    assert [uc.yol_dili(g) for g in ("index.html", "de/x/index.html", "en/404.html", "den/index.html")] == [
+        "tr", "de", "en", "tr"]
+
+
+@pytest.mark.parametrize(("bozma", "iz"), [
+    (lambda ds: ds.__setitem__(1, {**ds[1], "varsayilan": True}), "varsayilan"),
+    (lambda ds: ds.__setitem__(2, {**ds[2], "kod": "en"}), "tekrar"),
+    (lambda ds: ds[2].pop("locale"), "locale"),
+    (lambda ds: ds.clear(), "boş"),
+])
+def test_diller_gecersiz_red(bozma: Any, iz: str) -> None:
+    diller = [dict(x) for x in _UC_DIL["diller"]]
+    bozma(diller)
+    with pytest.raises(DilHatasi, match=iz):
+        Diller.site({"diller": diller})
 
 
 def test_gercek_agac_yesil() -> None:

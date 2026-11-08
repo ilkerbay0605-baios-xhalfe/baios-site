@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import dataclasses
+import re
 import shutil
 from html import escape
 from pathlib import Path
@@ -17,11 +18,13 @@ import kontrast
 import mutant_kos
 import uret
 from kaskad import KaskadHatasi, kaskad_hatalari
+from dil import Diller
 from md_alt import MdHatasi, cevir
-from sayfa_model import UretHatasi, dosya_yolu
+from sayfa_model import Sayfa, UretHatasi, dosya_yolu, esleri_kur
 from yaml_alt import yaml_oku
 
 KOK = Path(__file__).resolve().parent.parent
+FIKSTUR = Path(__file__).resolve().parent / "test_fikstur" / "tek_dil"  # Karar 6: tek dil, başka marka, veri yok
 SAYFALAR = {  # üretilen HTML sayfaları (14 içerik + 2 yönlendirme); W1-bekler callback YOK
     "404.html", "danismanlik/index.html", "gizlilik/index.html", "hakkinda/index.html", "index.html",
     "urunler/fabrika/index.html", "urunler/kontrol-merkezi/index.html", "en/404.html",
@@ -53,6 +56,10 @@ def _hazirlaniyor(kok: Path, dil: str) -> str:
     return escape(str(yaml_oku((kok / "site.yaml").read_text(encoding="utf-8"))["arayuz"]["hazirlaniyor"][dil]))
 
 
+def _diller(kok: Path) -> Diller:
+    return Diller.site(yaml_oku((kok / "site.yaml").read_text(encoding="utf-8")))
+
+
 def _agac_baytlari(kok: Path) -> dict[str, bytes]:
     return {p.relative_to(kok).as_posix(): p.read_bytes() for p in sorted(kok.rglob("*")) if p.is_file()}
 
@@ -79,7 +86,7 @@ def test_her_tr_sayfasinin_en_esi_var(cikti: Path) -> None:
     for md in sorted((KOK / "icerik" / "tr").rglob("*.md")):
         fm = icerik_dogrula.on_bilgi(md)
         es = icerik_dogrula.es_yolu(fm) or f"en/{md.relative_to(KOK / 'icerik' / 'tr').as_posix()}"
-        assert (cikti / dosya_yolu(icerik_dogrula.sayfa_yolu(Path(es)))).is_file(), md.name
+        assert (cikti / dosya_yolu(_diller(KOK).sayfa_yolu(Path(es)))).is_file(), md.name
 
 
 def test_es_yoksa_istenecek_iskeleti_uretilir(agac: Path, tmp_path: Path) -> None:
@@ -101,7 +108,7 @@ def test_cikti_denetimi_temiz(cikti: Path) -> None:
 def test_istenecek_sayfalari_hazirlaniyor_iskeleti(cikti: Path) -> None:
     for md in sorted((KOK / "icerik").rglob("*.md")):
         fm = icerik_dogrula.on_bilgi(md)
-        sayfa = (cikti / dosya_yolu(icerik_dogrula.sayfa_yolu(md.relative_to(KOK / "icerik")))).read_text("utf-8")
+        sayfa = (cikti / dosya_yolu(_diller(KOK).sayfa_yolu(md.relative_to(KOK / "icerik")))).read_text("utf-8")
         hazir = _hazirlaniyor(KOK, fm["dil"])
         assert (hazir in sayfa) == (fm["durum"] == "istenecek"), md.name
         for oge in fm.get("istenecek") or []:
@@ -191,3 +198,94 @@ def test_kaskad_ata_zemini(ek_css: str, html: str, hata: str) -> None:
 def test_kaskad_desteklenmeyen_red(ek_css: str) -> None:
     with pytest.raises(KaskadHatasi):
         kaskad_hatalari(_CSS + ek_css, {"t.html": "<body><p>x</p></body>"})
+
+
+# --- km-075 w2a: motor site.yaml ile parametrik (Kararlar 1-6) ---
+@pytest.fixture
+def tek_dil(tmp_path: Path) -> Path:
+    """Tek-dilli fikstürün tmp kopyası + gerçek tema (tema yolu YT #17; fikstürde ``veri/`` YOK)."""
+    kok = tmp_path / "tek_dil"
+    shutil.copytree(FIKSTUR, kok)
+    shutil.copytree(KOK / "tema", kok / "tema")
+    return kok
+
+
+def _hreflang(html: str) -> list[str]:
+    return sorted(re.findall(r'<link rel="alternate" hreflang="([^"]+)"', html))
+
+
+def test_tek_dil_uretilir_ve_denetimden_gecer(tek_dil: Path, tmp_path: Path) -> None:
+    """K3/K5/K6: veri/ yokken rc=0; hreflang yalnız tr + x-default; eslesik istenmez; denetçiler temiz."""
+    hedef = tmp_path / "c"
+    assert uret.main(["uret", str(tek_dil), str(hedef)]) == 0
+    assert {p.relative_to(hedef).as_posix() for p in hedef.rglob("*.html")} == {"index.html", "kunye/index.html"}
+    for ad in ("index.html", "kunye/index.html"):
+        html = (hedef / ad).read_text(encoding="utf-8")
+        assert _hreflang(html) == ["tr", "x-default"], ad
+        assert 'class="dil-sec"' not in html and "baios" not in html, ad
+    assert icerik_dogrula.denetle(tek_dil)[0] == []
+    assert cikti_denetle.denetle(hedef, tek_dil) == []
+    assert kontrast.main(["kontrast", str(hedef)]) == 0
+
+
+def test_tek_dil_marka_alan_locale_altbilgi(tek_dil: Path, tmp_path: Path) -> None:
+    """K1 marka.ad · K2 alan_adi · K3 diller[].locale (eski sabit tabloda olmayan değer) · K4 baglanti_kimlik."""
+    uret.uret(tek_dil, tmp_path / "c")
+    html = (tmp_path / "c" / "kunye" / "index.html").read_text(encoding="utf-8")
+    assert "<title>Künye — ornek</title>" in html and '<a class="marka" href="/">ornek</a>' in html
+    assert '<link rel="canonical" href="https://ornek.test/kunye/">' in html
+    assert '<link rel="alternate" hreflang="x-default" href="https://ornek.test/kunye/">' in html
+    assert '<meta property="og:locale" content="tr_CY">' in html
+    assert 'ornek · 2026 · <a href="/kunye/">Künye</a>' in html
+
+
+def test_tek_dilde_fazla_hreflang_kirmizi(tek_dil: Path, tmp_path: Path) -> None:
+    """Mutasyon bekçisi: tek dilli çıktıya ``en`` alternate eklenirse cikti_denetle RED."""
+    hedef = tmp_path / "c"
+    uret.uret(tek_dil, hedef)
+    sayfa = hedef / "index.html"
+    html = sayfa.read_text(encoding="utf-8")
+    ek = '<link rel="alternate" hreflang="en" href="https://ornek.test/">\n'
+    sayfa.write_text(html.replace("<link rel=\"canonical\"", ek + "<link rel=\"canonical\"", 1), encoding="utf-8")
+    assert any("hreflang kümesi" in h for h in cikti_denetle.denetle(hedef, tek_dil))
+
+
+def test_marka_ve_alan_site_yamldan(agac: Path, tmp_path: Path) -> None:
+    """K1: ``marka.ad: xhalfe`` → başlıklarda "— xhalfe" · K2: başka alan adında mutlak iç bağlantı denetlenir."""
+    site = agac / "site.yaml"
+    metin = site.read_text(encoding="utf-8").replace("alan_adi: baios.dev", "alan_adi: ornek.dev", 1)
+    site.write_text(metin.replace("  ad: baios\n", "  ad: xhalfe\n", 1), encoding="utf-8")
+    hedef = tmp_path / "c"
+    uret.uret(agac, hedef)
+    html = (hedef / "hakkinda" / "index.html").read_text(encoding="utf-8")
+    assert " — xhalfe</title>" in html and '<a class="marka" href="/">xhalfe</a>' in html
+    assert '<link rel="canonical" href="https://ornek.dev/hakkinda/">' in html
+    assert cikti_denetle.denetle(hedef, agac) == []
+    sayfa = hedef / "index.html"
+    sayfa.write_text(sayfa.read_text(encoding="utf-8").replace(
+        'href="https://ornek.dev/"', 'href="https://ornek.dev/yok/"', 1), encoding="utf-8")
+    assert any("kırık bağlantı 'https://ornek.dev/yok/'" in h for h in cikti_denetle.denetle(hedef, agac))
+
+
+def test_kart_kancasi_verisiz_red(tek_dil: Path, tmp_path: Path) -> None:
+    """K5: ``veri/urunler.yaml`` yokken ``kartlar`` kancası açık hata verir (sessiz boş liste değil)."""
+    yol = tek_dil / "icerik" / "tr" / "index.md"
+    yol.write_text(yol.read_text(encoding="utf-8") + "\n<!-- kartlar -->\n", encoding="utf-8")
+    with pytest.raises(UretHatasi, match="veri/urunler.yaml"):
+        uret.uret(tek_dil, tmp_path / "c")
+
+
+def test_uc_dil_es_grubu_ve_iskelet() -> None:
+    """K3 (1..n): ``eslesik`` listesiyle üç dilli tam grup; eşsiz sayfa her eksik dilde iskelet alır."""
+    dl = Diller.site({"diller": [{"kod": k, "onek": o, "varsayilan": k == "tr", "locale": f"{k}_X"}
+                                 for k, o in (("tr", "/"), ("en", "/en/"), ("de", "/de/"))]})
+    fm = {"kimlik": "a", "durum": "taslak"}
+    sayfalar = {ad: Sayfa(ad, {**fm, "eslesik": [e for e in ("tr/a.md", "en/a.md", "de/a.md") if e != ad]}, "",
+                          dl.sayfa_yolu(Path(ad))) for ad in ("tr/a.md", "en/a.md", "de/a.md")}
+    sayfalar["tr/b.md"] = Sayfa("tr/b.md", {"kimlik": "b", "durum": "istenecek"}, "", "/b/")
+    tum, gruplar = esleri_kur(sayfalar, dl)
+    assert gruplar["en/a.md"] == {"de": "de/a.md", "en": "en/a.md", "tr": "tr/a.md"}
+    assert gruplar["tr/b.md"] == {"tr": "tr/b.md", "en": "en/b.md", "de": "de/b.md"}
+    assert tum["de/b.md"].yol == "/de/b/" and tum["de/b.md"].fm["durum"] == "istenecek"
+    assert "<link rel=\"alternate\" hreflang=\"de\" href=\"https://x.test/de/a/\">" in uret.alternatifler(
+        "x.test", {d: tum[a].yol for d, a in gruplar["tr/a.md"].items()}, dl)

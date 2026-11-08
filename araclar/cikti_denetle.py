@@ -1,11 +1,12 @@
 """Üretilen ``_cikti/`` ağacının yapı denetimi (km-074 motor-1; yayın öncesi bekçi, stdlib).
 
 Kullanım: ``python3 araclar/cikti_denetle.py [CIKTI] [KOK]`` — hata yoksa rc=0, varsa her hatayı basar, rc=1.
-Her HTML sayfası: ``<html lang>`` = sayfanın dili (``en/`` altı en, değilse tr; Ş2) · ``hreflang`` tam
-olarak {tr, en, x-default}, ``en``/``tr`` öbeği karşılıklı (A'nın en'i B ise B'nin tr'si A) · tek ``<h1>``
+Site bilgisi ``KOK/site.yaml``'dan (km-075 w2a): ``alan_adi`` · ``diller[]`` (``dil.py``).
+Her HTML sayfası: ``<html lang>`` = sayfanın dili (en uzun eşleşen dil öneki; Ş2) · ``hreflang`` tam
+olarak beyanlı diller + x-default, dil öbeği karşılıklı (A'nın en'i B ise B'nin tr'si A) · tek ``<h1>``
 · header/nav/main/footer birer kez · ilk odaklanabilir öğe ``a.atla → #icerik`` ve ``main#icerik`` · tek stil bağı ``/tema/stil.css`` · satır içi
 stil yok (Ş4, ``test_prototip.SATIR_ICI`` ile aynı desen). Bütün iç bağlantılar (``href``/``src``,
-``https://baios.dev/…`` canonical/alternate, meta-refresh ``url=``, ``#parça``) çıktıda bir dosyaya ve
+``https://<alan_adi>/…`` canonical/alternate, meta-refresh ``url=``, ``#parça``) çıktıda bir dosyaya ve
 varsa kimliğe çözülür; boş ``href`` kırıktır. Ağaç: ``.nojekyll`` var · ``W1-bekler`` yönlendirme yolu YOK.
 """
 from __future__ import annotations
@@ -16,10 +17,10 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from dil import DilHatasi, Diller
 from icerik_dogrula import BEKLEYEN
 from yaml_alt import SemaHatasi, yaml_oku
 
-ALAN = "https://baios.dev"
 SATIR_ICI = re.compile(r"<style\b|(?<![\w-])style\s*=", re.I)
 ODAKLANIR = {"a", "button", "input", "select", "textarea"}
 BOLGELER = ("header", "nav", "main", "footer")
@@ -66,13 +67,14 @@ def _sayfa_yolu(goreli: str) -> str:
     return "/" + goreli
 
 
-def sayfa_dili(goreli: str) -> str:
-    """Sayfanın kendi dili, yolundan: ``en/`` altı → ``en``, değilse ``tr`` (yönlendirme de yolunun dili)."""
-    return "en" if goreli.startswith("en/") else "tr"
-
-
-def denetle(cikti: Path, kok: Path | None = None) -> list[str]:
-    """Çıktı ağacını denetler; hata satırları döner (boş = geçti)."""
+def denetle(cikti: Path, kok: Path) -> list[str]:
+    """Çıktı ağacını ``kok/site.yaml`` beyanına göre denetler; hata satırları döner (boş = geçti)."""
+    try:
+        site = yaml_oku((kok / "site.yaml").read_text(encoding="utf-8"))
+        diller = Diller.site(site)
+        alan = f"https://{site['alan_adi']}"
+    except (OSError, SemaHatasi, DilHatasi, KeyError) as hata:
+        return [f"site.yaml okunamadı: {hata}"]
     hatalar: list[str] = []
     if not (cikti / ".nojekyll").is_file():
         hatalar.append(".nojekyll yok (O1: Pages Jekyll işlemesi kapatılmalı)")
@@ -88,13 +90,13 @@ def denetle(cikti: Path, kok: Path | None = None) -> list[str]:
         if SATIR_ICI.search(html):
             hatalar.append(f"{yer} satır içi stil (Ş4)")
         dil = next((o.get("lang") for t, o in etiket if t == "html"), None)
-        if dil != (beklenen := sayfa_dili(ad)):
+        if dil != (beklenen := diller.yol_dili(ad)):
             hatalar.append(f"{yer} html lang {dil!r} (sayfanın dili {beklenen!r})")
         alt = {o.get("hreflang", ""): o.get("href", "") for t, o in etiket
                if t == "link" and o.get("rel") == "alternate"}
-        if sorted(alt) != ["en", "tr", "x-default"] or len(alt) != sum(
+        if sorted(alt) != (kume := sorted([*diller.kodlar, "x-default"])) or len(alt) != sum(
                 1 for t, o in etiket if t == "link" and o.get("rel") == "alternate"):
-            hatalar.append(f"{yer} hreflang kümesi {sorted(alt)} (beklenen en, tr, x-default)")
+            hatalar.append(f"{yer} hreflang kümesi {sorted(alt)} (beklenen {', '.join(kume)})")
         alternatif[ad] = alt
         adlar = [t for t, _ in etiket]
         if adlar.count("h1") != 1:
@@ -107,18 +109,18 @@ def denetle(cikti: Path, kok: Path | None = None) -> list[str]:
         if stiller != ["/tema/stil.css"]:
             hatalar.append(f"{yer} stil bağları {stiller}")
         for url in _baglantilar(etiket):
-            if (h := _kirik(cikti, ad, url, kimlikler)) is not None:
+            if (h := _kirik(cikti, ad, url, kimlikler, alan)) is not None:
                 hatalar.append(f"{yer} kırık bağlantı {url!r} ({h})")
-    hatalar += _karsilikli(alternatif)
+    hatalar += _karsilikli(alternatif, alan, diller)
     return hatalar + _w1_yok(cikti, kok)
 
 
-def _kirik(cikti: Path, ad: str, url: str, kimlikler: dict[str, set[str]]) -> str | None:
+def _kirik(cikti: Path, ad: str, url: str, kimlikler: dict[str, set[str]], alan: str) -> str | None:
     """İç bağlantı çözülmüyorsa neden; dış bağlantı ya da çözülürse None."""
     if not url.strip():
         return "boş"
-    if url.startswith(ALAN):
-        url = url[len(ALAN):] or "/"
+    if url.startswith(alan):
+        url = url[len(alan):] or "/"
     parca = urlsplit(url)
     if parca.scheme or parca.netloc:
         return None if parca.scheme in ("https", "mailto") else f"şema {parca.scheme!r}"
@@ -132,33 +134,33 @@ def _kirik(cikti: Path, ad: str, url: str, kimlikler: dict[str, set[str]]) -> st
     return None
 
 
-def _karsilikli(alternatif: dict[str, dict[str, str]]) -> list[str]:
-    """``hreflang`` öbeği: her sayfanın tr/en hedefleri, o hedeflerde aynı öbeği göstermeli."""
+def _karsilikli(alternatif: dict[str, dict[str, str]], alan: str, diller: Diller) -> list[str]:
+    """``hreflang`` öbeği: her sayfanın dil hedefleri, o hedeflerde aynı öbeği göstermeli."""
     hatalar = []
     for ad, alt in sorted(alternatif.items()):
         kendi = _sayfa_yolu(ad)
-        oz = {d: u.removeprefix(ALAN) for d, u in alt.items()}
-        if kendi not in (oz.get("tr"), oz.get("en")) and not _yonlendirme(ad, alternatif):
+        oz = {d: u.removeprefix(alan) for d, u in alt.items()}
+        if kendi not in (oz.get(d) for d in diller.kodlar) and not _yonlendirme(ad, alternatif, alan, diller):
             hatalar.append(f"{ad}: hreflang öbeği sayfanın kendisini içermiyor")
-        for dil in ("tr", "en"):
+        for dil in diller.kodlar:
             es = alternatif.get(yol_dosyasi(Path(), oz.get(dil, "")).as_posix())
-            if es is not None and {d: u.removeprefix(ALAN) for d, u in es.items() if d != "x-default"} != {
+            if es is not None and {d: u.removeprefix(alan) for d, u in es.items() if d != "x-default"} != {
                     d: u for d, u in oz.items() if d != "x-default"}:
                 hatalar.append(f"{ad}: hreflang {dil} eşi karşılıklı değil ({oz.get(dil)})")
     return hatalar
 
 
-def _yonlendirme(ad: str, alternatif: dict[str, dict[str, str]]) -> bool:
+def _yonlendirme(ad: str, alternatif: dict[str, dict[str, str]], alan: str, diller: Diller) -> bool:
     """Yönlendirme sayfası öbeği hedefinkini taşır (kendini değil); hedef öbekte kayıtlı mı."""
-    hedef = alternatif[ad].get("tr", "").removeprefix(ALAN)
+    hedef = alternatif[ad].get(diller.varsayilan, "").removeprefix(alan)
     return yol_dosyasi(Path(), hedef).as_posix() in alternatif and hedef != _sayfa_yolu(ad)
 
 
-def _w1_yok(cikti: Path, kok: Path | None) -> list[str]:
-    if kok is None:
-        return []
+def _w1_yok(cikti: Path, kok: Path) -> list[str]:
     try:
         veri = yaml_oku((kok / "veri" / "yonlendirmeler.yaml").read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return []  # Karar 5: yönlendirme verisi isteğe bağlı
     except (OSError, SemaHatasi) as hata:
         return [f"veri/yonlendirmeler.yaml okunamadı: {hata}"]
     return [f"{y['kaynak_yol']}: durum {y.get('durum')} ama çıktıda üretilmiş (KR:306)"

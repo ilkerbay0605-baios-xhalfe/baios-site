@@ -1,0 +1,23 @@
+# Tek-dilli, farklı markalı fikstür (km-075 w2a Karar 6): motor genelliği bekçisi (araclar/test_uret.py).
+# Tema bilinçli yok — test anında KOK/tema kopyalanır (tema yolu YT, olgu #17). veri/ yok (Karar 5).
+alan_adi: ornek.test
+diller:
+  - kod: tr
+    onek: /
+    varsayilan: true
+    locale: tr_CY
+menu:
+  - kimlik: ana
+    etiket: {tr: Ana sayfa}
+  - kimlik: kunye
+    etiket: {tr: Künye}
+arayuz:
+  atla: {tr: İçeriğe geç}
+  menu: {tr: Ana menü}
+  etiket: {tr: İstenecek}
+  hazirlaniyor: {tr: Bu sayfa hazırlanıyor.}
+altbilgi:
+  tr: ornek · 2026
+  baglanti_kimlik: kunye
+marka:
+  ad: ornek
