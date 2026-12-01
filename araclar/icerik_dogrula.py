@@ -19,7 +19,7 @@ from yaml_alt import SemaHatasi, on_bilgi, yaml_oku
 ZORUNLU = ("kimlik", "dil", "slug", "baslik", "durum", "kaynak", "eslesik")  # eslesik yalnız ≥2 dilde
 DURUMLAR = {"taslak", "istenecek", "onayli", "yayinda"}
 BEKLEYEN = {"W1-bekler", "istenecek"}
-VERI_YOKSA_BOS = ("veri/urunler.yaml", "veri/yonlendirmeler.yaml")  # Karar 5: kart/yönlendirme verisi isteğe bağlı
+VERI_YOKSA_BOS = ("veri/yonlendirmeler.yaml",)  # Karar 5: yönlendirme verisi isteğe bağlı (ürün kartları km-074'te çıktı)
 
 
 def _bos(deger: Any) -> bool:
@@ -35,11 +35,6 @@ def es_yollari(fm: dict[str, Any]) -> list[str]:
 def es_yolu(fm: dict[str, Any]) -> str:
     """İlk normalize eş yolu; boşsa ``""`` (iki dilli sitenin tek eşi)."""
     return (es_yollari(fm) or [""])[0]
-
-
-def _dizgi_listesi(deger: Any) -> bool:
-    """Boş olmayan, öğeleri boş olmayan dizgi olan liste mi (sayfa + ürün ``kaynak`` ortak kuralı)."""
-    return isinstance(deger, list) and bool(deger) and all(isinstance(x, str) and x.strip() for x in deger)
 
 
 def denetle(kok: Path) -> tuple[list[str], int]:
@@ -113,7 +108,7 @@ def _yaml(kok: Path, goreli: str, hatalar: list[str]) -> dict[str, Any]:
 
 
 def _veri_denetle(kok: Path, site: dict[str, Any], yollar: set[str], kimlikler: set[Any]) -> tuple[list[str], int]:
-    """site.yaml + veri/*.yaml: yönlendirme hedefi, ürün kaynağı, menü kimliği, marka varlıkları."""
+    """site.yaml + veri/*.yaml: yönlendirme hedefi, menü kimliği, marka varlıkları."""
     hatalar: list[str] = []
     istenecek = 0
     for y in _yaml(kok, "veri/yonlendirmeler.yaml", hatalar).get("yonlendirmeler") or []:
@@ -124,12 +119,6 @@ def _veri_denetle(kok: Path, site: dict[str, Any], yollar: set[str], kimlikler: 
             hatalar.append(f"yönlendirme {ad!r}: hedef boş, durum {durum!r}")
         elif hedef and not hedef.startswith("https://") and hedef not in yollar:
             hatalar.append(f"yönlendirme {ad!r}: hedef sayfa yok: {hedef}")
-    for u in _yaml(kok, "veri/urunler.yaml", hatalar).get("urunler") or []:
-        if _bos(u.get("ad")) or _bos(u.get("kaynak")):
-            hatalar.append(f"ürün {u.get('kimlik')!r}: ad/kaynak boş")
-        elif not _dizgi_listesi(u.get("kaynak")):  # G9: [""] / ["  "] / [k: v]
-            hatalar.append(f"ürün {u.get('kimlik')!r}: kaynak öğeleri boş olmayan dizgi olmalı")
-        istenecek += sum(1 for v in (u.get("tek_cumle") or {}).values() if _bos(v))
     hatalar += [f"site.yaml menü: sayfa yok: {m.get('kimlik')!r}"
                 for m in site.get("menu") or [] if m.get("kimlik") not in kimlikler]
     for ad, varlik in (site.get("marka") or {}).items():

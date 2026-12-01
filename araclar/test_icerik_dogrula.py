@@ -58,6 +58,8 @@ def test_sayfa_yolu() -> None:
     assert dl.sayfa_yolu(Path("en/index.md")) == "/en/"
     assert dl.sayfa_yolu(Path("tr/urunler/fabrika.md")) == "/urunler/fabrika/"
     assert dl.sayfa_yolu(Path("en/404.md")) == "/en/404.html"
+    assert dl.sayfa_yolu(Path("tr/gizlilik.html.md")) == "/gizlilik.html"  # km-074: canlı yol korunur
+    assert dl.sayfa_yolu(Path("en/gizlilik.html.md")) == "/en/gizlilik.html"
     uc = Diller.site(_UC_DIL)
     assert uc.kodlar == ("tr", "en", "de") and uc.varsayilan == "tr" and uc.locale["de"] == "de_DE"
     assert [uc.yol_dili(g) for g in ("index.html", "de/x/index.html", "en/404.html", "den/index.html")] == [
@@ -83,26 +85,41 @@ def test_gercek_agac_yesil() -> None:
     assert istenecek > 0  # uydurma yerine istenecek işaretleri taşınır
 
 
-def test_callback_w1_bekler_bos_hedef_yesil(agac: Path) -> None:
-    metin = (agac / "veri" / "yonlendirmeler.yaml").read_text(encoding="utf-8")
-    assert "durum: W1-bekler" in metin and 'hedef: ""' in metin
+def _yonlendirme(kok: Path, hedef: str, durum: str, gerekce: str = "test") -> None:
+    """``veri/yonlendirmeler.yaml``'a tek yönlendirme yazar (gerçek liste km-074'te boş)."""
+    (kok / "veri" / "yonlendirmeler.yaml").write_text(
+        f'yonlendirmeler:\n  - kaynak_yol: /eski.html\n    hedef: "{hedef}"\n    durum: {durum}\n'
+        f'    gerekce: "{gerekce}"\n', encoding="utf-8")
+
+
+def test_w1_bekler_bos_hedef_yesil(agac: Path) -> None:
+    _yonlendirme(agac, "", "W1-bekler")
     assert d.denetle(agac)[0] == []
 
 
+@pytest.mark.parametrize(("hedef", "durum", "beklenen"), [
+    ("/yok/", "taslak", "hedef sayfa yok"),
+    ("", "taslak", "hedef boş"),
+    ("/gizlilik.html", "taslak", None),
+])
+def test_yonlendirme_hedefi(agac: Path, hedef: str, durum: str, beklenen: str | None) -> None:
+    _yonlendirme(agac, hedef, durum)
+    hatalar = d.denetle(agac)[0]
+    assert (any(beklenen in h for h in hatalar) if beklenen else hatalar == []), hatalar
+
+
 @pytest.mark.parametrize(("dosya", "eski", "yeni", "beklenen"), [
-    ("icerik/tr/danismanlik.md", "baslik: Danışmanlık\n", "", "zorunlu alan eksik/boş: baslik"),
-    ("icerik/tr/danismanlik.md", "  - kapsam - kime", "  - kapsam: kime", "dizgi olmalı"),
-    ("icerik/tr/gizlilik.md", "kaynak:\n  - EV:18-19", "kaynak:\nx:\n  - EV:18-19", "zorunlu alan eksik/boş: kaynak"),
+    ("icerik/tr/gizlilik.html.md", "baslik: Gizlilik ve Kullanım\n", "", "zorunlu alan eksik/boş: baslik"),
+    ("icerik/tr/404.md", "kaynak:\n  - AO", "kaynak:\n  - k: v\n  - AO", "dizgi olmalı"),
+    ("icerik/tr/gizlilik.html.md", "kaynak:\n  - baios", "kaynak:\nx:\n  - baios", "zorunlu alan eksik/boş: kaynak"),
     ("icerik/tr/404.md", "durum: taslak", "durum: yayinda", "onay kaynağı yok"),
     ("icerik/tr/404.md", "dil: tr", "dil: en", "dizinle uyumsuz"),
     ("icerik/tr/404.md", "eslesik: en/404.md", "eslesik: en/yok.md", "TR↔EN eşi yok"),
     ("icerik/en/404.md", "kimlik: bulunamadi", "kimlik: baska", "TR↔EN eşi yok"),
-    ("icerik/tr/index.md", "istenecek:\n  - şirket tek cümle", "x:\n  - şirket tek cümle", "istenecek listesi boş"),
+    ("icerik/tr/index.md", "durum: taslak", "durum: istenecek", "istenecek listesi boş"),
+    ("icerik/tr/gizlilik.html.md", "slug: gizlilik.html", "slug: gizlilik", "dosya adıyla uyumsuz"),
     ("icerik/tr/404.md", "slug: \"404\"", "slug: dort", "dosya adıyla uyumsuz"),
-    ("veri/yonlendirmeler.yaml", "hedef: /en/privacy/", "hedef: /en/yok/", "hedef sayfa yok"),
-    ("veri/yonlendirmeler.yaml", "durum: W1-bekler", "durum: taslak", "hedef boş"),
-    ("veri/urunler.yaml", "    ad: xhalfe\n", "", "ad/kaynak boş"),
-    ("site.yaml", "kimlik: hakkinda", "kimlik: yok", "menü: sayfa yok"),
+    ("site.yaml", "kimlik: gizlilik", "kimlik: yok", "menü: sayfa yok"),
     ("site.yaml", "yol: tema/stil.css", "yol: tema/yok.css", "dosya yok"),
 ])
 def test_bozuk_agac_red(agac: Path, dosya: str, eski: str, yeni: str, beklenen: str) -> None:
@@ -114,8 +131,10 @@ def test_bozuk_agac_red(agac: Path, dosya: str, eski: str, yeni: str, beklenen: 
 def test_en_esi_silinince_red_istenecekse_yesil(agac: Path) -> None:
     (agac / "icerik" / "en" / "404.md").unlink()
     assert any("tr/404.md: TR↔EN" in h for h in d.denetle(agac)[0])
-    (agac / "icerik" / "en" / "consulting.md").unlink()  # tr/danismanlik.md durum: istenecek
-    assert not any("danismanlik.md: TR↔EN" in h for h in d.denetle(agac)[0])
+    (agac / "icerik" / "en" / "gizlilik.html.md").unlink()
+    assert any("tr/gizlilik.html.md: TR↔EN" in h for h in d.denetle(agac)[0])
+    _degistir(agac / "icerik" / "tr" / "gizlilik.html.md", "durum: taslak", "durum: istenecek\nistenecek:\n  - EN metni")
+    assert not any("gizlilik.html.md: TR↔EN" in h for h in d.denetle(agac)[0])
 
 
 def test_on_bilgisiz_dosya_red(agac: Path) -> None:
@@ -179,19 +198,17 @@ def test_bos_kaynak_red(agac: Path, eski: str, yeni: str, beklenen: str) -> None
 
 
 def test_bos_gerekce_red(agac: Path) -> None:
-    _degistir(agac / "veri" / "yonlendirmeler.yaml", "gerekce: AO:§1 P11 (eski yol EV:21 sitemap'te)", 'gerekce: ""')
-    assert any("'/gizlilik.html': kaynak_yol/gerekce boş" in h for h in d.denetle(agac)[0])
+    _yonlendirme(agac, "/gizlilik.html", "taslak", gerekce="")
+    assert any("'/eski.html': kaynak_yol/gerekce boş" in h for h in d.denetle(agac)[0])
 
 
 def _istenecek_metinden(kok: Path) -> int:
-    """istenecek sayısını yaml_alt'tan bağımsız, düz metinden sayar (sayfa listesi + boş tek_cumle + marka)."""
+    """istenecek sayısını yaml_alt'tan bağımsız, düz metinden sayar (sayfa listesi + marka)."""
     toplam = 0
     for yol in (kok / "icerik").rglob("*.md"):
         on = yol.read_text(encoding="utf-8").split("---\n")[1]
         blok = re.search(r"^istenecek:\n((?:  - .*\n)*)", on, re.M)
         toplam += blok.group(1).count("  - ") if blok else 0
-    urun = (kok / "veri" / "urunler.yaml").read_text(encoding="utf-8")
-    toplam += sum(m.count('""') for m in re.findall(r"tek_cumle: \{(.*)\}", urun))
     site = (kok / "site.yaml").read_text(encoding="utf-8")
     return toplam + site.split("\nmarka:\n")[1].count("durum: istenecek")
 
@@ -202,32 +219,18 @@ def test_istenecek_sayaci_agactan(agac: Path) -> None:
     assert d.denetle(KOK)[1] == beklenen
     cikti = subprocess.run([sys.executable, str(Path(d.__file__)), str(KOK)], capture_output=True, text=True).stdout
     assert int(re.search(r"istenecek öğe: (\d+)", cikti).group(1)) == beklenen
-    _degistir(agac / "icerik" / "tr" / "index.md", "istenecek:\n", "istenecek:\n  - ek öğe\n")
+    _degistir(agac / "icerik" / "tr" / "index.md", "durum: taslak\n", "durum: taslak\nistenecek:\n  - ek öğe\n")
     assert d.denetle(agac)[1] == beklenen + 1 == _istenecek_metinden(agac)
-
-
-@pytest.mark.parametrize("kaynak", ['[""]', '["  "]', "[KR:291]"])
-def test_g9_urun_kaynak_bos_oge_red(agac: Path, kaynak: str) -> None:
-    """G9 (motor-1): ürün ``kaynak`` listesi boş/boşluk öğe taşıyamaz (sayfa kuralıyla aynı)."""
-    _degistir(agac / "veri" / "urunler.yaml", "    kaynak:\n      - KR:291 (ürün listesi)\n"
-              "      - KR:298 S1 (v1 = kişisel asistan) + S3 b (kur-kullan paketi; satış sonra) + S5 a\n",
-              f"    kaynak: {kaynak}\n")
-    hatalar = d.denetle(agac)[0]
-    if kaynak == "[KR:291]":
-        assert not any("urun-fabrika" in h for h in hatalar)  # dolu dizgi öğe geçer
-    else:
-        assert any("'urun-fabrika': kaynak öğeleri boş olmayan dizgi olmalı" in h for h in hatalar)
 
 
 def test_g10_es_yolu_normalize(agac: Path) -> None:
     """G10 (motor-1): ``en/../tr/…`` dil önekini aşamaz; ``en/./…`` aynı eşe çözülür."""
-    assert d.es_yolu({"eslesik": "en/./consulting.md"}) == "en/consulting.md"
-    _degistir(agac / "icerik" / "tr" / "danismanlik.md", "eslesik: en/consulting.md",
-              "eslesik: en/../tr/danismanlik.md")
-    assert any("tr/danismanlik.md: TR↔EN eşi öteki dilde değil: 'tr/danismanlik.md'" in h
+    assert d.es_yolu({"eslesik": "en/./gizlilik.html.md"}) == "en/gizlilik.html.md"
+    gz = agac / "icerik" / "tr" / "gizlilik.html.md"
+    _degistir(gz, "eslesik: en/gizlilik.html.md", "eslesik: en/../tr/gizlilik.html.md")
+    assert any("tr/gizlilik.html.md: TR↔EN eşi öteki dilde değil: 'tr/gizlilik.html.md'" in h
                for h in d.denetle(agac)[0])
-    _degistir(agac / "icerik" / "tr" / "danismanlik.md", "eslesik: en/../tr/danismanlik.md",
-              "eslesik: en/./consulting.md")
+    _degistir(gz, "eslesik: en/../tr/gizlilik.html.md", "eslesik: en/./gizlilik.html.md")
     assert d.denetle(agac)[0] == []
 
 

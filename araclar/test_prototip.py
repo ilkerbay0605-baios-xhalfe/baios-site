@@ -76,9 +76,10 @@ def test_e5_gorsel_alt_ve_dekoratif(sayfa: Path) -> None:
 
 
 def test_css_odak_hareket_hedef() -> None:
-    assert ":focus-visible" in CSS and "outline: 3px solid var(--vurgu)" in CSS  # E2
+    assert "--odak: 3px solid var(--vurgu)" in CSS and "outline: var(--odak)" in CSS  # E2 (belirteçten)
+    assert re.search(r":focus-visible\s*\{\s*outline: var\(--odak\)", CSS)
     assert "@media (prefers-reduced-motion: reduce)" in CSS and "animation: none" in CSS  # E4
-    assert CSS.count("min-height: 2.75rem") >= 2  # M3: menü + düğme ≥44px (≥24px eşiği)
+    assert "--hedef: 2.75rem" in CSS and CSS.count("min-height: var(--hedef)") >= 2  # M3: menü + düğme ≥44px
     assert "flex-wrap: wrap" in CSS and "overflow-wrap: anywhere" in CSS  # M5 + M2 yardımcı
 
 
@@ -87,7 +88,7 @@ def test_m13_atlama_odakta_gorunur() -> None:
     taban = re.search(r"\.atla\s*\{([^}]*)\}", CSS).group(1)
     odak = re.search(r"\.atla:focus\s*\{([^}]*)\}", CSS)
     assert re.search(r"\btop:\s*-", taban)
-    assert odak and re.search(r"\btop:\s*\d", odak.group(1)), "`.atla:focus { top: … }` yok"
+    assert odak and re.search(r"\btop:\s*(\d|var\(--bosluk-\d\))", odak.group(1)), "`.atla:focus { top: … }` yok"
 
 
 SATIR_ICI = re.compile(r"<style\b|(?<![\w-])style\s*=", re.IGNORECASE)

@@ -1,13 +1,12 @@
-# baios.dev site yapılandırması (km-074 iskelet-1; CMS-1 a motoru okur — motor henüz yok).
-# Biçim: araclar/icerik_dogrula.py docstring'indeki YAML alt kümesi (stdlib ayrıştırıcı).
+# baios.dev site yapılandırması (km-074; araclar/uret.py okur).
+# Biçim: araclar/yaml_alt.py docstring'indeki YAML alt kümesi (stdlib ayrıştırıcı).
 # Kaynak kısaltmaları (KM reposu): KR = docs/KARARLAR.md satırı · AO = docs/web/baios-dev/analiz_onyuz_2026-11-01.md
-#   · EV = docs/web/baios-dev/envanter_baios_site_2026-10-31.md · SC = docs/web/sanatsal_cerceve_taslak_2026-10-31.md
-#   · S = aynalar/km-posta/ekler/c9b0d302/SENTEZ_sabitleme_v1.md
+#   · EV = docs/web/baios-dev/envanter_baios_site_2026-10-31.md · BR = KM brif km-074 site dönüşü 2026-12-02
 alan_adi: baios.dev
 kaynak:
   - KR:291 (baios = şirket; baios.dev = şirket sitesi)
   - KR:307 (CMS-1 a)
-  - AO:§2 site yapılandırması
+  - BR (tek sayfa, çapalı bölümler; TR / ve EN /en/)
 diller:
   - kod: tr
     onek: /
@@ -17,44 +16,94 @@ diller:
     onek: /en/
     varsayilan: false
     locale: en_US
+# Menü: "bolum" verilen öğe sayfa içi çapaya gider (ana sayfa bölümü; aria-current almaz).
 menu:
   - kimlik: ana
-    etiket: {tr: Ana sayfa, en: Home}
-  - kimlik: urun-fabrika
-    etiket: {tr: baios fabrika, en: baios fabrika}
-  - kimlik: urun-kontrol-merkezi
-    etiket: {tr: baios kontrol merkezi, en: baios kontrol merkezi}
-  - kimlik: danismanlik
-    etiket: {tr: Danışmanlık, en: Consulting}
-  - kimlik: hakkinda
-    etiket: {tr: Hakkında, en: About}
+    bolum: nedir
+    etiket: {tr: Baios nedir, en: What is Baios}
+  - kimlik: ana
+    bolum: kontrol-merkezi
+    etiket: {tr: Kontrol Merkezi, en: Control Center}
+  - kimlik: ana
+    bolum: xhalfe
+    etiket: {tr: Xhalfe, en: Xhalfe}
+  - kimlik: ana
+    bolum: iletisim
+    etiket: {tr: İletişim, en: Contact}
   - kimlik: gizlilik
     etiket: {tr: Gizlilik, en: Privacy}
-# Arayüz dizgileri (km-074 motor-1; araclar/uret.py okur). İçerik değil, kabuk etiketi; içerik metni uydurulmaz.
+# Arayüz dizgileri (araclar/uret.py + araclar/bolumler.py okur). Kabuk ve form etiketi; içerik metni değil.
 arayuz:
   atla: {tr: İçeriğe geç, en: Skip to content}
   menu: {tr: Ana menü, en: Main menu}
   dil_adi: {tr: Türkçe, en: English}
   etiket: {tr: İstenecek, en: Pending}
   hazirlaniyor: {tr: Bu sayfa hazırlanıyor., en: This page is being prepared.}
-  tek_cumle: {tr: Tek cümle, en: One sentence}
-  urun_sayfasi: {tr: sayfası, en: page}
-  baglanti_bekler: {tr: Bağlantı kararı bekleniyor, en: Link decision pending}
   tasindi: {tr: Bu sayfa taşındı, en: This page has moved}
+  cta_erken: {tr: Erken erişim listesi, en: Early access list}
+  cta_birlikte:
+    tr: Birlikte kuralım
+    en: "Let's set it up together"
+  gorsel_alt:
+    tr: "Xhalfe ekran görüntüsü için yer tutucu; görsel henüz eklenmedi"
+    en: "Placeholder for a Xhalfe screenshot; the image has not been added yet"
+  gorsel_not:
+    tr: "Görsel yer tutucusu: Xhalfe ekran görüntüsü buraya eklenecek."
+    en: "Image placeholder: a Xhalfe screenshot will be added here."
+  form_ad: {tr: Adın, en: Your name}
+  form_eposta: {tr: E-posta adresin, en: Your e-mail address}
+  form_konu: {tr: Konu, en: Topic}
+  konu_erken: {tr: Erken erişim listesi, en: Early access list}
+  konu_birlikte:
+    tr: Birlikte kuralım
+    en: "Let's set it up together"
+  konu_diger: {tr: Diğer, en: Other}
+  form_ileti: {tr: İletin, en: Your message}
+  form_tuzak: {tr: Bu alanı boş bırak, en: Leave this field empty}
+  form_gonder: {tr: Gönder, en: Send}
+  form_kvkk:
+    tr: "Gönderdiğin ad, e-posta, konu ve ileti yalnız bu talebi yanıtlamak için kullanılır. Veri sorumlusu Baios Teknoloji Limited Şirketi'dir."
+    en: "The name, e-mail, topic and message you send are used only to answer this request. The data controller is Baios Teknoloji Limited Şirketi."
+  form_kvkk_bag: {tr: Gizlilik metni, en: Privacy notice}
+  form_basari: {tr: İletin alındı. Teşekkürler., en: Your message has been received. Thank you.}
+  form_alan:
+    tr: "Lütfen alanları kontrol et: adın, geçerli bir e-posta adresi ve iletin gerekli."
+    en: "Please check the fields: your name, a valid e-mail address and your message are required."
+  form_cok:
+    tr: "Kısa sürede çok fazla deneme yapıldı. Biraz sonra yeniden dene ya da baios@baios.dev adresine yaz."
+    en: "Too many attempts in a short time. Try again later or write to baios@baios.dev."
+  form_hata:
+    tr: "İleti gönderilemedi. Lütfen baios@baios.dev adresine e-posta ile yaz."
+    en: "The message could not be sent. Please e-mail baios@baios.dev."
+  form_bekle: {tr: Gönderiliyor…, en: Sending…}
+  form_noscript:
+    tr: "Form için JavaScript gerekiyor. Bize doğrudan e-posta ile yazabilirsin:"
+    en: "The form needs JavaScript. You can e-mail us directly:"
 iletisim:
-  genel: integrations@baios.dev
-  kvkk: gdpr@baios.dev
-  kaynak: EV:16, EV:36
+  genel: baios@baios.dev
+  kaynak: BR (yalnız baios@baios.dev ve form)
+# Form arka ucu (BR): uç henüz YOK; istemci sözleşmesi tema/form.js başında. Canlıda denenmez.
+form:
+  uc: https://form.baios.dev/ilet
+# Korunan dosyalar: canlı yayında bayt bayt aynı kalır; üretici kopyalar, cikti_denetle bayt eşitliğini denetler.
+# style.css: korunan callback sayfasının bağladığı eski stil (callback ../../../style.css).
+korunan:
+  - entegrasyon/isbasi/callback/index.html
+  - style.css
+  - robots.txt
+  - CNAME
 altbilgi:
-  tr: baios · 2026
-  en: baios · 2026
+  tr: Baios · 2026
+  en: Baios · 2026
   not: eski altbilgideki "Semantik İşletim Sistemi" taşınmaz (AO:§1 kısıtlar, T-1)
+# Kurumsal kimlik baios'tan gelecek (İlker 2026-12-02); o gelene kadar görsel GEÇİCİ. Kimlik gelince değişecekler:
+# tema/stil.css BELİRTEÇLER bölümü · aşağıdaki logo/favicon/og varlıkları · tema/temel.html .logo-yer yer tutucusu.
 marka:
-  ad: baios
+  ad: Baios
   logo:
-    yol: logo.png
+    yol: tema/logo.svg
     durum: istenecek
-    not: logo.png 512x512 tek renk (#161B22, tüm pikseller aynı) — logo içeriği yok; favicon/og bundan üretilemez
+    not: kurumsal kimlik bekleniyor; üst bantta .logo-yer yer tutucusu (boyut --logo-boyut)
   favicon:
     yol: statik/favicon.svg
     durum: istenecek
@@ -66,4 +115,4 @@ marka:
   renkler:
     yol: tema/stil.css
     durum: taslak
-    not: SC T2 paleti yalnız taslak belirteç (karar değil); kontrast araclar/kontrast.py
+    not: "geçici belirteçler (vurgu #2bb3a3 ürün belirtecine yakın); kontrast araclar/kontrast.py"

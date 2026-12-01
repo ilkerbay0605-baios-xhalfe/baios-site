@@ -53,11 +53,13 @@ class Diller:
         return len(self.kodlar) > 1
 
     def sayfa_yolu(self, goreli: Path) -> str:
-        """``tr/gizlilik.md`` → ``/gizlilik/``; ``en/index.md`` → ``/en/``; 404 → ``<önek>404.html``."""
+        """``tr/x.md`` → ``/x/``; ``en/index.md`` → ``/en/``; 404 → ``<önek>404.html``; ``tr/x.html.md`` → ``/x.html``."""
         onek = self.onek[goreli.parts[0]]
         govde = Path(*goreli.parts[1:]).with_suffix("")
         if govde.name == "404":
             return f"{onek}404.html"
+        if govde.suffix == ".html":  # ``tr/gizlilik.html.md`` → ``/gizlilik.html`` (canlıdaki yol korunur, km-074)
+            return f"{onek}{govde.as_posix()}"
         return onek if govde.name == "index" else f"{onek}{govde.as_posix()}/"
 
     def yol_dili(self, goreli: str) -> str:

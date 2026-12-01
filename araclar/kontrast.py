@@ -10,6 +10,10 @@ bir ``arayuz`` çiftinde ön plan (R4). Eşlenmemiş kullanım ya da eşik altı
 DİZİN verilirse (``python3 araclar/kontrast.py _cikti``): ``DİZİN/tema/stil.css`` tablosu + ``kaskad``
 ile çıktı HTML'inde kalıtılan renk / gerçek ata zemini denetimi (R1/R2; ``araclar/kaskad.py``).
 Eşikler: metin 4.5:1 · büyük metin 3:1 · arayüz bileşeni/odak (1.4.11) 3:1.
+İki tema (km-074 site dönüşü): ilk ``:root`` koyu temadır; ``@media (prefers-color-scheme: light) { :root { … } }``
+açık tema bloğu YALNIZ renk belirteçlerini yeniden tanımlar (küme koyu temayla aynı olmalı, ``temalar``). Tablo,
+kullanım eşlemesi ve kaskad her tema için ayrı koşar. Kaskad yalnız ``/tema/stil.css`` bağlayan HTML'e uygulanır
+(korunan eski sayfalar kendi stilini taşır, bayt bayt korunur; ``cikti_denetle``).
 """
 from __future__ import annotations
 
@@ -18,23 +22,23 @@ import sys
 from pathlib import Path
 
 ESIK = {"metin": 4.5, "buyuk": 3.0, "arayuz": 3.0}
-DEKORATIF = {"cekirdek-1", "cekirdek-2"}  # yalnız gradyanda; üstünde metin yok (aria-hidden)
+DEKORATIF = {"isik-1", "isik-2"}  # yalnız gradyanda; üstünde metin yok (aria-hidden)
 
 # (ön plan, zemin, tür, kullanım) — color/background kullanımının bu listeye düştüğünü
 # kullanim_hatalari() stil.css'ten okuyarak denetler; kenarlık/outline eşlemesi elle.
 CIFTLER: tuple[tuple[str, str, str, str], ...] = (
     ("metin", "zemin", "metin", "gövde, başlık, bağlantı üstüne gelme, marka"),
-    ("metin", "yuzey", "metin", "kod, tablo başlığı/hücresi"),
-    ("metin-ikincil", "zemin", "metin", "menü, dil seçici, altbilgi"),
-    ("metin-ikincil", "yuzey", "metin", "kart metni, istenecek yer tutucusu"),
+    ("metin", "yuzey", "metin", "kod, tablo, form etiketleri ve durum iletisi"),
+    ("metin-ikincil", "zemin", "metin", "menü, dil seçici, altbilgi, açıklama satırı"),
+    ("metin-ikincil", "yuzey", "metin", "KVKK satırı (form), istenecek yer tutucusu"),
     ("vurgu", "zemin", "metin", "bağlantı; düğme üstüne gelme"),
-    ("vurgu", "yuzey", "metin", "kart/yer tutucu içi bağlantı"),
-    ("vurgu-uzeri", "vurgu", "metin", "düğme, atlama bağlantısı (yeşil zemin)"),
+    ("vurgu", "yuzey", "metin", "form/yer tutucu içi bağlantı"),
+    ("vurgu-uzeri", "vurgu", "metin", "düğme, atlama bağlantısı (vurgu zemin)"),
     ("uyari-uzeri", "uyari", "metin", "İSTENECEK etiketi"),
     ("vurgu", "zemin", "arayuz", "odak halkası"),
-    ("vurgu", "yuzey", "arayuz", "odak halkası (kart içi)"),
-    ("cizgi", "zemin", "arayuz", "kabuk çizgisi, yer tutucu kesik çizgisi"),
-    ("cizgi", "yuzey", "arayuz", "tablo/kart çizgisi"),
+    ("vurgu", "yuzey", "arayuz", "odak halkası (form içi)"),
+    ("cizgi", "zemin", "arayuz", "kabuk çizgisi, görsel yer tutucusu kesik çizgisi"),
+    ("cizgi", "yuzey", "arayuz", "tablo çizgisi, form alanı kenarlığı"),
 )
 # Yalnız karşılaştırma için (karar dışı): analizdeki sorunlu çiftler — geçme/kalma rc'yi etkilemez.
 ESKI: tuple[tuple[str, str, str], ...] = (
@@ -48,6 +52,8 @@ _VAR = re.compile(r"var\(--([\w-]+)\)")
 _GRADYAN = re.compile(r"[\w-]*gradient\(")
 _HAM_RENK = re.compile(r"#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(")
 _ZEMIN_OZ = ("background", "background-color")
+_ACIK = re.compile(r"@media\s*\(\s*prefers-color-scheme\s*:\s*light\s*\)\s*\{\s*:root\s*\{([^{}]*)\}\s*\}", re.S)
+STIL_BAG = 'href="/tema/stil.css"'
 _KENAR_OZ = re.compile(r"^(border(-(top|right|bottom|left))?(-color)?|outline(-color)?)$")
 
 
@@ -76,6 +82,23 @@ def belirtecler(css: str) -> dict[str, str]:
     if not m:
         raise ValueError(":root bloğu yok")
     return {ad: deger.lower() for ad, deger in _BELIRTEC.findall(m.group(1))}
+
+
+def temalar(css: str) -> dict[str, str]:
+    """Tema adı → o temanın belirteçleri ilk ``:root``'a yazılmış CSS (``koyu`` hep; ``acik`` blok varsa)."""
+    sonuc = {"koyu": css}
+    m = _ACIK.search(css)
+    if m is None:
+        return sonuc
+    koyu, acik = belirtecler(css), {a: d.lower() for a, d in _BELIRTEC.findall(m.group(1))}
+    if set(acik) != set(koyu):
+        raise ValueError(f"açık tema belirteç kümesi farklı: eksik {sorted(set(koyu) - set(acik))}, "
+                         f"fazla {sorted(set(acik) - set(koyu))}")
+    kok = re.search(r":root\s*\{(.*?)\}", css, re.S)
+    assert kok is not None  # belirtecler() :root'u buldu
+    yeni = _BELIRTEC.sub(lambda b: f"--{b.group(1)}: {acik[b.group(1)]}", kok.group(1))
+    sonuc["acik"] = css[:kok.start(1)] + yeni + css[kok.end(1):]
+    return sonuc
 
 
 def _takmalar(css: str) -> dict[str, str]:
@@ -182,19 +205,30 @@ def main(argv: list[str]) -> int:
     """Komut satırı girişi: ``[stil.css | çıktı dizini]``."""
     yol = Path(argv[1]) if len(argv) > 1 else Path(__file__).resolve().parent.parent / "tema" / "stil.css"
     dizin = yol if yol.is_dir() else None
-    css = ((dizin / "tema" / "stil.css") if dizin else yol).read_text(encoding="utf-8")
-    satirlar, hepsi = tablo(css)
-    hatalar = kullanim_hatalari(css)
+    ham = ((dizin / "tema" / "stil.css") if dizin else yol).read_text(encoding="utf-8")
+    try:
+        temalar_ = temalar(ham)
+    except ValueError as hata:
+        print(f"KULLANIM HATASI {hata}")
+        return 1
+    satirlar: list[str] = []
+    hepsi, hatalar = True, kullanim_hatalari(ham)
+    belgeler: dict[str, str] = {}
     if dizin is not None:
-        from kaskad import KaskadHatasi, kaskad_hatalari  # döngüsel içe aktarım: kaskad kontrast'ı kullanır
-        belgeler = {p.relative_to(dizin).as_posix(): p.read_text(encoding="utf-8")
-                    for p in sorted(dizin.rglob("*.html"))}
+        belgeler = {p.relative_to(dizin).as_posix(): h for p in sorted(dizin.rglob("*.html"))
+                    if STIL_BAG in (h := p.read_text(encoding="utf-8"))}
         if not belgeler:
             hatalar.append(f"{dizin}: denetlenecek HTML yok")
-        try:
-            hatalar += [f"KASKAD {h}" for h in kaskad_hatalari(css, belgeler)]
-        except KaskadHatasi as hata:
-            hatalar.append(f"KASKAD {hata}")
+    for ad, css in temalar_.items():
+        t_satir, t_hepsi = tablo(css)
+        satirlar += [f"\n## Tema: {ad}\n", *t_satir]
+        hepsi &= t_hepsi
+        if belgeler:
+            from kaskad import KaskadHatasi, kaskad_hatalari  # döngüsel içe aktarım: kaskad kontrast'ı kullanır
+            try:
+                hatalar += [f"KASKAD [{ad}] {h}" for h in kaskad_hatalari(css, belgeler)]
+            except KaskadHatasi as hata:
+                hatalar.append(f"KASKAD [{ad}] {hata}")
     print("\n".join(satirlar + [f"KULLANIM HATASI {h}" for h in hatalar]))
     print(f"\nSonuç: {'tüm çiftler eşikte ya da üstünde' if hepsi else 'EŞİK ALTI ÇİFT VAR'}"
           f" · eşlenmemiş kullanım: {len(hatalar)}")

@@ -1,7 +1,7 @@
 """Bekçi mutantları: kopya ağaçta tek değişiklik → üret → denetçi KIRMIZI mı (km-074 motor-1).
 
 Kullanım: ``python3 araclar/mutant_kos.py [ÇALIŞMA_DİZİNİ]`` — her mutant için ağaç (araclar, icerik, veri,
-tema, site.yaml) ``ÇALIŞMA_DİZİNİ/<ad>/kok``'a kopyalanır (varsayılan: geçici dizin), tek dizgi değişikliği
+tema, site.yaml + korunan dosyalar) ``ÇALIŞMA_DİZİNİ/<ad>/kok``'a kopyalanır (varsayılan: geçici dizin), tek dizgi değişikliği
 uygulanır, ``uret.py`` koşar, sonra beklenen denetçi koşar. Durum: ÖLDÜ (denetçi rc≠0 ve beklenen iz
 çıktıda) · YAŞADI (denetçi geçti — bekçi açığı) · KARIŞIK (``yalniz`` mutantta başka kural da ateşledi;
 fikstür tek kuralı sınamıyor) · ÇÖKTÜ (beklenmeyen üretim hatası) · UYGULANAMADI (eski dizgi kaynakta tam
@@ -18,7 +18,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parent.parent
-KOPYA = ("araclar", "icerik", "veri", "tema", "site.yaml")
+KOPYA = ("araclar", "icerik", "veri", "tema", "site.yaml", "entegrasyon", "style.css", "robots.txt", "CNAME")
 DENETCI = {
     "cikti": ("araclar/cikti_denetle.py", "{cikti}", "{kok}"),
     "kontrast": ("araclar/kontrast.py", "{cikti}"),
@@ -46,23 +46,23 @@ MUTANTLAR: tuple[Mutant, ...] = (
     Mutant("hreflang-sil", "araclar/uret.py", "[(d, yollar[d]) for d in diller.kodlar]",
            "[(d, yollar[d]) for d in diller.kodlar[:1]]", "cikti", "hreflang"),
     Mutant("nojekyll-sil", "araclar/uret.py", '        ekle(ISARET, "")\n', "", "cikti", ".nojekyll"),
-    Mutant("w1-uret", "araclar/uret.py", '            if y.get("durum") in BEKLEYEN:\n'
-           "                continue  # W1-bekler: karar gelene kadar ÜRETİLMEZ (KR:306)\n", "", "cikti", "KR:306"),
+    # km-074: korunan dosya (İşbaşı callback, CNAME, robots.txt, style.css) çıktıda bayt bayt aynı olmalı.
+    Mutant("korunan-bayt", "araclar/ek_dosyalar.py", "sonuc[y] = (kok / y).read_bytes()",
+           'sonuc[y] = (kok / y).read_bytes() + b" "', "cikti", "korunan", True),
     Mutant("kirik-menu", "araclar/uret.py", '<li><a href="{escape(yol)}"', '<li><a href="{escape(yol)}x"',
            "cikti", "kırık bağlantı"),
     Mutant("kirik-icerik", "icerik/tr/404.md", "[Ana sayfaya dön](/)", "[Ana sayfaya dön](/yok/)",
            "cikti", "kırık bağlantı"),
-    Mutant("s4-satir-ici", "araclar/uret.py", "<li class=\"kart\">", "<li class=\"kart\" style=\"x\">",
+    Mutant("s4-satir-ici", "araclar/bolumler.py", "<form class=\"form\" hidden", "<form class=\"form\" style=\"x\" hidden",
            "cikti", "Ş4"),
-    Mutant("r1-kalitilan-renk", "tema/stil.css", ".kart p { color: var(--metin-ikincil); }",
-           ".kart p { color: var(--uyari-uzeri); }", "kontrast", "KASKAD"),
-    Mutant("r2-ata-zemin", "tema/stil.css", ".kart { background: var(--yuzey);",
-           ".kart { background: var(--vurgu);", "kontrast", "KASKAD"),
-    Mutant("r4-kenarlik", "tema/stil.css", ".istenecek { border: 2px dashed var(--cizgi);",
-           ".istenecek { border: 2px dashed var(--yuzey);", "kontrast", "R4"),
-    Mutant("g9-bos-kaynak", "veri/urunler.yaml", "    kaynak:\n      - KR:291 (ürün listesi)\n"
-           "      - KR:298 S1 (v1 = kişisel asistan) + S3 b (kur-kullan paketi; satış sonra) + S5 a\n",
-           '    kaynak: [""]\n', "uret", "kaynak öğeleri"),
+    Mutant("r1-kalitilan-renk", "tema/stil.css", ".kvkk { color: var(--metin-ikincil);",
+           ".kvkk { color: var(--uyari-uzeri);", "kontrast", "KASKAD"),  # form zemini (--yuzey) üstünde
+    Mutant("r2-ata-zemin", "tema/stil.css", ".form { background: var(--yuzey);",
+           ".form { background: var(--vurgu);", "kontrast", "KASKAD"),
+    Mutant("r4-kenarlik", "tema/stil.css", "--cerceve-kesik: 2px dashed var(--cizgi);",
+           "--cerceve-kesik: 2px dashed var(--yuzey);", "kontrast", "R4"),  # Xhalfe görsel kutusu
+    Mutant("g9-bos-kaynak", "icerik/tr/404.md", "kaynak:\n  - AO:§1 P9 (404 yok, EV:13; metni KM yazar)\n",
+           'kaynak: [""]\n', "uret", "boş öğe"),
     # Ş1 (denetim D1–D7): her kural için tek başına ateşleyen bozuk çıktı — kural silinirse mutant YAŞAR.
     Mutant("d1-h1-cift", "tema/temel.html", '<main id="icerik" class="kap" tabindex="-1">\n',
            '<main id="icerik" class="kap" tabindex="-1">\n<h1>x</h1>\n', "cikti", "h1 sayısı", True),

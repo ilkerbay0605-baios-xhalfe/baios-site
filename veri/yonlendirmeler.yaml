@@ -1,21 +1,8 @@
 # Yönlendirmeler (AO:§2 yönlendirme türü). Pages'te 301 yok → üretici meta-refresh + canonical + görünür
 # bağlantı kalıbı yazar (AO:§2). sorgu_koru: true → JS köprü sayfası gerekir (W1 dilimi, KR:306).
-yonlendirmeler:
-  - kaynak_yol: /gizlilik.html
-    hedef: /gizlilik/
-    sorgu_koru: false
-    dil: tr
-    durum: taslak
-    gerekce: AO:§1 P11 (eski yol EV:21 sitemap'te)
-  - kaynak_yol: /en/gizlilik.html
-    hedef: /en/privacy/
-    sorgu_koru: false
-    dil: en
-    durum: taslak
-    gerekce: AO:§1 P11 (eski yol EV:21 sitemap'te)
-  - kaynak_yol: /entegrasyon/isbasi/callback/
-    hedef: ""
-    sorgu_koru: true
-    dil: tr
-    durum: W1-bekler
-    gerekce: KR:293 (callback iskelete taşınmaz) + KR:306 (İŞBAŞI CALLBACK YOLU; hedef xhalfe.com karşılığı, W1 sonrası)
+# km-074 site dönüşü (2026-12-02), boş liste:
+#   · /gizlilik.html ve /en/gizlilik.html yönlendirme DEĞİL, gizlilik sayfalarının kendisidir (İlker 2026-12-02:
+#     "yol korunur, içerik değişir"; kaynak icerik/<dil>/gizlilik.html.md). Eski /gizlilik/ ↔ /en/privacy/ hiç yayınlanmadı.
+#   · /entegrasyon/isbasi/callback/ korunan dosyadır (site.yaml korunan[]; bayt bayt kopyalanır).
+# Yönlendirme motoru duruyor; araclar/test_uret_sart.py fikstürle sınar.
+yonlendirmeler: []

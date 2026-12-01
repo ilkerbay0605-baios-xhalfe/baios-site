@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <!-- baios.dev temel şablon — km-074 iskelet-1 TASLAK. {{ad}} yer tutucuları araclar/uret.py doldurur (CMS-1 a1); bu yorum çıktıya yazılmaz.
      Alanlar icerik/<dil>/*.md ön bilgisinden ve site.yaml'dan gelir (marka adı, diller, altbilgi bağlantısı: km-075 w2a). Taşınmayanlar (AO:§1 kısıtlar):
-     "Semantik İşletim Sistemi" başlık/altbilgi, "BAIOS bir kabuk" hero cümlesi, rakip adlı keywords meta, JSON-LD fiyat. -->
+     "Semantik İşletim Sistemi" başlık/altbilgi, "BAIOS bir kabuk" hero cümlesi, rakip adlı keywords meta, JSON-LD fiyat.
+     .logo-yer: kurumsal kimlik gelene kadar logo yer tutucusu (km-074 site dönüşü; kimlik gelince logo görseliyle değişir). -->
 <html lang="{{dil}}">
 <head>
 <meta charset="utf-8">
@@ -22,7 +23,7 @@
 <a class="atla" href="#icerik">{{atla_etiketi}}</a>
 <header class="ust">
   <div class="kap">
-    <a class="marka" href="{{ana_yol}}">{{marka_ad}}</a>
+    <a class="marka" href="{{ana_yol}}"><span class="logo-yer" aria-hidden="true"></span>{{marka_ad}}</a>
     <nav class="menu" aria-label="{{menu_etiketi}}">
       <ul>{{menu_ogeleri}}</ul>
     </nav>

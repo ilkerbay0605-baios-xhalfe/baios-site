@@ -25,13 +25,11 @@ from yaml_alt import yaml_oku
 
 KOK = Path(__file__).resolve().parent.parent
 FIKSTUR = Path(__file__).resolve().parent / "test_fikstur" / "tek_dil"  # Karar 6: tek dil, başka marka, veri yok
-SAYFALAR = {  # üretilen HTML sayfaları (14 içerik + 2 yönlendirme); W1-bekler callback YOK
-    "404.html", "danismanlik/index.html", "gizlilik/index.html", "hakkinda/index.html", "index.html",
-    "urunler/fabrika/index.html", "urunler/kontrol-merkezi/index.html", "en/404.html",
-    "en/about/index.html", "en/consulting/index.html", "en/index.html", "en/privacy/index.html",
-    "en/products/control-center/index.html", "en/products/factory/index.html",
-    "gizlilik.html", "en/gizlilik.html",
+SAYFALAR = {  # km-074 site dönüşü: 6 içerik sayfası + korunan callback (bayt kopyası, sayfa değil)
+    "404.html", "index.html", "gizlilik.html", "en/404.html", "en/index.html", "en/gizlilik.html",
+    "entegrasyon/isbasi/callback/index.html",
 }
+KORUNAN = ("entegrasyon", "style.css", "robots.txt", "CNAME")  # site.yaml korunan[] kaynakları
 
 
 @pytest.fixture(scope="module")
@@ -45,9 +43,10 @@ def cikti(tmp_path_factory: pytest.TempPathFactory) -> Path:
 @pytest.fixture
 def agac(tmp_path: Path) -> Path:
     """Üretici girdilerinin tmp kopyası."""
-    for ad in ("icerik", "veri", "tema"):
+    for ad in ("icerik", "veri", "tema", "entegrasyon"):
         shutil.copytree(KOK / ad, tmp_path / ad)
-    shutil.copy(KOK / "site.yaml", tmp_path / "site.yaml")
+    for ad in ("site.yaml", "style.css", "robots.txt", "CNAME"):
+        shutil.copy(KOK / ad, tmp_path / ad)
     return tmp_path
 
 
@@ -79,7 +78,8 @@ def test_sayfa_listesi(cikti: Path) -> None:
     assert html == SAYFALAR
     assert (cikti / ".nojekyll").read_bytes() == b""
     assert (cikti / "tema" / "stil.css").read_bytes() == (KOK / "tema" / "stil.css").read_bytes()
-    assert not (cikti / "entegrasyon").exists()  # W1-bekler satırı (KR:306)
+    for y in ("entegrasyon/isbasi/callback/index.html", "style.css", "robots.txt", "CNAME"):
+        assert (cikti / y).read_bytes() == (KOK / y).read_bytes(), y  # korunan: bayt bayt
 
 
 def test_her_tr_sayfasinin_en_esi_var(cikti: Path) -> None:
@@ -91,12 +91,15 @@ def test_her_tr_sayfasinin_en_esi_var(cikti: Path) -> None:
 
 def test_es_yoksa_istenecek_iskeleti_uretilir(agac: Path, tmp_path: Path) -> None:
     """EN eşi silinen istenecek sayfa için EN iskeleti sentezlenir; hreflang hâlâ karşılıklı."""
-    (agac / "icerik" / "en" / "consulting.md").unlink()
+    (agac / "icerik" / "en" / "gizlilik.html.md").unlink()
+    tr = agac / "icerik" / "tr" / "gizlilik.html.md"
+    tr.write_text(tr.read_text(encoding="utf-8").replace("durum: taslak", "durum: istenecek\nistenecek:\n  - EN metni", 1),
+                  encoding="utf-8")
     hedef = tmp_path / "c"
     uret.uret(agac, hedef)
-    iskelet = (hedef / "en" / "danismanlik" / "index.html").read_text(encoding="utf-8")
+    iskelet = (hedef / "en" / "gizlilik.html").read_text(encoding="utf-8")
     assert 'class="istenecek"' in iskelet and _hazirlaniyor(agac, "en") in iskelet
-    assert '<link rel="alternate" hreflang="tr" href="https://baios.dev/danismanlik/">' in iskelet
+    assert '<link rel="alternate" hreflang="tr" href="https://baios.dev/gizlilik.html">' in iskelet
     assert cikti_denetle.denetle(hedef, agac) == []
 
 
@@ -123,7 +126,7 @@ def test_denetciler_rc0(cikti: Path, capsys: pytest.CaptureFixture[str]) -> None
 
 
 def test_gecersiz_icerik_uretilmez(agac: Path, tmp_path: Path) -> None:
-    yol = agac / "icerik" / "tr" / "hakkinda.md"
+    yol = agac / "icerik" / "tr" / "404.md"
     yol.write_text(yol.read_text(encoding="utf-8").replace("durum: ", "durum: x", 1), encoding="utf-8")
     with pytest.raises(UretHatasi, match="içerik denetimi RED"):
         uret.uret(agac, tmp_path / "c")
@@ -148,7 +151,7 @@ def test_mutantlar_kirmizi(tmp_path: Path) -> None:
     """Brief §5 + R1/R2/R4/Ş4/G9 + motor-1-Ş D1–D7/P1 (kural tek başına): taban YEŞİL, her mutant ÖLDÜ."""
     sonuc = mutant_kos.hepsi(tmp_path)
     assert sonuc[0][:2] == ("taban", "YEŞİL"), sonuc[0]
-    assert {a for a, _, _ in sonuc} >= {"hreflang-sil", "nojekyll-sil", "w1-uret", "kirik-menu", "kirik-icerik",
+    assert {a for a, _, _ in sonuc} >= {"hreflang-sil", "nojekyll-sil", "korunan-bayt", "kirik-menu", "kirik-icerik",
                                         "d1-h1-cift", "d2-bolge-cift", "d3-atla-sinif", "d4-stil-bag",
                                         "d5-lang-gecersiz", "d6-parca-yok", "d7-karsilikli", "p1-lang-ters"}
     assert [(a, d) for a, d, _ in sonuc[1:] if d != "ÖLDÜ"] == []
@@ -232,7 +235,8 @@ def test_tek_dil_marka_alan_locale_altbilgi(tek_dil: Path, tmp_path: Path) -> No
     """K1 marka.ad · K2 alan_adi · K3 diller[].locale (eski sabit tabloda olmayan değer) · K4 baglanti_kimlik."""
     uret.uret(tek_dil, tmp_path / "c")
     html = (tmp_path / "c" / "kunye" / "index.html").read_text(encoding="utf-8")
-    assert "<title>Künye — ornek</title>" in html and '<a class="marka" href="/">ornek</a>' in html
+    assert "<title>Künye — ornek</title>" in html
+    assert '<a class="marka" href="/"><span class="logo-yer" aria-hidden="true"></span>ornek</a>' in html
     assert '<link rel="canonical" href="https://ornek.test/kunye/">' in html
     assert '<link rel="alternate" hreflang="x-default" href="https://ornek.test/kunye/">' in html
     assert '<meta property="og:locale" content="tr_CY">' in html
@@ -254,12 +258,13 @@ def test_marka_ve_alan_site_yamldan(agac: Path, tmp_path: Path) -> None:
     """K1: ``marka.ad: xhalfe`` → başlıklarda "— xhalfe" · K2: başka alan adında mutlak iç bağlantı denetlenir."""
     site = agac / "site.yaml"
     metin = site.read_text(encoding="utf-8").replace("alan_adi: baios.dev", "alan_adi: ornek.dev", 1)
-    site.write_text(metin.replace("  ad: baios\n", "  ad: xhalfe\n", 1), encoding="utf-8")
+    assert "  ad: Baios\n" in metin
+    site.write_text(metin.replace("  ad: Baios\n", "  ad: xhalfe\n", 1), encoding="utf-8")
     hedef = tmp_path / "c"
     uret.uret(agac, hedef)
-    html = (hedef / "hakkinda" / "index.html").read_text(encoding="utf-8")
-    assert " — xhalfe</title>" in html and '<a class="marka" href="/">xhalfe</a>' in html
-    assert '<link rel="canonical" href="https://ornek.dev/hakkinda/">' in html
+    html = (hedef / "gizlilik.html").read_text(encoding="utf-8")
+    assert " — xhalfe</title>" in html and '<span class="logo-yer" aria-hidden="true"></span>xhalfe</a>' in html
+    assert '<link rel="canonical" href="https://ornek.dev/gizlilik.html">' in html
     assert cikti_denetle.denetle(hedef, agac) == []
     sayfa = hedef / "index.html"
     sayfa.write_text(sayfa.read_text(encoding="utf-8").replace(
@@ -267,12 +272,15 @@ def test_marka_ve_alan_site_yamldan(agac: Path, tmp_path: Path) -> None:
     assert any("kırık bağlantı 'https://ornek.dev/yok/'" in h for h in cikti_denetle.denetle(hedef, agac))
 
 
-def test_kart_kancasi_verisiz_red(tek_dil: Path, tmp_path: Path) -> None:
-    """K5: ``veri/urunler.yaml`` yokken ``kartlar`` kancası açık hata verir (sessiz boş liste değil)."""
-    yol = tek_dil / "icerik" / "tr" / "index.md"
-    yol.write_text(yol.read_text(encoding="utf-8") + "\n<!-- kartlar -->\n", encoding="utf-8")
-    with pytest.raises(UretHatasi, match="veri/urunler.yaml"):
-        uret.uret(tek_dil, tmp_path / "c")
+@pytest.mark.parametrize("uc", ["", "http://form.ornek.test/ilet"])
+def test_form_kancasi_ucsuz_red(agac: Path, tmp_path: Path, uc: str) -> None:
+    """K5: ``site.yaml form.uc`` boş ya da https değilken ``form`` kancası açık hata verir (uçsuz form yayınlanmaz)."""
+    site = agac / "site.yaml"
+    metin = site.read_text(encoding="utf-8")
+    assert metin.count("  uc: https://form.baios.dev/ilet\n") == 1
+    site.write_text(metin.replace("  uc: https://form.baios.dev/ilet\n", f'  uc: "{uc}"\n'), encoding="utf-8")
+    with pytest.raises(UretHatasi, match="form kancası"):
+        uret.uret(agac, tmp_path / "c")
 
 
 def test_uc_dil_es_grubu_ve_iskelet() -> None:

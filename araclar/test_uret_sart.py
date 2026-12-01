@@ -27,18 +27,20 @@ def _locale(html: str) -> str:
 
 def test_s1_og_locale_sayfanin_dilinden(cikti: Path) -> None:
     """Ş1 (M4): 2 dilli ağaçta og:locale sayfanın dilinin ``locale``'i — varsayılan dilinki değil."""
-    for ad, beklenen in (("index.html", "tr_TR"), ("hakkinda/index.html", "tr_TR"),
-                         ("en/index.html", "en_US"), ("en/about/index.html", "en_US")):
+    for ad, beklenen in (("index.html", "tr_TR"), ("gizlilik.html", "tr_TR"),
+                         ("en/index.html", "en_US"), ("en/gizlilik.html", "en_US")):
         assert _locale((cikti / ad).read_text(encoding="utf-8")) == beklenen, ad
 
 
 def _varsayilan_en(kok: Path) -> None:
-    """site.yaml: ``en`` varsayılan (ilk dil ``tr`` kalır); ``/en/gizlilik.html`` yönlendirmesinin ``dil``i silinir."""
+    """site.yaml: ``en`` varsayılan (ilk dil ``tr`` kalır); ``dil``siz fikstür yönlendirmesi ``/en/eski.html`` →
+    ``/en/gizlilik.html`` yazılır (gerçek liste km-074'te boş)."""
     site = kok / "site.yaml"
     _degistir(site, "    onek: /\n    varsayilan: true\n", "    onek: /\n    varsayilan: false\n")
     _degistir(site, "    onek: /en/\n    varsayilan: false\n", "    onek: /en/\n    varsayilan: true\n")
-    _degistir(kok / "veri" / "yonlendirmeler.yaml", "hedef: /en/privacy/\n    sorgu_koru: false\n    dil: en\n",
-              "hedef: /en/privacy/\n    sorgu_koru: false\n")
+    (kok / "veri" / "yonlendirmeler.yaml").write_text(
+        "yonlendirmeler:\n  - kaynak_yol: /en/eski.html\n    hedef: /en/gizlilik.html\n    sorgu_koru: false\n"
+        "    durum: taslak\n    gerekce: test fikstürü\n", encoding="utf-8")
 
 
 def test_s2_varsayilan_ilk_dil_degil(agac: Path, tmp_path: Path) -> None:
@@ -46,11 +48,11 @@ def test_s2_varsayilan_ilk_dil_degil(agac: Path, tmp_path: Path) -> None:
     _varsayilan_en(agac)
     hedef = tmp_path / "c"
     uret.uret(agac, hedef)
-    for ad, x_default in (("index.html", "/en/"), ("hakkinda/index.html", "/en/about/"),
-                          ("en/privacy/index.html", "/en/privacy/")):
+    for ad, x_default in (("index.html", "/en/"), ("gizlilik.html", "/en/gizlilik.html"),
+                          ("en/gizlilik.html", "/en/gizlilik.html")):
         html = (hedef / ad).read_text(encoding="utf-8")
         assert f'<link rel="alternate" hreflang="x-default" href="https://baios.dev{x_default}">' in html, ad
-    yon = (hedef / "en" / "gizlilik.html").read_text(encoding="utf-8")
+    yon = (hedef / "en" / "eski.html").read_text(encoding="utf-8")
     assert '<html lang="en">' in yon and "<title>This page has moved</title>" in yon
     assert cikti_denetle.denetle(hedef, agac) == []
 
@@ -58,16 +60,16 @@ def test_s2_varsayilan_ilk_dil_degil(agac: Path, tmp_path: Path) -> None:
 def test_s2_denetci_yonlendirme_varsayilan_dilden(agac: Path, tmp_path: Path) -> None:
     """Ş2 (M16): denetçi yönlendirme öbeğini varsayılan dilin hreflang'inden tanır; o bağ bozulunca RED.
 
-    Olumlu yolda ``tr`` bağı da var olan sayfaya gider (``/gizlilik/``) — sabit ``tr`` ancak varsayılan ``en``
+    Olumlu yolda ``tr`` bağı da var olan sayfaya gider (``/gizlilik.html``) — sabit ``tr`` ancak varsayılan ``en``
     bağı bozulduğunda yanlış "geçti" der; bu yüzden bekçi olumsuzdur.
     """
     _varsayilan_en(agac)
     hedef = tmp_path / "c"
     uret.uret(agac, hedef)
-    bag = '<link rel="alternate" hreflang="en" href="https://baios.dev/en/{}/">'
-    _degistir(hedef / "en" / "gizlilik.html", bag.format("privacy"), bag.format("yok"))
+    bag = '<link rel="alternate" hreflang="en" href="https://baios.dev/en/{}.html">'
+    _degistir(hedef / "en" / "eski.html", bag.format("gizlilik"), bag.format("yok"))
     hatalar = cikti_denetle.denetle(hedef, agac)
-    assert any("en/gizlilik.html: hreflang öbeği sayfanın kendisini içermiyor" in h for h in hatalar), hatalar
+    assert any("en/eski.html: hreflang öbeği sayfanın kendisini içermiyor" in h for h in hatalar), hatalar
 
 
 def test_s3_baslik_eki_markaya_gore(tek_dil: Path, tmp_path: Path) -> None:

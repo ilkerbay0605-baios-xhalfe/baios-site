@@ -1,6 +1,7 @@
 """baios.dev Markdown alt kümesi → HTML (km-074 motor-1; stdlib, ``uret.py``'nin parçası).
 
-Desteklenen blok: ``##``–``####`` başlık (``#`` RED: sayfanın tek ``<h1>``'i ön bilgideki ``baslik``) ·
+Desteklenen blok: ``##``–``####`` başlık (``#`` RED: sayfanın tek ``<h1>``'i ön bilgideki ``baslik``; sonda
+``{#kimlik}`` açık çapa verir, diller arası sabit çapa için) ·
 paragraf (ardışık satırlar) · ``- `` liste (2+ boşluk girintili devam satırı) · ``|`` tablo (1. satır
 başlık, 2. satır ayraç) · tek satır ``<!-- … -->`` yorumu (``yorum_kanca`` HTML döndürürse o yazılır,
 yoksa atılır). Satır içi: ``[metin](url)`` · ``**kalın**`` · ```kod```. Ham HTML desteklenmez: metin
@@ -13,6 +14,7 @@ from collections.abc import Callable
 from html import escape
 
 _BASLIK = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
+_CAPA = re.compile(r"^(.*?)\s*\{#([a-z0-9][a-z0-9-]*)\}$")
 _YORUM = re.compile(r"^<!--(.*?)-->$")
 _SATIR_ICI = re.compile(r"`([^`]+)`|\[([^\]]+)\]\(([^)\s]+)\)|\*\*(.+?)\*\*", re.S)
 _AYRAC = re.compile(r"^\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?$")
@@ -101,12 +103,19 @@ def cevir(metin: str, yorum_kanca: YorumKanca | None = None, bolumle: bool = Fal
             seviye = len(m.group(1))
             if not 2 <= seviye <= 4:
                 raise MdHatasi(f"başlık seviyesi {seviye} desteklenmez (h1 ön bilgiden): {s!r}")
-            kimlik = kimlik_uret(m.group(2), kullanilan)
+            metin_b = m.group(2)
+            if capa := _CAPA.match(metin_b):
+                metin_b, kimlik = capa.group(1), capa.group(2)
+                if kimlik in kullanilan:
+                    raise MdHatasi(f"çapa sayfada zaten var: #{kimlik}")
+                kullanilan.add(kimlik)
+            else:
+                kimlik = kimlik_uret(metin_b, kullanilan)
             if bolumle and seviye == 2:
                 cikti.append("</section>" if bolum_acik else "")
                 cikti.append(f'<section aria-labelledby="{kimlik}">')
                 bolum_acik = True
-            cikti.append(f'<h{seviye} id="{kimlik}">{satir_ici(m.group(2))}</h{seviye}>')
+            cikti.append(f'<h{seviye} id="{kimlik}">{satir_ici(metin_b)}</h{seviye}>')
             i += 1
         elif s.startswith("|"):
             j = i

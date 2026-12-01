@@ -8,6 +8,8 @@ olarak beyanlı diller + x-default, dil öbeği karşılıklı (A'nın en'i B is
 stil yok (Ş4, ``test_prototip.SATIR_ICI`` ile aynı desen). Bütün iç bağlantılar (``href``/``src``,
 ``https://<alan_adi>/…`` canonical/alternate, meta-refresh ``url=``, ``#parça``) çıktıda bir dosyaya ve
 varsa kimliğe çözülür; boş ``href`` kırıktır. Ağaç: ``.nojekyll`` var · ``W1-bekler`` yönlendirme yolu YOK.
+km-074 site dönüşü: ``site.yaml korunan[]`` dosyaları sayfa denetimine girmez; çıktıdaki baytları kaynaktakiyle
+AYNI olmalı (eksik ya da farklı → "korunan" hatası) · ``sitemap.xml`` varsa her ``<loc>`` çıktıda bir dosyaya çözülür.
 """
 from __future__ import annotations
 
@@ -18,6 +20,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from dil import DilHatasi, Diller
+from ek_dosyalar import EkHatasi, korunan_yollar
 from icerik_dogrula import BEKLEYEN
 from yaml_alt import SemaHatasi, yaml_oku
 
@@ -73,13 +76,14 @@ def denetle(cikti: Path, kok: Path) -> list[str]:
         site = yaml_oku((kok / "site.yaml").read_text(encoding="utf-8"))
         diller = Diller.site(site)
         alan = f"https://{site['alan_adi']}"
-    except (OSError, SemaHatasi, DilHatasi, KeyError) as hata:
+        korunan = korunan_yollar(site)
+    except (OSError, SemaHatasi, DilHatasi, KeyError, EkHatasi) as hata:
         return [f"site.yaml okunamadı: {hata}"]
-    hatalar: list[str] = []
+    hatalar: list[str] = _korunan_ayni(cikti, kok, korunan) + _sitemap_cozulur(cikti, alan)
     if not (cikti / ".nojekyll").is_file():
         hatalar.append(".nojekyll yok (O1: Pages Jekyll işlemesi kapatılmalı)")
     sayfalar = {p.relative_to(cikti).as_posix(): p.read_text(encoding="utf-8")
-                for p in sorted(cikti.rglob("*.html"))}
+                for p in sorted(cikti.rglob("*.html")) if p.relative_to(cikti).as_posix() not in korunan}
     if not sayfalar:
         return hatalar + ["çıktıda HTML yok"]
     kimlikler = {ad: {o["id"] for _, o in _etiketler(h) if "id" in o} for ad, h in sayfalar.items()}
@@ -154,6 +158,28 @@ def _yonlendirme(ad: str, alternatif: dict[str, dict[str, str]], alan: str, dill
     """Yönlendirme sayfası öbeği hedefinkini taşır (kendini değil); hedef öbekte kayıtlı mı."""
     hedef = alternatif[ad].get(diller.varsayilan, "").removeprefix(alan)
     return yol_dosyasi(Path(), hedef).as_posix() in alternatif and hedef != _sayfa_yolu(ad)
+
+
+def _korunan_ayni(cikti: Path, kok: Path, korunan: list[str]) -> list[str]:
+    """Korunan dosya çıktıda var ve kaynaktakiyle bayt bayt aynı."""
+    hatalar = []
+    for y in korunan:
+        try:
+            if (cikti / y).read_bytes() != (kok / y).read_bytes():
+                hatalar.append(f"{y}: korunan dosya kaynaktan farklı (bayt eşitliği)")
+        except FileNotFoundError:
+            hatalar.append(f"{y}: korunan dosya çıktıda ya da kaynakta yok")
+    return hatalar
+
+
+def _sitemap_cozulur(cikti: Path, alan: str) -> list[str]:
+    """``sitemap.xml`` her ``<loc>``'u bu alanda ve çıktıda bir dosya."""
+    try:
+        xml = (cikti / "sitemap.xml").read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return []
+    return [f"sitemap.xml: çözülmeyen loc {loc!r}" for loc in re.findall(r"<loc>(.*?)</loc>", xml)
+            if not loc.startswith(alan + "/") or not yol_dosyasi(cikti, loc[len(alan):]).is_file()]
 
 
 def _w1_yok(cikti: Path, kok: Path) -> list[str]:
