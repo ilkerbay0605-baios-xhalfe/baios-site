@@ -10,6 +10,7 @@ kaynak:
   - baios agents/BAIOS_NEDIR.md §1.4 TERM HOME 2026-12-01 (Baios = company + the Baios factory; Xhalfe = product)
   - baios site_2026_12_01/SENTEZ_SITE_2026_12_01.md §10-§12 (İlker decisions S-1…S-6)
   - KM brief km-074 site pivot 2026-12-02 (Control Center title, two calls, form)
+  - baios mail 20261201T2231Z-baios-a45286a7 (Xhalfe "prototype today" sentence CONFIRMED)
 eslesik: tr/index.md
 sablon: ana
 sira: 1
@@ -63,7 +64,7 @@ Today it runs in Baios's own environments; installing it elsewhere is a target.
 
 ## Reference project: Xhalfe {#xhalfe}
 
-Xhalfe is the reference project built with Baios: an LLM-independent semantic shell that Baios develops on the Baios factory. It runs in the user's own environment. Today it is at the prototype stage.
+Xhalfe is the reference project developed with the Baios factory; today it is at the prototype stage and has no regular users or revenue. It is an LLM-independent semantic shell that runs in the user's own environment.
 
 <!-- xhalfe-gorsel -->
 

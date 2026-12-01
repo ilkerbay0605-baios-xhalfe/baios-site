@@ -10,6 +10,7 @@ kaynak:
   - baios agents/BAIOS_NEDIR.md §1.4 TERİM EVİ 2026-12-01 (Baios = şirket + Baios fabrikası; Xhalfe = ürün)
   - baios site_2026_12_01/SENTEZ_SITE_2026_12_01.md §10-§12 (İlker kararları S-1…S-6)
   - KM brif km-074 site dönüşü 2026-12-02 (Kontrol Merkezi başlığı, iki çağrı, form)
+  - baios posta 20261201T2231Z-baios-a45286a7 (Xhalfe «bugün prototip» cümlesi TEYİT)
 eslesik: en/index.md
 sablon: ana
 sira: 1
@@ -63,7 +64,7 @@ Bugün Baios'un kendi ortamlarında çalışıyor; dışarıya kurulum hedeftir.
 
 ## Referans proje: Xhalfe {#xhalfe}
 
-Xhalfe, Baios ile geliştirilen referans projedir: Baios'un Baios fabrikası üzerinde geliştirdiği, LLM'den bağımsız semantik bir kabuk. Kullanıcının kendi ortamında çalışır. Bugün prototip aşamasındadır.
+Xhalfe, Baios fabrikasıyla geliştirilen referans projedir; bugün prototip aşamasındadır, düzenli kullanıcısı ve geliri yoktur. LLM'den bağımsız semantik bir kabuktur; kullanıcının kendi ortamında çalışır.
 
 <!-- xhalfe-gorsel -->
 

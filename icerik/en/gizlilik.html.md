@@ -9,6 +9,7 @@ kaynak:
   - baios site_2026_12_01/kvkk_SENTEZ_2026_12_01.md §1 closing sentence + §2 correction list
   - baios site_2026_12_01/kvkk_mevcut_kabuller_envanteri.md (K1, K4, K8, K13, K15-K20)
   - İlker 2026-12-02 (KM brief change; legal name Baios Teknoloji Limited Şirketi, address Gaziantep, Türkiye)
+  - baios mail 20261201T2231Z-baios-a45286a7 (km-074 legal ruling; items 1, 2, 3, 5, 7 translated, legal meaning unchanged)
   - EV:19, EV:39 (previous en/gizlilik.html text, 2026-10-22); "What is stored locally" translated from the TR page
 eslesik: tr/gizlilik.html.md
 sablon: metin
@@ -25,17 +26,19 @@ The data controller is **Baios Teknoloji Limited Şirketi** (Gaziantep, Türkiye
 
 Xhalfe runs in your own environment; Baios has no server for it. The channels you set up (LLM, Telegram, accounting, search) carry your data to that provider with your own key. Baios is responsible only for the data created when you visit this site and when you contact us.
 
+When you install the Baios factory in your own environment, you are the data controller of the personal data processed there. Baios Teknoloji does not access this data and is neither a data controller nor a data processor with respect to it. You choose the data that goes to the language model provider you set up; if you choose a provider abroad, the data goes abroad.
+
 ## Cookies and tracking
 
 This site sets no cookies and runs no analytics or tracking tools. The site is hosted on GitHub Pages; the host may keep access logs (IP address, date) to operate and protect the site.
 
 ## Contact form and e-mail
 
-When you fill in the form or e-mail us, the following data is processed:
+The name, e-mail, topic and message you send through the form are processed only to respond to your request and on the legal basis of KVKK Art. 5(2)(f) (legitimate interest of the data controller); they are not used for marketing.
 
-- **Data collected:** your name, your e-mail address, the topic you choose and your message.
-- **Purpose:** to answer your request. No marketing messages are sent.
-- **Recipients:** Cloudflare as the form back end; Migadu as the e-mail host.
+Form messages are transmitted through Cloudflare (USA) infrastructure and stored on the servers of our e-mail host, Migadu-Mail GmbH (Switzerland).
+
+Form messages are kept for at most 2 years after your request is concluded and are then deleted.
 
 ## What is stored locally
 
@@ -54,7 +57,9 @@ Access keys are kept in the encrypted vault; identity and preference data is pla
 
 ## Third-party connections
 
-When you connect Xhalfe to a third-party service (for example an accounting or business management service), the code returned by the authorisation flow is received only in your browser and passed to Xhalfe running on your own computer. Baios does not store or record this code. Access to that service happens on your machine, with your key.
+When you connect Xhalfe to a third-party service (for example an accounting or business management service), access to that service happens on your machine, with your key.
+
+The İşbaşı authorisation return passes through a static page served via GitHub Pages (USA); the authorisation code is passed from this page only to your own browser, Baios does not record this code; GitHub's own access logs are subject to GitHub's privacy policy.
 
 ## Your rights under KVKK (Art. 11)
 

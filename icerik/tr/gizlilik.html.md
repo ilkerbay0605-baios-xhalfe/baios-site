@@ -9,6 +9,7 @@ kaynak:
   - baios site_2026_12_01/kvkk_SENTEZ_2026_12_01.md §1 sonuç cümlesi + §2 düzeltme listesi
   - baios site_2026_12_01/kvkk_mevcut_kabuller_envanteri.md (K1, K4, K8, K13, K15-K20)
   - İlker 2026-12-02 (KM brif değişikliği; unvan Baios Teknoloji Limited Şirketi, adres Gaziantep, Türkiye)
+  - baios posta 20261201T2231Z-baios-a45286a7 (km-074 hukuk hükmü; madde 1, 2, 3, 5, 7 cümleleri kelimesi kelimesine)
   - EV:18-19, EV:36-39 (önceki gizlilik.html metni, 2026-10-22; "Yerelde Ne Saklanıyor" tablosu oradan)
 eslesik: en/gizlilik.html.md
 sablon: metin
@@ -25,17 +26,19 @@ Veri sorumlusu **Baios Teknoloji Limited Şirketi**'dir (Gaziantep, Türkiye). �
 
 Xhalfe senin ortamında çalışır; Baios'un sunucusu yoktur. Kurduğun kanallar (LLM, Telegram, muhasebe, arama) verini o sağlayıcıya senin anahtarınla taşır. Baios yalnız bu siteyi ziyaretinde ve bizimle iletişiminde oluşan veriden sorumludur.
 
+Baios fabrikasını kendi ortamınıza kurduğunuzda orada işlenen kişisel verilerin veri sorumlusu sizsiniz. Baios Teknoloji bu verilere erişmez, bu veriler bakımından veri sorumlusu ya da veri işleyen değildir. Kurduğunuz dil modeli sağlayıcısına giden veriyi siz seçersiniz; yurt dışı sağlayıcı seçerseniz veri yurt dışına gider.
+
 ## Çerez ve izleme
 
 Bu site çerez kullanmaz, analitik ya da izleme aracı çalıştırmaz. Site GitHub Pages üzerinde barındırılır; barındırıcı, siteyi işletmek ve korumak için erişim kayıtları (IP adresi, tarih) tutabilir.
 
 ## İletişim formu ve e-posta
 
-Formu doldurduğunda ya da bize e-posta yazdığında şu veriler işlenir:
+Form üzerinden ilettiğiniz ad, e-posta, konu ve ileti, yalnız talebinize yanıt vermek amacıyla ve KVKK m.5/2-f (veri sorumlusunun meşru menfaati) hukuki sebebine dayanarak işlenir; pazarlama için kullanılmaz.
 
-- **Toplanan veri:** adın, e-posta adresin, seçtiğin konu ve iletin.
-- **Amaç:** talebine yanıt vermek. Pazarlama iletisi gönderilmez.
-- **Alıcılar:** form arka ucu olarak Cloudflare; e-posta barındırıcısı olarak Migadu.
+Form iletileri Cloudflare (ABD) altyapısı üzerinden iletilir ve e-posta barındırıcımız Migadu-Mail GmbH (İsviçre) sunucularında saklanır.
+
+Form iletileri, talebiniz sonuçlandıktan sonra en çok 2 yıl saklanır ve sonra silinir.
 
 ## Yerelde ne saklanıyor
 
@@ -54,7 +57,9 @@ Erişim anahtarları şifreli kasada tutulur; kimlik ve tercih bilgileri düz me
 
 ## Üçüncü taraf bağlantıları
 
-Xhalfe'yi üçüncü taraf bir hizmete (ör. bir muhasebe ya da iş yönetimi servisi) bağladığında, yetkilendirme akışından dönen kod yalnız tarayıcında alınır ve kendi bilgisayarında çalışan Xhalfe'ye iletilir. Baios bu kodu saklamaz ve kaydetmez. İlgili hizmete erişim senin makinende, senin anahtarınla gerçekleşir.
+Xhalfe'yi üçüncü taraf bir hizmete (ör. bir muhasebe ya da iş yönetimi servisi) bağladığında, ilgili hizmete erişim senin makinende, senin anahtarınla gerçekleşir.
+
+İşbaşı yetkilendirme dönüşü, GitHub Pages (ABD) üzerinden sunulan statik bir sayfadan geçer; yetkilendirme kodu bu sayfadan yalnız kendi tarayıcınıza iletilir, Baios bu kodu kaydetmez; GitHub'ın kendi erişim kayıtları GitHub gizlilik politikasına tabidir.
 
 ## KVKK hakların (m.11)
 
