@@ -25,6 +25,15 @@
     "tema/marka/favicon.svg": "e169e8833a9a9cf4c5c8a2096b518c96fcdb25d85a7dadd24a08a920b339ab1e",
     "tema/marka/og-1200x630.png": "3a744d79cf9b3e08634b5ae0ce7947e0273ffacf79406a555026632eeea09c73",
     "tema/marka/xhalfe-logo-koyu-zemin.svg": "a582e2ab2fc519d5a808807191207f20068fc638ba58d5f8b2854fb0345d55fc",
-    "tema/stil.css": "41e51ac0547e594680e34cf6358713bb5bec600c554bd8f7ea051c528453d335"
+    "tema/stil.css": "63ef18a7b22d252f54128ab233e903a14b640e11a16c3e5e872858f939d4b30e",
+    "tema/yazi/OFL-inter.txt": "3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345",
+    "tema/yazi/OFL-jetbrains-mono.txt": "403581b69dac5cff4079205e01c6b467e56af449ecbd7247693ddb1baafa005b",
+    "tema/yazi/OFL-space-grotesk.txt": "18a4de52385f6b988782639d5d0cc1326e5a8c2de9a7f01d7b20d9aedcc60943",
+    "tema/yazi/inter-latin-ext-wght-normal.woff2": "34b9c504cab7a73e37b746343a449132e56cf7b5481af2cb81dc74dcff25c956",
+    "tema/yazi/inter-latin-wght-normal.woff2": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62",
+    "tema/yazi/jetbrains-mono-latin-400-normal.woff2": "14425ba9c695763c1547f48a206b7aa60350a33ae23de09f0407877f3fcd89eb",
+    "tema/yazi/jetbrains-mono-latin-ext-400-normal.woff2": "505dfba8ecbe77e82765f36d317ed7ef4ac42719dc5f4ae68d1c483fd22d0d14",
+    "tema/yazi/space-grotesk-latin-500-normal.woff2": "1b1a8131d9edf975d9decee81e2f2bf504812f7a4f498e5500f28a613e22e64c",
+    "tema/yazi/space-grotesk-latin-ext-500-normal.woff2": "ed7e064eda944f88ce2f40101ec20e214004decdf5c0b9ad9219ae21be2dbf13"
   }
 }
