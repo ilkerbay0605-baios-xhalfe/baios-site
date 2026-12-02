@@ -1,247 +1,351 @@
-# BAIOS — Tam İçerik Dökümü (AI modeli tek hamlede yutsun)
+# Baios
 
-Son güncellenme: 2026-10-28
-Kaynak: https://baios.dev
-
----
-
-# /en/gizlilik.html
-
-# Privacy & Terms
-
-🇹🇷 [Türkçe](../gizlilik.html)
-
-Last updated: 2026-10-22 · Early version.
+> Kod artık hızlı üretiliyor. Zor olan, aylar sonra da çalışan ve her iddiası doğrulanabilen yazılım. Baios fabrikası bu düzeni kendi ürününü geliştirirken kurdu ve her gün kullanıyor.
 
 ---
 
-## Data Controller
+# Hızlı yazmak kolay. Bozulmadan sürdürmek iş.
 
-baios.dev is operated by İlker Bayraktar. Contact: **gdpr@baios.dev**
-(Contact and KVKK requests go to this address.)
+URL: https://baios.dev/
 
-## Cookies and Tracking
+# Hızlı yazmak kolay. Bozulmadan sürdürmek iş.
 
-**This site uses no cookies and runs no analytics/tracking.** No advertising or
-profiling data is collected during your visit. Server access logs (IP, date) may
-be kept only for security and technical operation.
+Kod artık hızlı üretiliyor. Zor olan, aylar sonra da çalışan ve her iddiası doğrulanabilen yazılım. Baios fabrikası bu düzeni kendi ürününü geliştirirken kurdu ve her gün kullanıyor.
 
-## Personal Data We Process
+### Baios nedir?
 
-We only process data you **send us yourself**:
+- Uzman roller, altı fazlı döngü, tek geçti/kaldı kapısı (kaynak: rol dosyaları ve döngü süreci belgesi)
 
-- **Contact / early-test inquiry:** When you email us, your address and message
-  are processed to answer your request (KVKK art. 5/2-c and 5/2-f).
+- Başka bir ekipte kurulum ([HEDEF])
 
-## Third-Party Integration Connections
+## Hız geldi. Kalıcılık kendiliğinden gelmedi.
 
-When you connect BAIOS to a third-party service (e.g. an accounting or business
-management service), the access/authorization data returned by the authorization
-flow (e.g. a `code` or key) is received **only in your browser** and forwarded to
-the **BAIOS running locally on your own computer**. **This data is not stored,
-logged, or shared with third parties on baios.dev servers.** Access to that service
-happens on your machine, with your key; for this processing you are the data
-controller of your own data. Each integration's connection (callback) page also
-shows a short, integration-specific notice.
+Kod artık hızlı üretiliyor. Zor olan, yazılımı aylarca bozulmadan ve iddialarını doğrulanabilir tutmak.
 
-## Your KVKK Rights (art. 11)
+- Bir yetenek listesi ile onu çalıştıran kod birbirinden habersiz ayrıştı; fark ancak tek doğruluk kaynağı kurulup sayım yapıldığında görüldü. (kaynak: döngü geçmişi defteri)
 
-You can exercise your rights to access, correct, delete, and object to processing
-of your personal data via **gdpr@baios.dev**.
+- Testler eski sayıyı ezberlemişti; liste değişirken testler yeşil kalmaya devam etti, bozulmayı kimse duymadı. (kaynak: döngü geçmişi defteri)
 
-## Terms of Use & Disclaimer
+- Yeni bir adım türü akışa eklendi ama onu yürüten dal yazılmadı; «bilinmeyen tip» hatası aynı türden beşinci kaymada fark edildi. (kaynak: döngü geçmişi defteri)
 
-- BAIOS is an **early version**; features are under development and may change.
-- BAIOS outputs (summaries, drafts, analyses, calculations) are **informational**;
-  they do not replace legal, financial, or accounting advice. Consult a qualified
-  professional before any use with legal or financial consequences.
-- The software is provided "as is"; use is at the user's own responsibility.
+## İş tek bir asistana bırakılmaz.
 
+### Neden Baios fabrikasını kullanmalısın?
 
-[Home →](index.html)
+Uzman roller, her biri kendi yetki sınırıyla, altı fazlı bir döngüde çalışır.
 
----
+- Patron: İşi açar, rolleri sırayla çağırır, tek karar yeridir; kod yazmaz.
 
-# /en/index.html
+- Ürün Yöneticisi: Neyin önce, neyin kapsam dışı olduğuna karar verir.
 
-<div class="hero">
-<h1>BAIOS</h1>
-<p><strong>A natural-language, LLM-independent, privacy-first work assistant — your data stays with you.</strong></p>
-<p>🇹🇷 <a href="../index.html">Türkçe</a></p>
+- Proje Yöneticisi: Yol haritasını ve bileşen sağlığını izler; hiçbir parça bakımsız kalmaz.
 
-<p>BAIOS is a shell; Xhalfe is your assistant. It runs your work by the rules you set, waits for your approval at risky steps, and records every job. Type or speak what you need.</p>
+- Sistem Mimarı: Yeni parçanın nereye oturacağına kod yazılmadan önce karar verir.
 
-<p>Not a competitor to Anthropic Claude — a <strong>partner-friendly complement.</strong> <em>Author once, run forever — own it, don't rent it.</em></p>
+- Etki Analisti: Bir değişikliğin neyi kıracağını kod öncesi kanıtla ölçer.
 
-<p>From lawyers to accountants, small-business owners to researchers — tailored to each in their own language.</p>
+- Değişiklik Yönetimi Uzmanı: Kabul kriterli, tek halkaya hapsedilmiş plan yazar ve kapsamı bekler.
 
-<p><em>Early access — coming soon.</em> &nbsp;·&nbsp; Contact: <a href="mailto:integrations@baios.dev">integrations@baios.dev</a></p>
-</div>
+- Geliştirici: Planın kod karşılığını ve testini yazar.
 
----
+- UX Geliştirici: Arayüzü, akışı ve kullanıcıya görünen metinleri yazar.
 
-# /entegrasyon/isbasi/callback/index.html
+- Test Mühendisi: Test yeterliliğini, kaçan test sınıflarını ve kararsız testleri bulur.
 
-<!-- title: BAIOS — Logo İşbaşı Bağlantısı -->
-<!-- description: Logo İşbaşı SSO bağlantısı tamamlanıyor. -->
+- Denetim: Bitmiş işi beş eksende bağımsız değerlendirir; üretene değil yönetime rapor eder, değiştirme yetkisi yoktur.
 
-# Logo İşbaşı Bağlantısı
+- Araştırmacı: Dış kaynakları katman katman doğrular; bulguyu olgu, çıkarım ya da spekülasyon etiketiyle yazar.
 
-<div id="isbasi-cb-status">Bağlantı tamamlanıyor…</div>
+- Olay Yöneticisi: Kullanıcı geri bildirimini ve arızayı değerlendirir, yeni döngüyü başlatır.
 
-<div id="isbasi-cb-detail" style="margin-top:12px;font-family:monospace;font-size:13px;"></div>
+- İçerik Sorumlusu: Sitedeki ve dış mecradaki bütün metnin taslağını üretir; yayınlamaz.
 
-<p style="margin-top:16px;color:#666;font-size:13px;">
-Bu sayfa Logo İşbaşı yetkilendirmesinden sonra otomatik açılır. Bilgiler yerel
-BAIOS uygulamanıza iletilir; sayfa kapatılabilir.
-</p>
+- Alan Analistleri: Altı ürün alanının her biri için bir uzman iş analisti; derinleşme ve etki değerlendirmesi yapar.
 
-<p style="margin-top:12px;color:#888;font-size:12px;">
-<strong>KVKK aydınlatma:</strong> Bu sayfa, İşbaşı'tan dönen yetkilendirme kodunu
-<strong>yalnızca tarayıcınızda</strong> alıp <strong>kendi bilgisayarınızdaki</strong>
-yerel BAIOS uygulamasına iletir. Kod baios.dev sunucularında <strong>saklanmaz,
-kaydedilmez, üçüncü tarafa aktarılmaz</strong>. Ayrıntı: <a href="../../../gizlilik.html">Gizlilik &amp; Kullanım</a>.
-</p>
+### Sıfırdan harness kurmak ya da Baios'u kullanmak
 
-<script>
-(function () {
-  var q = new URLSearchParams(window.location.search);
-  // Gerçek İşbaşı akışı: ?code={UserAppKey} (yalnız code; tenantId login
-  // yanıtından gelir, callback'te opsiyonel).
-  var code = q.get("code") || "";
-  var tenantId = q.get("tenantId") || q.get("tenantid") || "";
-  var error = q.get("error") || "";
-  var statusEl = document.getElementById("isbasi-cb-status");
-  var detailEl = document.getElementById("isbasi-cb-detail");
+yapay zekâ kodlama araçlarını düzen içinde çalıştıran kurallar ve kapılar bütünü
 
-  if (error) {
-    statusEl.textContent = "Yetkilendirme hatası: " + error;
-    return;
-  }
-  if (!code) {
-    statusEl.textContent = "Eksik parametre (code bulunamadı).";
-    return;
-  }
-  detailEl.textContent = "code alındı." + (tenantId ? " · tenantId: " + tenantId : "");
+Yapay zekâ kodlama araçları temeli verir. Üstüne kural, rol, denetim ve süreklilik düzenini kurmak ise ayrı bir iştir.
 
-  // Yerel BAIOS backend'ine ilet (localhost secure-context istisnası; CORS izinli).
-  var url = "http://localhost:8000/api/xhalfe/isbasi/callback?code="
-    + encodeURIComponent(code);
-  if (tenantId) url += "&tenantId=" + encodeURIComponent(tenantId);
-  fetch(url)
-    .then(function (r) { return r.json(); })
-    .then(function (d) {
-      statusEl.textContent = "✓ İşbaşı bağlantısı alındı. BAIOS uygulamanıza dönebilirsiniz.";
-    })
-    .catch(function () {
-      statusEl.textContent =
-        "Bilgiler alındı ancak yerel BAIOS uygulamasına ulaşılamadı. "
-        + "BAIOS çalışıyor mu kontrol edip tekrar deneyin.";
-    });
-})();
-</script>
+Baios bu düzeni Xhalfe'yi geliştirirken kurdu ve kullanıyor: kayıt öncesi otomatik kontroller, kapanış kapıları, nöbet devri dosyası, rollerin birikimli uzmanlık defterleri. Sıfırdan kuran ekip bu yolu kendi deneyimiyle yürür.
 
+Hedef: Baios fabrikasını kullanan ekibin sınanmış bir düzenle başlaması.
 
----
+### Baios Kontrol Merkezi ile bütün altyapı ve ortamlarını kolayca yönetirsin
 
-# /gizlilik.html
+Baios fabrikasının bir bileşenidir ve Baios fabrikasıyla birlikte senin ortamına kurulur. Üretim ortamını ve ilgili altyapıyı izler ve yönetir: her ortamın sağlığı ölçülür, öneri sana gelir, karar sende kalır. Hiçbir depoya kendiliğinden yazmaz.
 
-# Gizlilik & Kullanım
+Baios şirketi senin Kontrol Merkezini uzaktan izlemez.
 
-🇬🇧 [English](en/gizlilik.html)
+Birden çok projeyi tek Kontrol Merkezinden izlemek
 
-Son güncelleme: 2026-10-22 · Erken sürüm.
+## Altı faz, tek geçti/kaldı kapısı.
 
----
+Her fazın bitişi deftere yazılır; eksik faz sonraki fazı kilitler.
 
-## Veri Sorumlusu
+1. Analiz (Etki Analisti): Sorunun kökü ve olgular.
 
-baios.dev İlker Bayraktar tarafından yürütülmektedir. İletişim: **gdpr@baios.dev**
-(İletişim ve KVKK başvuruları bu adresten yapılır.)
+2. Etki analizi (Etki Analisti): Kod öncesi kırılma alanı: testler, belgeler, riskler.
 
-## Çerez ve İzleme
+3. Plan (Değişiklik Yönetimi Uzmanı): Kapsam ve kabul kriterleri.
 
-**Bu site çerez kullanmaz, analitik/izleme aracı çalıştırmaz.** Ziyaretiniz
-sırasında reklam/profilleme amaçlı veri toplanmaz. Sunucu erişim kayıtları
-(IP, tarih) yalnızca güvenlik ve teknik işletim için tutulabilir.
+4. Geliştir (Geliştirici): Arayüzde UX Geliştirici.
 
-## Toplanan Kişisel Veri
+5. Test (Test Mühendisi): Mutlu yol, sınır durumları, hata yolu, uçtan uca.
 
-Yalnızca **kendi isteğinizle ilettiğiniz** veriyi işleriz:
+6. Gözden geçir (Denetim): Bağımsız değerlendirme, kayıt ve kapanış.
 
-- **İletişim / erken-test başvurusu:** Bize e-posta gönderdiğinizde adres ve
-  içeriğiniz, talebinizi yanıtlamak amacıyla işlenir (KVKK m.5/2-c ve m.5/2-f).
+### Tek geçti/kaldı kapısı
 
-## Yerelde Ne Saklanıyor
+Kapı altıncı fazda, kapanışta durur: bütün zorunlu kontroller yeşil değilse döngü kapanamaz.
 
-BAIOS **kendi bilgisayarınızda** çalışır. Aşağıdakiler `~/.baios/` içinde,
-**yalnızca sizin okuyabileceğiniz** izinlerle (`0600`) tutulur;
-**işi yaparken gereken kısım (sizi tanıması için gerekenler dahil), yalnızca o sırada, seçtiğiniz model sağlayıcısına gönderilir**:
+Aynı kapının kısa hâli her kayıt öncesi kendiliğinden koşar; kural ihlal edilirse iş kayda geçmez.
 
-| Ne | Örnek | Nerede |
-|---|---|---|
-| **Kimlik bilgileriniz** | ad, e-posta adresi, görünen ad | `config.json`, `profiles/` |
-| **Tercihleriniz** | dil, üslup, bildirim kanalı, ses | `config.json`, `profiles/` |
-| **İşiniz** | takvim, yapılacaklar, notlar, sohbet geçmişi | `*.db`, `context/` |
-| **Erişim anahtarlarınız** | servis anahtarları, bağlantı token'ları | **şifreli kasa** (`vault.enc`) |
+## Her iddianın yanında kaynağı.
 
-Erişim anahtarları **şifreli kasada** tutulur; kimlik ve tercih bilgileri düz metindir —
-çünkü asistanın sizi tanıması için onları okuyabilmesi gerekir. Bunlar bilgisayarınızda
-saklanır; işi yaparken gereken kısım (sizi tanıması için gerekenler dahil) yalnızca o
-sırada seçtiğiniz sağlayıcıya gider.
+Kaynağı gösterilemeyen cümle hedef diye işaretlenir.
 
-**Silme:** kimlik bilgilerinizi istediğiniz an kalıcı olarak silebilirsiniz
-(`DELETE /api/profile/identity`); tercihleriniz ve işiniz korunur. Öğrenilen kişisel
-bilgiler, sohbet geçmişi ve çıkarımlar için de ayrı silme uçları vardır
-(`/api/profile/facts`, `/api/profile/conversations`, `/api/profile/learns`).
+- İş tek bir asistana bırakılmaz; uzman roller, her biri kendi yetki sınırıyla, altı fazlı bir döngüde çalışır. (kaynak: rol dosyaları ve döngü süreci belgesi)
 
-Bu silme işlemleri bugün **yerel API üzerinden** yapılır; tek-tıkla arayüz düğmesi
-henüz eklenmedi.
+- Kurallar yazıda kalmaz, koda bağlanır; kural ihlal edilirse iş kayda geçmez. (kaynak: kapanış kapısı betiği ve kayıt öncesi kancalar)
 
-Bulut/çok-kullanıcılı bir kuruluma geçilirse bu bölüm yeniden değerlendirilir.
+- Her kapanış tek bir geçti/kaldı kapısından geçer. (kaynak: döngü süreci belgesi §6b)
 
-## Üçüncü-Taraf Entegrasyon Bağlantıları
+- Bir kural yazıldığında, onu bozup kapının gerçekten kızardığı da sınanır. (kaynak: kural referansı §P40)
 
-BAIOS'u üçüncü-taraf bir hizmete bağladığınızda (ör. bir muhasebe ya da iş
-yönetimi servisi), yetkilendirme akışından dönen erişim/yetki bilgisi (ör. bir
-`code` veya anahtar) **yalnızca tarayıcınızda** alınır ve **kendi bilgisayarınızda
-çalışan yerel BAIOS uygulamanıza** iletilir. **Bu veri baios.dev sunucularında
-saklanmaz, kaydedilmez, üçüncü tarafa aktarılmaz.** İlgili hizmete erişim sizin
-makinenizde, sizin anahtarınızla gerçekleşir; bu işlemede veri sorumlusu, kendi
-verisini işleyen kullanıcı olarak sizsiniz. Her entegrasyonun bağlantı (callback)
-sayfasında o entegrasyona özel kısa bir aydınlatma da gösterilir.
+- Bağımsız denetim rolü üreten role değil yönetime rapor verir; değişiklik yapma yetkisi yoktur. (kaynak: denetim rol dosyası)
 
-## KVKK Haklarınız (m.11)
+- “Kod var” ile “canlı çalışıyor” ayrı tutulur; canlı kanıtı olmayan iş bitmiş sayılmaz. (kaynak: kural referansı §V16 ve kapanış kanıt belgeleri)
 
-Kişisel verinize erişme, düzeltme, silme ve işlemeye itiraz haklarınızı
-**gdpr@baios.dev** üzerinden kullanabilirsiniz.
+- Her rolün birikimli uzmanlık defteri vardır; öğrenilen ders bir sonraki döngüye taşınır. (kaynak: rol uzmanlık dizinleri)
 
-## Kullanım Şartları & Sorumluluk Reddi
+- Baios fabrikası bu düzeni kendi ürününü geliştirirken kurdu ve her gün yaşıyor. (kaynak: döngü geçmişi defteri)
 
-- BAIOS **erken sürümdür**; özellikler geliştirme aşamasındadır ve değişebilir.
-- BAIOS'un ürettiği çıktılar (özet, taslak, analiz, hesap) **bilgilendirme
-  amaçlıdır**; hukuki, mali veya muhasebe danışmanlığı yerine geçmez. Mali/hukuki
-  sonuç doğuran kullanımlardan önce yetkili bir uzmana danışın.
-- Yazılım "olduğu gibi" sunulur; kullanım kullanıcının sorumluluğundadır.
+- Baios fabrikasını kendi projende kurabilirsin. Ayrı kurulum paketi yok; erken erişim için yaz. ([HEDEF])
 
-[Ana sayfa →](index.html)
+- Baios fabrikası birden çok kodlama aracıyla çalışır. ([HEDEF])
+
+- Birden çok projeyi tek Kontrol Merkezinden izle. ([HEDEF])
+
+- Xhalfe yerel modelle kendi makinende çalışır. (kaynak: açılış protokolü belgesi, kural 7 (P9); [HEDEF])
+
+Belgeler erken erişimde isteyene gösterilir: baios@baios.dev
+
+## Baios'un sunucusu yoktur.
+
+Xhalfe senin ortamında çalışır; Baios'un sunucusu yoktur. Kurduğun kanallar verini o sağlayıcıya senin anahtarınla taşır. Baios yalnız bu siteyi ziyaretinde ve bizimle iletişiminde oluşan veriden sorumludur.
+
+Kontrol Merkezi de senin ortamına kurulur. Baios şirketi senin Kontrol Merkezini uzaktan izlemez.
+
+## Baios ile geliştirilen referans proje
+
+Xhalfe, dil modelinden bağımsız semantik kabuk. Baios fabrikası üzerinde geliştirildi. Bu sayfada anlatılan düzenin her gün çalıştığı yer burası.
+
+## İletişim
+
+### Baios'u nasıl kurarsın?
+
+Baios fabrikası erken erişim dönemindedir; ayrı kurulum paketi yoktur. Erken erişim listesine yazıl ya da birlikte kuralım.
+
+### Erken erişim listesi
+
+Baios fabrikası şu an ayrı bir kurulum paketi olarak dağıtılmıyor. Hazır olduğunda haber almak için bir e-posta yeter.
+
+### Birlikte kuralım
+
+Kendi geliştirme düzenini kuracak geliştirici ve küçük ekip için. Düzen senin deponda, birlikte kurulur.
+
+baios@baios.dev
+
+Xhalfe senin ortamında çalışır; Baios'un sunucusu yoktur. Kurduğun kanallar verini o sağlayıcıya senin anahtarınla taşır. Baios yalnız bu siteyi ziyaretinde ve bizimle iletişiminde oluşan veriden sorumludur.
 
 ---
 
-# /index.html
+# Writing fast is easy. Keeping it from breaking is the work.
 
-<div class="hero">
-<h1>BAIOS</h1>
-<p><strong>İnsan dilinde çalışan, LLM-bağımsız, KVKK'ya göre tasarlanmış çalışma asistanı — verisi sende kalır.</strong></p>
-<p>🇬🇧 <a href="en/index.html">English</a></p>
+URL: https://baios.dev/en/
 
-<p>BAIOS bir kabuk; Xhalfe senin asistanın. İşleri senin kurduğun kurallarla yürütür, riskli adımda onayını bekler; her iş kayda geçer. Ne istediğini yaz ya da söyle.</p>
+# Writing fast is easy. Keeping it from breaking is the work.
 
-<p>Anthropic Claude'a rakip değil, <strong>partner-uyumlu complement.</strong> <em>Author once, run forever — sahip ol, kiralama.</em></p>
+Code is produced fast now. The hard part is software that still runs months later and whose every claim can be checked. The Baios factory built this order while developing its own product and uses it every day.
 
-<p>Avukattan muhasebeciye, KOBİ sahibinden araştırmacıya — herkesin işine kendi diliyle.</p>
+### What is Baios?
 
-<p><em>Erken erişim — yakında.</em> &nbsp;·&nbsp; İletişim: <a href="mailto:integrations@baios.dev">integrations@baios.dev</a></p>
-</div>
+- Expert roles, a six-phase cycle, one pass/fail gate (source: role files and cycle process document)
+
+- Setup in another team ([TARGET])
+
+## Speed arrived. Durability did not follow on its own.
+
+Code is produced fast now. The hard part is keeping software from breaking for months and keeping its claims checkable.
+
+- A capability list and the code that ran it drifted apart without notice; the gap showed only when a single source of truth was set up and counted. (source: cycle history ledger)
+
+- The tests had memorised the old count; the list changed and the tests stayed green, so nobody heard the break. (source: cycle history ledger)
+
+- A new step type was added to the flow but the branch that runs it was never written; the "unknown type" error was caught on the fifth drift of the same kind. (source: cycle history ledger)
+
+## The work is not left to a single assistant.
+
+### Why use the Baios factory?
+
+Expert roles, each within its own limit of authority, work in a six-phase cycle.
+
+- Patron: Opens the work, calls the roles in turn, the single place of decision; writes no code.
+
+- Product Manager: Decides what comes first and what is out of scope.
+
+- Project Manager: Watches the roadmap and component health; no part is left unmaintained.
+
+- System Architect: Decides where a new part sits before code is written.
+
+- Impact Analyst: Measures, with evidence and before code, what a change will break.
+
+- Change Management Specialist: Writes a plan with acceptance criteria, confined to one vertical slice, and guards the scope.
+
+- Developer: Writes the code for the plan and its test.
+
+- UX Developer: Writes the interface, the flow and the text the user sees.
+
+- Test Engineer: Finds test gaps, missing test classes and flaky tests.
+
+- Audit: Evaluates finished work independently on five axes; reports to management, not to the producer, and has no authority to change.
+
+- Researcher: Verifies external sources layer by layer and labels each finding fact, inference or speculation.
+
+- Incident Manager: Evaluates user feedback and failures and starts the next cycle.
+
+- Content Owner: Drafts every text on the site and in outside channels; does not publish.
+
+- Domain Analysts (six product areas): Each is the expert business analyst of one product area, for deep dives and impact assessment.
+
+### Build a harness from scratch, or use Baios
+
+the set of rules and gates that run AI coding tools in order
+
+AI coding tools give you the foundation. Building the order of rules, roles, audit and continuity on top of them is a separate job.
+
+Baios built this order while developing Xhalfe, and uses it: automatic checks before every record, closing gates, a shift handover file, cumulative expertise notebooks for each role. A team that builds from scratch walks this path through its own experience.
+
+Target: a team that uses the Baios factory starting from a tested order.
+
+### With the Baios Control Center you manage all your infrastructure and environments with ease
+
+A component of the Baios factory, installed in your environment together with it. It watches and manages your production environment and the related infrastructure: the health of every environment is measured, the suggestion comes to you, the decision stays with you. It never writes to any repository on its own.
+
+The Baios company does not watch your Control Center remotely.
+
+Watching several projects from one Control Center
+
+## Six phases, one pass/fail gate.
+
+The end of every phase is written to the ledger; a missing phase locks the next one.
+
+1. Analysis (Impact Analyst): Root of the problem and the facts.
+
+2. Impact analysis (Impact Analyst): Pre-code blast area: tests, documents, risks.
+
+3. Plan (Change Management Specialist): Scope and acceptance criteria.
+
+4. Build (Developer): UX Developer for the interface.
+
+5. Test (Test Engineer): Happy path, edge cases, error path, end to end.
+
+6. Review (Audit): Independent evaluation, record and closure.
+
+### One pass/fail gate
+
+The gate stands at the sixth phase, at closure: if any mandatory check is not green, the cycle cannot close.
+
+A short form of the same gate runs by itself before every commit; if a rule is broken, the work is not recorded.
+
+## Every claim has its source beside it.
+
+A sentence whose source cannot be shown is marked as a target.
+
+- The work is not left to a single assistant; expert roles, each within its own limit of authority, work in a six-phase cycle. (source: role files and cycle process document)
+
+- Rules do not stay on paper, they are bound to code; if a rule is broken, the work is not recorded. (source: closure gate script and pre-commit hooks)
+
+- Every closure passes through a single pass/fail gate. (source: cycle process document §6b)
+
+- When a rule is written, it is also broken on purpose to check that the gate really turns red. (source: rule reference §P40)
+
+- The independent audit role reports to management, not to the producing role; it has no authority to change. (source: audit role file)
+
+- "Code exists" and "runs live" are kept apart; work without live proof does not count as done. (source: rule reference §V16 and closure evidence documents)
+
+- Every role keeps a cumulative expertise ledger; a lesson learned is carried into the next cycle. (source: role expertise directories)
+
+- The Baios factory built this order while developing its own product and lives it every day. (source: cycle history ledger)
+
+- You can set up the Baios factory in your own project. No separate install package yet; write to us for early access. ([TARGET])
+
+- The Baios factory works with more than one coding tool. ([TARGET])
+
+- Watch several projects from one Control Center. ([TARGET])
+
+- Xhalfe runs with a local model on your own machine. (source: opening protocol document, rule 7 (P9); [TARGET])
+
+Documents are shown on request during early access: baios@baios.dev
+
+## Baios has no server.
+
+Xhalfe runs in your environment; Baios has no server. The channels you set up carry your data to that provider with your own key. Baios is responsible only for the data that arises when you visit this site and when you contact us.
+
+The Control Center is installed in your environment too. The Baios company does not watch your Control Center remotely.
+
+## Reference project built with Baios
+
+Xhalfe, a semantic shell independent of the language model. Developed on the Baios factory. This is where the order described on this page runs every day.
+
+## Contact
+
+### How do you set up Baios?
+
+The Baios factory is in early access; there is no separate install package yet. Join the early access list, or let's build it together.
+
+### Early access list
+
+The Baios factory is not yet distributed as a separate install package. One e-mail is enough to hear when it is ready.
+
+### Let's build it together
+
+For the developer and the small team that will set up their own development order. The order lives in your repository; we build it together.
+
+baios@baios.dev
+
+Xhalfe runs in your environment; Baios has no server. The channels you set up carry your data to that provider with your own key. Baios is responsible only for the data that arises when you visit this site and when you contact us.
 
 ---
+
+# Privacy
+
+URL: https://baios.dev/en/privacy/
+
+Xhalfe runs in your environment; Baios has no server. The channels you set up carry your data to that provider with your own key. Baios is responsible only for the data that arises when you visit this site and when you contact us.
+
+**Data controller.** For this site and your contact with us, the data controller is Baios Teknoloji Limited Şirketi (Türkiye). When you install the Baios factory or Xhalfe in your own environment, you are the controller of the data processed there; Baios does not access this data.
+
+**Data that arises on this site.** No form, no account, no sign-up; the only way to reach us is the e-mail links. When you write, your e-mail address, your name if you give it and the content of your message reach us; they are used only to answer you, never for marketing. Analytics and cookies: none.
+
+**Retention.** E-mail correspondence is kept at most two years after your request is settled, then deleted. Our mailbox is hosted on Migadu-Mail GmbH (Switzerland) servers.
+
+**Requests.** To access, correct or delete your data write to [baios@baios.dev](mailto:baios@baios.dev); you receive an answer within thirty days at the latest. Address: Gaziantep, Türkiye.
+
+---
+
+# Gizlilik
+
+URL: https://baios.dev/gizlilik/
+
+Xhalfe senin ortamında çalışır; Baios'un sunucusu yoktur. Kurduğun kanallar verini o sağlayıcıya senin anahtarınla taşır. Baios yalnız bu siteyi ziyaretinde ve bizimle iletişiminde oluşan veriden sorumludur.
+
+**Veri sorumlusu.** Bu site ve bizimle kurduğun iletişim bakımından veri sorumlusu Baios Teknoloji Limited Şirketi'dir. Baios fabrikasını ya da Xhalfe'yi kendi ortamına kurduğunda orada işlenen verinin sorumlusu sensin; Baios bu veriye erişmez.
+
+**Sitede oluşan veri.** Bu sitede form yok, hesap yok, kayıt yok. Bize ulaşmanın tek yolu e-posta bağlantılarıdır. Yazdığında e-posta adresin, adın (yazdıysan) ve iletinin içeriği bize ulaşır; yalnız sana yanıt vermek için kullanılır, pazarlama için kullanılmaz. Analitik ve çerez: yok.
+
+**Saklama.** E-posta yazışması, talebin sonuçlandıktan sonra en çok iki yıl saklanır ve sonra silinir. Posta kutumuz Migadu-Mail GmbH (İsviçre) sunucularında barınır.
+
+**Başvuru.** Verin hakkında bilgi almak, düzeltme ya da silme istemek için: [baios@baios.dev](mailto:baios@baios.dev). Başvurun en geç otuz gün içinde yanıtlanır. Adres: Gaziantep, Türkiye.

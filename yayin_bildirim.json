@@ -1,0 +1,30 @@
+{
+  "yollar": {
+    ".nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "404.html": "59284d08de77cd3ec142fa4e4702a7b6b30c8d650b17edf3663bed1302deb045",
+    "CNAME": "f2617a06942e1bc407ac26cb31efbd4c0786615cd9fdc6605ba3debe2055d1f4",
+    "en/404.html": "bf9c689a75c894d1e2c9b18338c7e91ea9a0e122cc5faa7f8ef71aac991ba9f9",
+    "en/gizlilik.html": "609126fd5c5091144b6e32bd1c4c9abba6963859003893040e09a90a39472126",
+    "en/index.html": "d6671b658460387d4f82c490f79c568593fdef46d39232a162b9d924f9aaa164",
+    "en/privacy/index.html": "f2762944f629ab4e417b2789153225f1584bf947e72a68640e700b7fe755111d",
+    "entegrasyon/isbasi/callback/index.html": "4d72d48c0e9bb3c2fd34a67901fac00b3c112384f0a7ce854d13089bb0713810",
+    "gizlilik.html": "675e724fb4c8250d46599700fc0ba1db75127c6b57f2a5f361ba89557716119c",
+    "gizlilik/index.html": "4da4a74264c0a2dd6691131f4dfb7ab44cb5892074fdd83350a19c706ade54fd",
+    "index.html": "e8540efd3a017da129a110d39254b19408c10f1902ae88c41b50f6c4636220b5",
+    "llms-full.txt": "0d21218c154910b5f38a7ff317a7c8baf7166fd35a0545b6dccec3732bd210c3",
+    "llms.txt": "4ee61937daa1123a4ea30116905522895ef52d3af22385ed7019614aa626bb4f",
+    "robots.txt": "d2d5815150e15141b203f36c5b8b2e179a2a44ce0cec7e6f9c116762cad823f9",
+    "sitemap.xml": "77111c192b93b10ca8601c76fc6b061a783df9758c634c7f738ca3f1e2da83e6",
+    "style.css": "f25c104b248c13b084ebdd328cd7d28a2c0a538987dc7f41ab5991e6d8485bd8",
+    "tema/marka/apple-touch-icon-180.png": "31fd5002d4e96896502c97e319fccd5a9143f1c8d4503638c9c3ecb6186ac08a",
+    "tema/marka/baios-isaret-acik-zemin.svg": "26aa0cef86c7010ecaa120b1cb5d5650e25591c20df95f550676f578093f7ac5",
+    "tema/marka/baios-isaret-koyu-zemin.svg": "0003943be134698fe05a27ef436075133bf44d26e6105da18fc2edaa882a889b",
+    "tema/marka/baios-logo-acik-zemin.svg": "16816601e10f0336c6a60dff8720d2e0b9904b709eb08104b8953098868357fe",
+    "tema/marka/baios-logo-koyu-zemin.svg": "8fc62538bbae411a7363d7acd7cf1ea4dc0064aae505d979ff4c03ff5561c47d",
+    "tema/marka/favicon-32.png": "5a30ffc1b0acd4b7c726ebd42d9e4ee04d532dea1c41c58a93fe79643d6b9b57",
+    "tema/marka/favicon.svg": "e169e8833a9a9cf4c5c8a2096b518c96fcdb25d85a7dadd24a08a920b339ab1e",
+    "tema/marka/og-1200x630.png": "3a744d79cf9b3e08634b5ae0ce7947e0273ffacf79406a555026632eeea09c73",
+    "tema/marka/xhalfe-logo-koyu-zemin.svg": "a582e2ab2fc519d5a808807191207f20068fc638ba58d5f8b2854fb0345d55fc",
+    "tema/stil.css": "41e51ac0547e594680e34cf6358713bb5bec600c554bd8f7ea051c528453d335"
+  }
+}

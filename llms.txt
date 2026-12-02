@@ -1,25 +1,14 @@
-# BAIOS — Semantik İşletim Sistemi
+# Baios
 
-> İnsan dilinde çalışan, LLM bağımsız, kontrollü bir çalışma disiplini. 57 ARM (adaptör), 39 skill (iş akışı), 4 flow, 16 kanal. Proje bazlı çalışır, her projenin kendi context, disiplin ve bağlı araçları vardır.
+> Kod artık hızlı üretiliyor. Zor olan, aylar sonra da çalışan ve her iddiası doğrulanabilen yazılım. Baios fabrikası bu düzeni kendi ürününü geliştirirken kurdu ve her gün kullanıyor.
 
-BAIOS bir kabuk; Xhalfe senin asistanın. İşleri senin kurduğun kurallarla yürütür, riskli adımda onayını bekler; her iş kayda geçer.
+## Sayfalar / Pages
 
-## Ana Sayfalar
+- [Hızlı yazmak kolay. Bozulmadan sürdürmek iş.](https://baios.dev/): Kod artık hızlı üretiliyor. Zor olan, aylar sonra da çalışan ve her iddiası doğrulanabilen yazılım. Baios fabrikası bu düzeni kendi ürününü geliştirirken kurdu ve her gün kullanıyor.
+- [Writing fast is easy. Keeping it from breaking is the work.](https://baios.dev/en/): Code is produced fast now. The hard part is software that still runs months later and whose every claim can be checked. The Baios factory built this order while developing its own product and uses it every day.
+- [Privacy](https://baios.dev/en/privacy/): Xhalfe runs in your environment; Baios has no server. The channels you set up carry your data to that provider with your own key. Baios is responsible only for the data that arises when you visit this site and when you contact us.
+- [Gizlilik](https://baios.dev/gizlilik/): Xhalfe senin ortamında çalışır; Baios'un sunucusu yoktur. Kurduğun kanallar verini o sağlayıcıya senin anahtarınla taşır. Baios yalnız bu siteyi ziyaretinde ve bizimle iletişiminde oluşan veriden sorumludur.
 
-- [Privacy & Terms](https://baios.dev/en/gizlilik.html): KVKK notice, privacy policy, terms of use and disclaimer.
-- [BAIOS — Semantic Operating System](https://baios.dev/en/index.html): A natural-language, LLM-independent, privacy-first work assistant — your data stays with you.
-- [Untitled](https://baios.dev/entegrasyon/isbasi/callback/index.html)
-- [Gizlilik & Kullanım](https://baios.dev/gizlilik.html): KVKK aydınlatma, gizlilik politikası, kullanım şartları ve sorumluluk reddi.
-- [BAIOS — Semantik İşletim Sistemi](https://baios.dev/index.html): İnsan dilinde çalışan, LLM-bağımsız, KVKK'ya göre tasarlanmış çalışma asistanı — verisi sende kalır.
+## İletişim / Contact
 
-## Kullanım Örnekleri
-
-- Erken erişim — yakında (iletişim: integrations@baios.dev)
-- `baios> /skill calistir arastirma` — hazır skill
-- `baios> istanbul hava durumu` — doğal dil intent
-- `baios serve` — web UI (http://localhost:8000)
-
-## Kaynaklar
-
-- Tür: Yerel AI asistan / context OS
-- Python: 3.12+
+- baios@baios.dev
