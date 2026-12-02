@@ -27,6 +27,8 @@ DENETCI = {
     "metin": ("-m", "pytest", "-q", "-p", "no:cacheprovider", "araclar/test_metin_tr.py", "araclar/test_metin_en.py"),
     # km-074 yazı tipi denetimi Ş1: yazı tipi/lisans baytları ve @font-face tanımlayıcıları teste sabit.
     "yazi": ("-m", "pytest", "-q", "-p", "no:cacheprovider", "araclar/test_yazi_tipi.py"),
+    # km-074 ad denetimi Ş1: gizlilik cümleleri ve ``ozet`` (meta, og, llms.txt) teste sabit.
+    "hukuk": ("-m", "pytest", "-q", "-p", "no:cacheprovider", "araclar/test_site_hukuk.py"),
 }
 
 
@@ -98,6 +100,13 @@ MUTANTLAR: tuple[Mutant, ...] = (
     Mutant("a9-hedef-kaynakli", "veri/ana_tr.json", '["Birden çok projeyi tek Kontrol Merkezinden izle.", "[HEDEF]"]',
            '["Birden çok projeyi tek Kontrol Merkezinden izle.", "kaynak: rol dosyaları"]', "metin",
            "test_ana_sayfa_metni[kanit]"),  # kaynaksız iddia kaynaklı görünür
+    # km-074 ad denetimi Ş1: denetçinin yaşayan A4/A5 mutantları (gizlilik ``ozet`` eski açılışa döner).
+    Mutant("a4-ozet-tr", "icerik/tr/gizlilik.md", "ozet: Baios Fabrika ve Xhalfe senin ortamında çalışır;",
+           "ozet: Xhalfe senin ortamında çalışır;", "hukuk",
+           "test_gizlilik_ozeti_kaynak_meta_llms[gizlilik/index.html]"),
+    Mutant("a5-ozet-en", "icerik/en/privacy.md", "ozet: The Baios factory and Xhalfe run in your environment;",
+           "ozet: Xhalfe runs in your environment;", "hukuk",
+           "test_gizlilik_ozeti_kaynak_meta_llms[en/privacy/index.html]"),
     # km-074 yazı tipi (İlker 12-02 «yazı a»): üçüncü taraf yazı tipi adresi ve swap'sız @font-face üretimde RED.
     Mutant("y1-dis-yazi", "tema/stil.css", 'url("yazi/inter-latin-wght-normal.woff2")',
            'url("https://fonts.gstatic.com/s/inter/v20/inter.woff2")', "uret", "yerel ve göreli değil"),

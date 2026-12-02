@@ -9,12 +9,13 @@ sayfası cümlesi düşer; yalnız saklama (iki yıl) ve Migadu alıcı cümlesi
 from __future__ import annotations
 
 import re
+from html import unescape
 from pathlib import Path
 
 import pytest
 
 from test_site_donusu import _metin, _sayfa
-from test_uret import cikti  # noqa: F401 (pytest fikstürü adıyla kaydedilir)
+from test_uret import KOK, cikti  # noqa: F401 (pytest fikstürü adıyla kaydedilir)
 
 GIZLILIK = {
     "gizlilik/index.html": (
@@ -114,3 +115,21 @@ def test_llms_tam_metinde_gizlilik_ve_xhalfe(cikti: Path) -> None:
     tum = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", tum)  # markdown bağlantısı → metni
     for cumle in (*GIZLILIK["gizlilik/index.html"][1:], *GIZLILIK["en/privacy/index.html"][1:], *XHALFE.values()):
         assert cumle in tum, cumle[:60]
+
+
+# Denetim Ş1 (km-074 ad, 98cca86; A4/A5 yaşadı): gizlilik ``ozet`` = açılış paragrafı; kaynak satırı, meta
+# description, og:description ve llms.txt satırı aynı metne sabit.
+OZET = {"gizlilik/index.html": ("icerik/tr/gizlilik.md", "Gizlilik", "https://baios.dev/gizlilik/"),
+        "en/privacy/index.html": ("icerik/en/privacy.md", "Privacy", "https://baios.dev/en/privacy/")}
+
+
+@pytest.mark.parametrize("ad", sorted(OZET))
+def test_gizlilik_ozeti_kaynak_meta_llms(cikti: Path, ad: str) -> None:
+    """``ozet`` dört yerde de açılış paragrafının kendisi (eski «Xhalfe … çalışır» özeti kırmızı)."""
+    kaynak, etiket, url = OZET[ad]
+    acilis, html = GIZLILIK[ad][0], _sayfa(cikti, ad)
+    assert f"\nozet: {acilis}\n" in (KOK / kaynak).read_text(encoding="utf-8")
+    for ozellik in ('name="description"', 'property="og:description"'):
+        icerik = [unescape(c) for c in re.findall(rf'<meta {ozellik} content="([^"]*)">', html)]
+        assert icerik == [acilis], ozellik
+    assert f"- [{etiket}]({url}): {acilis}\n" in _sayfa(cikti, "llms.txt")
