@@ -1,6 +1,7 @@
 """km-074 kimlik 1.0 gizlilik bekçileri: P-2 (TR) ve P-3 (EN) cümleleri kelimesi kelimesine, düşen hükümler yok.
 
-Kaynak: baios ``site_2026_12_01/kimlik_patron_doldurur_2026_12_02.md`` P-2 / P-3 «Gizlilik (EN, /en/privacy)».
+Kaynak: baios ``site_2026_12_01/kimlik_patron_doldurur_2026_12_02.md`` P-2 / P-3 «Gizlilik (EN, /en/privacy)»
+(5481d636: TR adres Başvuru paragrafının son cümlesi, EN adres son paragraf).
 Form yok ⇒ km-074 hukuk hükmündeki form cümleleri (m.5/2-f, Cloudflare ABD aktarımı, Worker) ve İşbaşı dönüş
 sayfası cümlesi düşer; yalnız saklama (iki yıl) ve Migadu alıcı cümlesi kalır. Analitik ve çerez: yok (KM ölçer,
 ``test_site_yapi``). Xhalfe şeridi teyitli cümleyi taşır; eski «prototip» cümlesi yoktur. Üretim ``test_uret.cikti``.
@@ -28,8 +29,7 @@ GIZLILIK = {
         "Saklama. E-posta yazışması, talebin sonuçlandıktan sonra en çok iki yıl saklanır ve sonra silinir. Posta "
         "kutumuz Migadu-Mail GmbH (İsviçre) sunucularında barınır.",
         "Başvuru. Verin hakkında bilgi almak, düzeltme ya da silme istemek için: baios@baios.dev. Başvurun en geç "
-        "otuz gün içinde yanıtlanır.",
-        "Gaziantep, Türkiye",
+        "otuz gün içinde yanıtlanır. Adres: Gaziantep, Türkiye.",
     ),
     "en/privacy/index.html": (
         "Xhalfe runs in your environment; Baios has no server. The channels you set up carry your data to that "
@@ -44,7 +44,7 @@ GIZLILIK = {
         "Our mailbox is hosted on Migadu-Mail GmbH (Switzerland) servers.",
         "Requests. To access, correct or delete your data write to baios@baios.dev; you receive an answer within "
         "thirty days at the latest.",
-        "Gaziantep, Türkiye",
+        "Address: Gaziantep, Türkiye.",
     ),
 }
 XHALFE = {
@@ -72,6 +72,24 @@ def test_gizlilik_cumleleri_kelimesi_kelimesine(cikti: Path, ad: str) -> None:
     metin = _duz(_metin(_sayfa(cikti, ad)))
     for cumle in GIZLILIK[ad]:
         assert metin.count(cumle) == 1, cumle[:60]
+
+
+# Adresin yeri (P-2 / P-3, baios 5481d636): sayfa gövdesinin son paragrafı tam bu metin.
+SON_PARAGRAF = {
+    "gizlilik/index.html": "Başvuru. Verin hakkında bilgi almak, düzeltme ya da silme istemek için: baios@baios.dev. "
+                           "Başvurun en geç otuz gün içinde yanıtlanır. Adres: Gaziantep, Türkiye.",
+    "en/privacy/index.html": "Address: Gaziantep, Türkiye.",
+}
+
+
+@pytest.mark.parametrize("ad", sorted(SON_PARAGRAF))
+def test_adres_kaynaktaki_yerinde(cikti: Path, ad: str) -> None:
+    """Adres ayrı satır olarak Veri sorumlusu ardında durmaz; gövdenin son paragrafı kaynaktaki metindir."""
+    govde = re.search(r"<main\b.*?>(.*?)</main>", _sayfa(cikti, ad), re.S)
+    assert govde is not None
+    paragraflar = [_duz(_metin(p)).strip() for p in re.findall(r"<p\b.*?>(.*?)</p>", govde.group(1), re.S)]
+    assert paragraflar[-1] == SON_PARAGRAF[ad]
+    assert sum("Gaziantep" in p for p in paragraflar) == 1
 
 
 @pytest.mark.parametrize("ad", sorted(GIZLILIK))

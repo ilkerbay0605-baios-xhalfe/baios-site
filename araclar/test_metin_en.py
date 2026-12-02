@@ -197,7 +197,7 @@ def test_bolum_listesi_tam(cikti: Path) -> None:
     # baios onayı 86bb8ff5 A#7 uygun (P-2 «Veri sorumlusu» paragrafının tam çevirisi)
     ("en/privacy/index.html", "When you install the Baios factory or Xhalfe in your own environment, you are the "
                               "controller of the data processed there; Baios does not access this data."),
-    ("en/privacy/index.html", "Address: Gaziantep, Türkiye."),  # A#8 uygun (KARARLAR 524)
+    ("en/privacy/index.html", "Address: Gaziantep, Türkiye."),  # A#8 uygun (KARARLAR 524); yeri test_site_hukuk
     ("gizlilik/index.html", "Adres: Gaziantep, Türkiye."),  # A#9 uygun
     ("gizlilik.html", "Bu sayfa taşındı"),  # B#17 uygun
     ("en/gizlilik.html", "This page has moved"),  # B#18 uygun
