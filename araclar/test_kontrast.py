@@ -33,8 +33,8 @@ def test_tema_tum_ciftler_esikte() -> None:
 
 
 @pytest.mark.parametrize(("eski", "yeni"), [
-    ("--metin-ikincil: #8b949e", "--metin-ikincil: #5b6473"),  # koyu tema
-    ("--metin-ikincil: #596069", "--metin-ikincil: #8b949e"),  # açık tema (beyaz üstünde 3:1 civarı)
+    ("--baios-ink-muted: #5e5a51", "--baios-ink-muted: #8b8579"),  # açık tema (zeminde 3:1 civarı)
+    ("--baios-ink-muted: #bab7af", "--baios-ink-muted: #7a766c"),  # koyu tema
 ])
 def test_esik_alti_cift_rc1(tmp_path: Path, eski: str, yeni: str) -> None:
     assert CSS.count(eski) == 1
@@ -44,12 +44,13 @@ def test_esik_alti_cift_rc1(tmp_path: Path, eski: str, yeni: str) -> None:
 
 
 def test_iki_tema_ayni_belirtec_kumesi(tmp_path: Path) -> None:
-    """Açık tema bloğu koyu temanın bütün renk belirteçlerini yeniden tanımlar; eksik → rc=1."""
+    """Koyu tema bloğu açık tabanın bütün renk belirteçlerini yeniden tanımlar; eksik → rc=1."""
     temalar = k.temalar(CSS)
     assert set(temalar) == {"koyu", "acik"}
-    assert k.belirtecler(temalar["acik"])["zemin"] == "#ffffff" and k.belirtecler(CSS)["zemin"] != "#ffffff"
-    eksik = CSS.replace("    --isik-2: #e1e8f5;\n", "", 1)
-    with pytest.raises(ValueError, match="isik-2"):
+    assert k.belirtecler(temalar["koyu"])["baios-ground"] == "#17181a"
+    assert k.belirtecler(CSS)["baios-ground"] == "#f4f1ec"
+    eksik = CSS.replace("        --baios-xhalfe-edge: #d08a55;\n", "", 1)
+    with pytest.raises(ValueError, match="xhalfe-edge"):
         k.temalar(eksik)
     yol = tmp_path / "stil.css"
     yol.write_text(eksik, encoding="utf-8")
@@ -57,10 +58,11 @@ def test_iki_tema_ayni_belirtec_kumesi(tmp_path: Path) -> None:
 
 
 def test_renk_yalniz_belirtecte() -> None:
-    """Renk değeri yalnız BELİRTEÇLER bölümünde (koyu ``:root`` + açık tema bloğu)."""
+    """Renk değeri yalnız BELİRTEÇLER bölümünde (açık ``:root`` + koyu tema bloğu)."""
     govde = CSS[CSS.index("}", CSS.index(":root")) + 1:]
-    govde = re.sub(r"@media\s*\(prefers-color-scheme: light\)\s*\{\s*:root\s*\{[^}]*\}\s*\}", "", govde)
+    govde = re.sub(r"@media\s*\(prefers-color-scheme: dark\)\s*\{\s*:root\s*\{[^}]*\}\s*\}", "", govde)
     govde = re.sub(r"/\*.*?\*/", "", govde, flags=re.S)
+    assert "prefers-color-scheme" not in govde
     assert not re.findall(r"#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(", govde)
 
 
@@ -74,18 +76,22 @@ def test_tema_kullanim_eslenmis() -> None:
     assert k.main(["kontrast", str(Path(k.__file__).resolve().parent.parent / "tema" / "stil.css")]) == 0
 
 
+_NOT = ".baios-kanit__not { color: var(--baios-ink-muted); }"
+
+
 @pytest.mark.parametrize(("eski", "yeni", "beklenen"), [
-    (".not { color: var(--metin-ikincil);", ".not { color: var(--cizgi);",
-     ".not { color }: --cizgi hiçbir metin çiftinde ön plan değil"),  # M12
-    (".alt { border-top: var(--cerceve); color: var(--metin-ikincil);", ".alt { border-top: var(--cerceve); color: var(--cizgi);",
-     ".alt { color }: --cizgi hiçbir metin çiftinde ön plan değil"),  # M14
-    ("background: var(--uyari);", "background: var(--cizgi);", ".etiket { background }: --cizgi hiçbir çiftte zemin değil"),
-    ("background: var(--uyari);", "background: var(--isik-1);", ".etiket { background }: DEKORATIF --isik-1 gradyan dışında"),
-    ("var(--isik-2), transparent", "var(--cizgi), transparent", ".isik { background }: gradyanda çiftsiz/dekoratif olmayan --cizgi"),
-    (".kvkk { color: var(--metin-ikincil);", ".kvkk { color: #737373;", ".kvkk { color }: renk tek belirteç değil"),
-    ("background: var(--yuzey); font-size", "background: #171717; font-size", "table { background }: belirteç dışı renk"),
-    ("background: var(--yuzey); color: var(--metin-ikincil); padding", "background: var(--yuzey); color: var(--vurgu-uzeri); padding",
-     ".istenecek: aynı kuralda --vurgu-uzeri / --yuzey metin çifti yok"),
+    (_NOT, _NOT.replace("ink-muted", "border"), ".baios-kanit__not { color }: --baios-border hiçbir metin çiftinde ön plan değil"),
+    (".baios-serit__ust { color: var(--baios-xhalfe-ink-muted);", ".baios-serit__ust { color: var(--baios-xhalfe-edge);",
+     ".baios-serit__ust { color }: --baios-xhalfe-edge hiçbir metin çiftinde ön plan değil"),
+    (".baios-etiket--hedef { background: var(--baios-surface-raised);", ".baios-etiket--hedef { background: var(--baios-border);",
+     ".baios-etiket--hedef { background }: --baios-border hiçbir çiftte zemin değil"),
+    (_NOT, _NOT.replace("var(--baios-ink-muted)", "#737373"), ".baios-kanit__not { color }: renk tek belirteç değil"),
+    ("table { background: var(--baios-surface);", "table { background: #171717;", "table { background }: belirteç dışı renk"),
+    ("background: var(--baios-surface); color: var(--baios-ink-muted); }",
+     "background: var(--baios-surface); color: var(--baios-on-patina); }",
+     ".istenecek: aynı kuralda --baios-on-patina / --baios-surface metin çifti yok"),
+    ("--baios-cerceve-serit: 1px solid var(--baios-xhalfe-edge);", "--baios-cerceve-serit: 1px solid var(--baios-ink-muted);",
+     ".baios-serit { border }: --baios-ink-muted hiçbir arayüz çiftinde ön plan değil"),
 ])
 def test_eslenmemis_kullanim_rc1(tmp_path: Path, eski: str, yeni: str, beklenen: str) -> None:
     """Ş2: kullanım CSS'ten okunur; eşlenmemiş kullanım hem listede hem rc'de görünür."""
@@ -100,5 +106,5 @@ def test_eslenmemis_kullanim_rc1(tmp_path: Path, eski: str, yeni: str, beklenen:
 def test_dekoratif_yalniz_gradyanda(monkeypatch: pytest.MonkeyPatch) -> None:
     """M18: DEKORATIF çift belirteçleriyle kesişmez; genişletilirse düz kullanım RED olur."""
     assert k.DEKORATIF.isdisjoint({ad for cift in k.CIFTLER for ad in cift[:2]})
-    monkeypatch.setattr(k, "DEKORATIF", k.DEKORATIF | {"cizgi", "uyari"})
-    assert ".etiket { background }: DEKORATIF --uyari gradyan dışında" in k.kullanim_hatalari(CSS)
+    monkeypatch.setattr(k, "DEKORATIF", k.DEKORATIF | {"baios-surface-raised"})
+    assert ".etiket { background }: DEKORATIF --baios-surface-raised gradyan dışında" in k.kullanim_hatalari(CSS)

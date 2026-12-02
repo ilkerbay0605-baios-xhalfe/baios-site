@@ -1,11 +1,13 @@
-"""km-074 site dönüşü bekçileri: yasak sözcükler · iki çağrı · form yapısı · korunan yollar · dizin dosyaları.
+"""km-074 kimlik 1.0 site bekçileri: yasak sözcükler · harness bir kez · e-posta · korunan yollar · dizin dosyaları.
 
-Brif (KM km-074 site dönüşü, 2026-12-02): tek sayfa, çapalı bölümler; «Baios fabrikası» (yalın «fabrika» yok);
-«harness» her dilde tam bir kez; ajan/çekirdek/rakip adı, indirme, kurulum komutu, fiyat, kayıt, demo yok;
-iki çağrı (#iletisim); iletişim yalnız baios@baios.dev + form. Üretim ``test_uret.cikti`` fikstüründen (tmp).
+Brif (KM km-074 kimlik 1.0, 2026-12-02): «Baios fabrikası» (yalın «fabrika» yok); «harness» her dilde tam bir kez;
+ajan · çekirdek · core · AI-OS · sayısal iddia · araç/rakip adı · fiyat · indirme yok; Worker / Cloudflare / form
+cümlesi, Xhalfe «prototip» cümlesi, «Bugün Baios'un kendi ortamlarında…» olgusu ve xhalfe.com yok. Gizlilik
+``/gizlilik/`` ve ``/en/privacy/``; eski ``.html`` yolları yönlendirme sayfası. Üretim ``test_uret.cikti`` fikstüründen.
 """
 from __future__ import annotations
 
+import json
 import re
 from html import unescape
 from pathlib import Path
@@ -13,20 +15,28 @@ from pathlib import Path
 import pytest
 
 from test_uret import KOK, cikti  # noqa: F401 (pytest fikstürü adıyla kaydedilir)
-from yaml_alt import yaml_oku
 
-DILLER = {"tr": ("index.html", "gizlilik.html"), "en": ("en/index.html", "en/gizlilik.html")}
+DILLER = {"tr": ("index.html", "gizlilik/index.html"), "en": ("en/index.html", "en/privacy/index.html")}
+YONLENDIRME = {"gizlilik.html": "/gizlilik/", "en/gizlilik.html": "/en/privacy/"}
 KORUNAN = ("entegrasyon/isbasi/callback/index.html", "style.css", "robots.txt", "CNAME")
 YASAK = [  # (desen, neden) — görünür metin + llms dosyaları; korunan dosyalar hariç
     (r"\bagents?\b|\bajan(lar)?\w*", "ajan adı/kavramı"), (r"çekirdek|cekirdek|\bcore\b", "çekirdek"),
+    (r"\bAI[- ]?OS\b|işletim sistemi|operating system", "AI-OS"),
     (r"\bfiyat\w*|\bprice\w*|\bpricing\b|ücretsiz|\bfree\b", "fiyat"),
     (r"\bindir(in|mek)?\b|\bdownload\w*", "indirme"),
     (r"pip install|npm install|brew install|curl\s+\S+\s*\|\s*(ba)?sh", "kurulum komutu"),
-    (r"kayıt ol|üye ol|sign[ -]?up|\bregister\b", "kayıt"), (r"\bdemo\b", "demo"),
+    (r"kayıt ol|üye ol|(?<!no )sign[ -]?up|\bregister\b", "kayıt"), (r"\bdemo\b", "demo"),
     (r"\bclaude\b|\bcursor\b|copilot|\bdevin\b|\bcodex\b|windsurf|\baider\b|openai|anthropic|chatgpt|gemini",
      "rakip/araç adı"),
     (r"gdpr@|integrations@|xhalfe\.com", "eski adres"), (r"\+90|\b0\s?\(?\d{3}\)?\s?\d{3}\s?\d{2}", "telefon"),
-    (r"\bconnector\w*|bağlayıcı", "bağlayıcı iddiası"), (r"\d+\s*(kapı|gate)", "kapı sayısı"),
+    (r"\bconnector\w*|bağlayıcı", "bağlayıcı iddiası"),
+    # sayısal iddia: rakam + tek boşluk + birim/nesne; Döngü faz numarası ayrı öğededir (``5</span><strong>Test``)
+    (r"%\s?\d|(?<![\w§])\d+(?:[.,]\d+)? ?(%|×|x\b|kat\b|rol|role|faz|phase|kapı|gate|test|kural|rule|ekip|team|"
+     r"proje|project|kullanıcı|user|müşteri|customer|saat|hour|gün\b|day)", "sayısal iddia"),
+    (r"cloudflare|\bworkers?\b|işbaşı|isbasi", "Worker/Cloudflare/İşbaşı cümlesi"),
+    (r"form üzerinden|through the form|iletişim formu|contact form|m\.\s?5/2", "form cümlesi"),
+    (r"prototip|prototype", "Xhalfe prototip cümlesi"),
+    (r"kendi ortamlarında çalışıyor|own environments", "«Bugün Baios'un kendi ortamlarında» olgusu"),
 ]
 
 
@@ -41,9 +51,13 @@ def _sayfa(cikti_: Path, ad: str) -> str:
 
 
 def _taranan(cikti_: Path) -> dict[str, str]:
-    """Korunan olmayan HTML sayfaların görünür metni + llms dosyaları."""
-    sonuc = {p.relative_to(cikti_).as_posix(): _metin(p.read_text(encoding="utf-8"))
-             for p in sorted(cikti_.rglob("*.html")) if p.relative_to(cikti_).as_posix() not in KORUNAN}
+    """Korunan olmayan HTML sayfaların görünür metni + ``<title>``/meta içerikleri + llms dosyaları."""
+    sonuc: dict[str, str] = {}
+    for p in sorted(cikti_.rglob("*.html")):
+        ad = p.relative_to(cikti_).as_posix()
+        if ad not in KORUNAN:
+            html = p.read_text(encoding="utf-8")
+            sonuc[ad] = _metin(html) + " " + " ".join(unescape(m) for m in re.findall(r'content="([^"]*)"', html))
     for ad in ("llms.txt", "llms-full.txt"):
         sonuc[ad] = _sayfa(cikti_, ad)
     return sonuc
@@ -55,11 +69,21 @@ def test_yasak_sozcuk_yok(cikti: Path, desen: str, neden: str) -> None:
     assert {ad: b for ad, b in bulgu.items() if b} == {}, neden
 
 
-def test_yasak_tarayici_yakalar() -> None:
+@pytest.mark.parametrize("ornek", [
+    "Claude ile çalışır", "fiyat listesi", "Download now", "pip install baios", "demo iste", "Kayıt ol",
+    "integrations@baios.dev", "18 kapı", "AI agent", "çekirdek mimari", "the core", "Baios AI-OS", "3x faster",
+    "%40 daha hızlı", "40% faster", "12 rol", "Cloudflare Worker", "form üzerinden ilettiğiniz", "prototip aşaması",
+    "Bugün Baios'un kendi ortamlarında çalışıyor", "xhalfe.com", "Sign up today"])
+def test_yasak_tarayici_yakalar(ornek: str) -> None:
     """Desenler boş değil: örnek cümlelerin her biri en az bir deseni tetikler."""
-    for ornek in ("Claude ile çalışır", "fiyat listesi", "Download now", "pip install baios", "demo iste",
-                  "Kayıt ol", "integrations@baios.dev", "18 kapı", "AI agent", "çekirdek mimari"):
-        assert any(re.search(d, ornek, flags=re.I) for d, _ in YASAK), ornek
+    assert any(re.search(d, ornek, flags=re.I) for d, _ in YASAK), ornek
+
+
+@pytest.mark.parametrize("ornek", ["no form, no account, no sign-up", "form yok, hesap yok, kayıt yok",
+                                   "kural 7 (P9)", "§P40", "Baios · 2026"])
+def test_yasak_tarayici_muaf(ornek: str) -> None:
+    """Gizlilik metnindeki olumsuz kalıp ve kaynak etiketleri yasak sayılmaz."""
+    assert not any(re.search(d, ornek, flags=re.I) for d, _ in YASAK), ornek
 
 
 def test_fabrika_yalniz_baios_fabrikasi(cikti: Path) -> None:
@@ -75,62 +99,9 @@ def test_harness_dil_basina_bir_kez(cikti: Path, dil: str) -> None:
     assert toplam == 1
 
 
-@pytest.mark.parametrize(("ad", "dil"), [("index.html", "tr"), ("en/index.html", "en")])
-def test_iki_cagri_iletisime(cikti: Path, ad: str, dil: str) -> None:
-    html = _sayfa(cikti, ad)
-    ui = yaml_oku((KOK / "site.yaml").read_text(encoding="utf-8"))["arayuz"]
-    dugmeler = re.findall(r'<a class="dugme[^"]*" href="([^"]+)" data-konu="([^"]+)">([^<]+)</a>', html)
-    assert [(h, k, unescape(m)) for h, k, m in dugmeler] == [
-        ("#iletisim", "erken-erisim", ui["cta_erken"][dil]), ("#iletisim", "birlikte-kuralim", ui["cta_birlikte"][dil])]
-    assert html.count('<a class="dugme') == 2 and 'id="iletisim"' in html
-
-
-@pytest.mark.parametrize(("ad", "dil", "gizlilik"), [("index.html", "tr", "/gizlilik.html"),
-                                                     ("en/index.html", "en", "/en/gizlilik.html")])
-def test_form_yapisi(cikti: Path, ad: str, dil: str, gizlilik: str) -> None:
-    html = _sayfa(cikti, ad)
-    form = re.search(r"<form\b[^>]*>.*?</form>", html, re.S)
-    assert form and html.count("<form") == 1
-    bas, govde = form.group(0).split(">", 1)
-    assert " hidden" in bas and 'data-uc="https://' in bas and f'data-dil="{dil}"' in bas
-    for durum in ("basari", "alan", "cok", "hata", "bekle"):
-        assert f'data-{durum}="' in bas, durum
-    for alan in ("ad", "eposta", "ileti"):
-        assert re.search(rf'name="{alan}"[^>]*required', govde), alan
-    assert re.findall(r'<option value="([^"]+)"', govde) == ["erken-erisim", "birlikte-kuralim", "diger"]
-    for kimlik in re.findall(r'\bid="(f-[a-z]+)"', govde):
-        assert f'<label for="{kimlik}">' in govde, kimlik  # her alanın görünür etiketi
-    assert re.search(r'<div class="tuzak" aria-hidden="true">.*name="web_sitesi"[^>]*tabindex="-1"'
-                     r'[^>]*autocomplete="off"', govde, re.S)
-    assert '<p class="durum" role="status" aria-live="polite"></p>' in govde
-    assert re.search(rf'<p class="kvkk">[^<]*Baios Teknoloji Limited Şirketi[^<]*<a href="{gizlilik}">', govde)
-    assert re.search(r'<noscript>.*<a href="mailto:baios@baios.dev">baios@baios.dev</a>.*</noscript>', html, re.S)
-    assert '<script src="/tema/form.js" defer></script>' in html and "<script>" not in html
-
-
 def test_eposta_yalniz_baios(cikti: Path) -> None:
     adresler = {a for m in _taranan(cikti).values() for a in re.findall(r"[\w.+-]+@[\w-]+\.[\w.]+", m)}
     assert adresler == {"baios@baios.dev"}
-
-
-@pytest.mark.parametrize(("ad", "baslik", "olgu"), [
-    ("index.html", "Baios Kontrol Merkezi: bütün ortamlarını ve altyapını tek yerden izle ve yönet",
-     "Bugün Baios'un kendi ortamlarında çalışıyor; dışarıya kurulum hedeftir"),
-    ("en/index.html", "Baios Control Center: watch and manage every environment and its infrastructure from one place",
-     "Today it runs in Baios's own environments; installing it elsewhere is a target"),
-])
-def test_kontrol_merkezi_basligi_ve_bugun_olgusu(cikti: Path, ad: str, baslik: str, olgu: str) -> None:
-    html = unescape(_sayfa(cikti, ad))
-    assert f'<h2 id="kontrol-merkezi">{baslik}</h2>' in html and olgu in html
-
-
-@pytest.mark.parametrize("ad", ["index.html", "en/index.html"])
-def test_bolum_sirasi_ve_xhalfe_yer_tutucu(cikti: Path, ad: str) -> None:
-    html = _sayfa(cikti, ad)
-    sira = re.findall(r'<h2 id="([^"]+)"', html)
-    assert sira == ["nedir", "neden", "sifirdan-mi", "kurulum", "kontrol-merkezi", "xhalfe", "iletisim"]
-    assert re.search(r'<div class="gorsel-kutu" role="img" aria-label="[^"]+"></div>', html)
-    assert "<img" not in html and "xhalfe.com" not in html.lower()
 
 
 def test_korunan_bayt_bayt(cikti: Path) -> None:
@@ -140,24 +111,39 @@ def test_korunan_bayt_bayt(cikti: Path) -> None:
 
 def test_sitemap_ve_llms(cikti: Path) -> None:
     locs = re.findall(r"<loc>([^<]+)</loc>", _sayfa(cikti, "sitemap.xml"))
-    beklenen = ["https://baios.dev/", "https://baios.dev/en/", "https://baios.dev/en/gizlilik.html",
-                "https://baios.dev/gizlilik.html"]
+    beklenen = ["https://baios.dev/", "https://baios.dev/en/", "https://baios.dev/en/privacy/",
+                "https://baios.dev/gizlilik/"]
     assert locs == beklenen
     kisa, tam = _sayfa(cikti, "llms.txt"), _sayfa(cikti, "llms-full.txt")
     for url in beklenen:
         assert f"({url})" in kisa and f"URL: {url}\n" in tam, url
-    assert "404" not in kisa and "callback" not in kisa + tam and "<!--" not in tam
+    assert "gizlilik.html" not in kisa + tam and "404" not in kisa and "callback" not in kisa + tam
+    assert "<!--" not in tam and "<" not in tam
+    for dosya in ("ana_tr.json", "ana_en.json"):  # ana sayfa düz metni JSON'dan; boş gövde yorumu değil
+        assert _json_h1(dosya) in tam, dosya
     assert "Sitemap: https://baios.dev/sitemap.xml" in _sayfa(cikti, "robots.txt")  # korunan robots → üretilen harita
 
 
-@pytest.mark.parametrize(("ad", "basliklar"), [
-    ("gizlilik.html", ("Veri sorumlusu", "İletişim formu ve e-posta", "Yerelde ne saklanıyor")),
-    ("en/gizlilik.html", ("Data controller", "Contact form and e-mail", "What is stored locally")),
-])
-def test_gizlilik_icerigi(cikti: Path, ad: str, basliklar: tuple[str, ...]) -> None:
-    metin = _metin(_sayfa(cikti, ad))
-    assert "Baios Teknoloji Limited Şirketi" in metin and "Gaziantep, Türkiye" in metin
-    assert "baios@baios.dev" in metin and "Cloudflare" in metin
-    for b in basliklar:
-        assert b in metin, b
-    assert not re.search(r"KVKK'?(ya|ye)? (göre|uyumlu) tasarlan|designed (for|to comply with) KVKK", metin, re.I)
+def _json_h1(dosya: str) -> str:
+    """``veri/<dosya>`` içindeki h1 metni (llms-full'de aranır)."""
+    return json.loads((KOK / "veri" / dosya).read_text(encoding="utf-8"))["baslik"]["h1"]
+
+
+@pytest.mark.parametrize(("ad", "hedef"), sorted(YONLENDIRME.items()))
+def test_eski_gizlilik_yolu_yonlendirir(cikti: Path, ad: str, hedef: str) -> None:
+    html = _sayfa(cikti, ad)
+    assert f'<meta http-equiv="refresh" content="0; url={hedef}">' in html
+    assert f'<link rel="canonical" href="https://baios.dev{hedef}">' in html
+    assert f'href="{hedef}"' in html and '<meta name="robots" content="noindex">' in html
+    assert (cikti / hedef.strip("/") / "index.html").is_file()
+
+
+@pytest.mark.parametrize(("ad", "dil", "es"), [("gizlilik/index.html", "tr", "/en/privacy/"),
+                                               ("en/privacy/index.html", "en", "/gizlilik/")])
+def test_gizlilik_yolu_ve_hreflang(cikti: Path, ad: str, dil: str, es: str) -> None:
+    html = _sayfa(cikti, ad)
+    yol = "/" + ad.removesuffix("index.html")
+    assert f'<html lang="{dil}">' in html and f'<link rel="canonical" href="https://baios.dev{yol}">' in html
+    alternatif = dict(re.findall(r'<link rel="alternate" hreflang="([^"]+)" href="https://baios.dev([^"]+)">', html))
+    assert alternatif == {dil: yol, ("en" if dil == "tr" else "tr"): es, "x-default": "/gizlilik/"}
+    assert html.count("<h1") == 1 and "<form" not in html and "<script" not in html

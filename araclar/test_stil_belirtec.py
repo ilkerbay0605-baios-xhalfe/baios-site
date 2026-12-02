@@ -1,6 +1,6 @@
 """Geçici görsel kimlik bekçisi (İlker 2026-12-02, km-074): bileşen stilleri yalnız belirteç okur.
 
-``tema/stil.css`` iki bölümdür: BELİRTEÇLER (koyu ``:root`` + açık tema bloğu) ve BİLEŞENLER. Kurumsal kimlik
+``tema/stil.css`` iki bölümdür: BELİRTEÇLER (açık ``:root`` + koyu tema bloğu) ve BİLEŞENLER. Kurumsal kimlik
 gelince yalnız BELİRTEÇLER değişsin diye BİLEŞENLER'deki renk, yazı, boşluk, köşe, çizgi ve odak değerleri
 ``var(--…)`` ya da nötr değer (0, auto, none, inherit, transparent, 100%) olmalıdır.
 """
@@ -65,12 +65,15 @@ def test_kullanilan_her_belirtec_tanimli() -> None:
     tanimli = set(re.findall(r"--([a-z0-9-]+)\s*:", belirtec))
     kullanilan = set(re.findall(r"var\(--([a-z0-9-]+)\)", bilesen))
     assert kullanilan <= tanimli, sorted(kullanilan - tanimli)
-    assert {"zemin", "metin", "vurgu", "yazi", "bosluk-4", "kose", "odak", "logo-boyut"} <= tanimli
+    assert {"baios-ground", "baios-ink", "baios-patina", "baios-font-govde", "baios-space-4", "baios-radius-md",
+            "baios-odak", "baios-logo-boyut"} <= tanimli
 
 
 def test_bilesenlerde_ozel_ozellik_tanimi_yok() -> None:
-    """Belirteç yalnız BELİRTEÇLER'de tanımlanır (bileşende ``--x:`` yok)."""
-    assert not re.search(r"--[a-z0-9-]+\s*:", _bolumler(CSS)[1])
+    """Belirteç yalnız BELİRTEÇLER'de tanımlanır (bildirim gövdesinde ``--x:`` yok; BEM ``--ikincil:hover`` seçicidir)."""
+    govdeler = "".join(re.findall(r"\{([^{}]*)\}", _bolumler(CSS)[1]))
+    assert not re.search(r"--[a-z0-9-]+\s*:", govdeler)
+    assert re.search(r"--[a-z0-9-]+\s*:", "".join(re.findall(r"\{([^{}]*)\}", ".x { --y: 1px; }")))
 
 
 def test_bolum_isareti_zorunlu() -> None:

@@ -116,7 +116,7 @@ def test_bildirimde_kacak_yol_red(tmp_path: Path) -> None:
 
 
 def test_denetim_kirmiziysa_koke_yazilmaz(depo: Path) -> None:
-    sayfa = depo / "icerik" / "tr" / "gizlilik.html.md"
+    sayfa = depo / "icerik" / "tr" / "gizlilik.md"
     sayfa.write_text(sayfa.read_text(encoding="utf-8").replace("kimlik: gizlilik\n", "", 1), encoding="utf-8")
     once = _ozet(depo, ESKI_KOK)
     with pytest.raises(yayinla.YayinHatasi, match="icerik_dogrula"):

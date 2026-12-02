@@ -53,14 +53,16 @@ MUTANTLAR: tuple[Mutant, ...] = (
            "cikti", "kırık bağlantı"),
     Mutant("kirik-icerik", "icerik/tr/404.md", "[Ana sayfaya dön](/)", "[Ana sayfaya dön](/yok/)",
            "cikti", "kırık bağlantı"),
-    Mutant("s4-satir-ici", "araclar/bolumler.py", "<form class=\"form\" hidden", "<form class=\"form\" style=\"x\" hidden",
-           "cikti", "Ş4"),
-    Mutant("r1-kalitilan-renk", "tema/stil.css", ".kvkk { color: var(--metin-ikincil);",
-           ".kvkk { color: var(--uyari-uzeri);", "kontrast", "KASKAD"),  # form zemini (--yuzey) üstünde
-    Mutant("r2-ata-zemin", "tema/stil.css", ".form { background: var(--yuzey);",
-           ".form { background: var(--vurgu);", "kontrast", "KASKAD"),
-    Mutant("r4-kenarlik", "tema/stil.css", "--cerceve-kesik: 2px dashed var(--cizgi);",
-           "--cerceve-kesik: 2px dashed var(--yuzey);", "kontrast", "R4"),  # Xhalfe görsel kutusu
+    Mutant("s4-satir-ici", "araclar/ana_sayfa.py", "'<div class=\"baios-iletisim__izgara\">'",
+           "'<div class=\"baios-iletisim__izgara\" style=\"x\">'", "cikti", "Ş4"),
+    # km-074 kimlik 1.0: R1/R2/R4 yeni bileşenlerde (Kanıt notu · Düzen rol kartı · ortak çerçeve belirteci).
+    Mutant("r1-kalitilan-renk", "tema/stil.css", ".baios-kanit__not { color: var(--baios-ink-muted); }",
+           ".baios-kanit__not { color: var(--baios-patina-tint); }", "kontrast", "KASKAD"),
+    Mutant("r2-ata-zemin", "tema/stil.css", "border-radius: var(--baios-radius-lg);\n    background: var(--baios-surface); "
+           "color: var(--baios-ink); }\n.baios-roller dt", "border-radius: var(--baios-radius-lg);\n    background: "
+           "var(--baios-ink); color: var(--baios-ink); }\n.baios-roller dt", "kontrast", "KASKAD"),  # dt/dd kalıtır
+    Mutant("r4-kenarlik", "tema/stil.css", "--baios-cerceve: 1px solid var(--baios-border);",
+           "--baios-cerceve: 1px solid var(--baios-surface);", "kontrast", "R4"),  # kart kenarı dış zemine karşı
     Mutant("g9-bos-kaynak", "icerik/tr/404.md", "kaynak:\n  - AO:§1 P9 (404 yok, EV:13; metni KM yazar)\n",
            'kaynak: [""]\n', "uret", "boş öğe"),
     # Ş1 (denetim D1–D7): her kural için tek başına ateşleyen bozuk çıktı — kural silinirse mutant YAŞAR.

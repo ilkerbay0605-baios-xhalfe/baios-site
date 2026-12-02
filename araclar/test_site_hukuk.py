@@ -1,8 +1,9 @@
-"""km-074 hukuk hükmü bekçileri: gizlilik cümleleri iki dilde kelimesi kelimesine, dayanak maddesi (m.9) yok.
+"""km-074 kimlik 1.0 gizlilik bekçileri: P-2 (TR) ve P-3 (EN) cümleleri kelimesi kelimesine, düşen hükümler yok.
 
-Kaynak: baios posta 20261201T2231Z-baios-a45286a7 (madde 1, 2, 3, 5, 7 «Yazılacak cümle»; Xhalfe teyidi).
-TR cümleler postadan aynen; EN karşılıklar hukuki anlam korunarak çevrildi. Madde 4, 6, 8, 9 bu dilimde yazılmaz.
-Üretim ``test_uret.cikti`` fikstüründen (tmp).
+Kaynak: baios ``site_2026_12_01/kimlik_patron_doldurur_2026_12_02.md`` P-2 / P-3 «Gizlilik (EN, /en/privacy)».
+Form yok ⇒ km-074 hukuk hükmündeki form cümleleri (m.5/2-f, Cloudflare ABD aktarımı, Worker) ve İşbaşı dönüş
+sayfası cümlesi düşer; yalnız saklama (iki yıl) ve Migadu alıcı cümlesi kalır. Analitik ve çerez: yok (KM ölçer,
+``test_site_yapi``). Xhalfe şeridi teyitli cümleyi taşır; eski «prototip» cümlesi yoktur. Üretim ``test_uret.cikti``.
 """
 from __future__ import annotations
 
@@ -14,66 +15,67 @@ import pytest
 from test_site_donusu import _metin, _sayfa
 from test_uret import cikti  # noqa: F401 (pytest fikstürü adıyla kaydedilir)
 
-HUKUK = {
-    "gizlilik.html": (
-        "Form üzerinden ilettiğiniz ad, e-posta, konu ve ileti, yalnız talebinize yanıt vermek amacıyla ve KVKK "
-        "m.5/2-f (veri sorumlusunun meşru menfaati) hukuki sebebine dayanarak işlenir; pazarlama için kullanılmaz.",
-        "Form iletileri, talebiniz sonuçlandıktan sonra en çok 2 yıl saklanır ve sonra silinir.",
-        "Form iletileri Cloudflare (ABD) altyapısı üzerinden iletilir ve e-posta barındırıcımız Migadu-Mail GmbH "
-        "(İsviçre) sunucularında saklanır.",
-        "İşbaşı yetkilendirme dönüşü, GitHub Pages (ABD) üzerinden sunulan statik bir sayfadan geçer; yetkilendirme "
-        "kodu bu sayfadan yalnız kendi tarayıcınıza iletilir, Baios bu kodu kaydetmez; GitHub'ın kendi erişim "
-        "kayıtları GitHub gizlilik politikasına tabidir.",
-        "Baios fabrikasını kendi ortamınıza kurduğunuzda orada işlenen kişisel verilerin veri sorumlusu sizsiniz. "
-        "Baios Teknoloji bu verilere erişmez, bu veriler bakımından veri sorumlusu ya da veri işleyen değildir. "
-        "Kurduğunuz dil modeli sağlayıcısına giden veriyi siz seçersiniz; yurt dışı sağlayıcı seçerseniz veri yurt "
-        "dışına gider.",
+GIZLILIK = {
+    "gizlilik/index.html": (
+        "Xhalfe senin ortamında çalışır; Baios'un sunucusu yoktur. Kurduğun kanallar verini o sağlayıcıya senin "
+        "anahtarınla taşır. Baios yalnız bu siteyi ziyaretinde ve bizimle iletişiminde oluşan veriden sorumludur.",
+        "Veri sorumlusu. Bu site ve bizimle kurduğun iletişim bakımından veri sorumlusu Baios Teknoloji Limited "
+        "Şirketi'dir. Baios fabrikasını ya da Xhalfe'yi kendi ortamına kurduğunda orada işlenen verinin sorumlusu "
+        "sensin; Baios bu veriye erişmez.",
+        "Sitede oluşan veri. Bu sitede form yok, hesap yok, kayıt yok. Bize ulaşmanın tek yolu e-posta "
+        "bağlantılarıdır. Yazdığında e-posta adresin, adın (yazdıysan) ve iletinin içeriği bize ulaşır; yalnız sana "
+        "yanıt vermek için kullanılır, pazarlama için kullanılmaz. Analitik ve çerez: yok.",
+        "Saklama. E-posta yazışması, talebin sonuçlandıktan sonra en çok iki yıl saklanır ve sonra silinir. Posta "
+        "kutumuz Migadu-Mail GmbH (İsviçre) sunucularında barınır.",
+        "Başvuru. Verin hakkında bilgi almak, düzeltme ya da silme istemek için: baios@baios.dev. Başvurun en geç "
+        "otuz gün içinde yanıtlanır.",
+        "Gaziantep, Türkiye",
     ),
-    "en/gizlilik.html": (
-        "The name, e-mail, topic and message you send through the form are processed only to respond to your request "
-        "and on the legal basis of KVKK Art. 5(2)(f) (legitimate interest of the data controller); they are not used "
-        "for marketing.",
-        "Form messages are kept for at most 2 years after your request is concluded and are then deleted.",
-        "Form messages are transmitted through Cloudflare (USA) infrastructure and stored on the servers of our "
-        "e-mail host, Migadu-Mail GmbH (Switzerland).",
-        "The İşbaşı authorisation return passes through a static page served via GitHub Pages (USA); the "
-        "authorisation code is passed from this page only to your own browser, Baios does not record this code; "
-        "GitHub's own access logs are subject to GitHub's privacy policy.",
-        "When you install the Baios factory in your own environment, you are the data controller of the personal "
-        "data processed there. Baios Teknoloji does not access this data and is neither a data controller nor a "
-        "data processor with respect to it. You choose the data that goes to the language model provider you set "
-        "up; if you choose a provider abroad, the data goes abroad.",
+    "en/privacy/index.html": (
+        "Xhalfe runs in your environment; Baios has no server. The channels you set up carry your data to that "
+        "provider with your own key. Baios is responsible only for the data that arises when you visit this site "
+        "and when you contact us.",
+        "Data controller. For this site and your contact with us, the data controller is Baios Teknoloji Limited "
+        "Şirketi (Türkiye).",
+        "Data that arises on this site. No form, no account, no sign-up; the only way to reach us is the e-mail "
+        "links. When you write, your e-mail address, your name if you give it and the content of your message reach "
+        "us; they are used only to answer you, never for marketing. Analytics and cookies: none.",
+        "Retention. E-mail correspondence is kept at most two years after your request is settled, then deleted. "
+        "Our mailbox is hosted on Migadu-Mail GmbH (Switzerland) servers.",
+        "Requests. To access, correct or delete your data write to baios@baios.dev; you receive an answer within "
+        "thirty days at the latest.",
+        "Gaziantep, Türkiye",
     ),
 }
 XHALFE = {
-    "index.html": "Xhalfe, Baios fabrikasıyla geliştirilen referans projedir; bugün prototip aşamasındadır, düzenli "
-                  "kullanıcısı ve geliri yoktur.",
-    "en/index.html": "Xhalfe is the reference project developed with the Baios factory; today it is at the prototype "
-                     "stage and has no regular users or revenue.",
+    "index.html": "Xhalfe, dil modelinden bağımsız semantik kabuk. Baios fabrikası üzerinde geliştirildi. Bu sayfada "
+                  "anlatılan düzenin her gün çalıştığı yer burası.",
+    "en/index.html": "Xhalfe, a semantic shell independent of the language model. Developed on the Baios factory. "
+                     "This is where the order described on this page runs every day.",
 }
-# Dayanak maddesi (m.9) İlker kararı + avukat görüşü bekler; eski alıcı/akış ifadeleri hükümle çelişir.
+# Düşen hükümler (form yok) ve dayanak maddesi (m.9, avukat görüşü bekler); eski alıcı/akış ifadeleri.
 YASAK_GIZLILIK = (
     r"\bm\.\s?9\b|\bmadde\s+9\b|\bArt(icle|\.)\s?9\b|standart sözleşme|standard contract|yeterlilik kararı|adequacy",
-    r"VERBİS|VERBIS|avukat|lawyer",
-    r"açık rıza|explicit consent",
-    r"saklamaz ve kaydetmez|does not store or record",
-    r"form arka ucu olarak|as the form back end",
+    r"VERBİS|VERBIS|avukat|lawyer", r"açık rıza|explicit consent", r"m\.\s?5/2|meşru menfaat|legitimate interest",
+    r"Cloudflare|Worker|GitHub|İşbaşı|Isbasi|authoris|yetkilendirme", r"form üzerinden|through the form|form ileti",
+    r"\b2 yıl|\b2 years|KVKK'?(ya|ye)? (göre|uyumlu)|comply with KVKK",
 )
 
 
 def _duz(metin: str) -> str:
-    return re.sub(r"\s+", " ", metin)
+    """Boşlukları tekler; bağlantı sınırında kalan boşluğu noktalamadan önce siler."""
+    return re.sub(r"\s+([.,;:])", r"\1", re.sub(r"\s+", " ", metin))
 
 
-@pytest.mark.parametrize("ad", sorted(HUKUK))
-def test_hukuk_cumleleri_kelimesi_kelimesine(cikti: Path, ad: str) -> None:
+@pytest.mark.parametrize("ad", sorted(GIZLILIK))
+def test_gizlilik_cumleleri_kelimesi_kelimesine(cikti: Path, ad: str) -> None:
     metin = _duz(_metin(_sayfa(cikti, ad)))
-    for cumle in HUKUK[ad]:
+    for cumle in GIZLILIK[ad]:
         assert metin.count(cumle) == 1, cumle[:60]
 
 
-@pytest.mark.parametrize("ad", sorted(HUKUK))
-def test_gizlilikte_dayanak_ve_eski_ifade_yok(cikti: Path, ad: str) -> None:
+@pytest.mark.parametrize("ad", sorted(GIZLILIK))
+def test_gizlilikte_dusen_hukum_ve_eski_ifade_yok(cikti: Path, ad: str) -> None:
     metin = _duz(_metin(_sayfa(cikti, ad)))
     for desen in YASAK_GIZLILIK:
         assert not re.search(desen, metin, re.I), desen
@@ -83,13 +85,13 @@ def test_gizlilikte_dayanak_ve_eski_ifade_yok(cikti: Path, ad: str) -> None:
 def test_xhalfe_teyitli_cumle(cikti: Path, ad: str) -> None:
     metin = _duz(_metin(_sayfa(cikti, ad)))
     assert metin.count(XHALFE[ad]) == 1
+    assert not re.search(r"prototip|prototype|geliri|revenue", metin, re.I)
     assert not re.search(r"\b(kullanıcı|user)s?\s+sayısı|\d+\s*(kullanıcı|users?)\b", metin, re.I)
 
 
-def test_llms_tam_metinde_hukuk_ve_xhalfe(cikti: Path) -> None:
-    """llms-full gövdeleri sayfalardan türer; teyitli cümleler orada da aynen geçer."""
-    dosyalar = sorted(cikti.glob("**/llms-full.txt"))
-    assert dosyalar
-    tum = _duz(" ".join(p.read_text(encoding="utf-8") for p in dosyalar))
-    for cumle in (*HUKUK["gizlilik.html"], *HUKUK["en/gizlilik.html"], *XHALFE.values()):
+def test_llms_tam_metinde_gizlilik_ve_xhalfe(cikti: Path) -> None:
+    """llms-full gövdeleri sayfalardan ve ana sayfa verisinden türer; teyitli cümleler orada da aynen geçer."""
+    tum = _duz(_sayfa(cikti, "llms-full.txt").replace("**", ""))
+    tum = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", tum)  # markdown bağlantısı → metni
+    for cumle in (*GIZLILIK["gizlilik/index.html"][1:], *GIZLILIK["en/privacy/index.html"][1:], *XHALFE.values()):
         assert cumle in tum, cumle[:60]

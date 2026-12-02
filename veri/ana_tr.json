@@ -1,0 +1,141 @@
+{
+  "_kaynak": [
+    "baios site_2026_12_01/design_system_1_0/components/*/preview.html (f28056e4; kimlik 1.0 bileşen metinleri)",
+    "baios site_2026_12_01/kimlik_patron_doldurur_2026_12_02.md P-1 (Sorun satırları), P-4 (§P9 etiket düzeltmesi), P-6",
+    "baios site_2026_12_01/bes_baslik_yerlesim_2026_12_02.md (beş başlık, çapalar, 5. başlık gövdesi)",
+    "KM baios-site 3ee63c6 icerik/tr/index.md {#sifirdan-mi} (3. başlık gövdesi, TEYİT'li metin KM'de)"
+  ],
+  "cagrilar": {
+    "erken": {"etiket": "Erken erişim listesi", "konu": "Erken erişim listesi"},
+    "birlikte": {"etiket": "Birlikte kuralım", "konu": "Birlikte kuralım"}
+  },
+  "baslik": {
+    "ust": "Baios fabrikası",
+    "h1": "Hızlı yazmak kolay. Bozulmadan sürdürmek iş.",
+    "metin": "Kod artık hızlı üretiliyor. Zor olan, aylar sonra da çalışan ve her iddiası doğrulanabilen yazılım. Baios fabrikası bu düzeni kendi ürününü geliştirirken kurdu ve her gün kullanıyor.",
+    "alt_baslik": "Baios nedir?",
+    "kanit": [
+      ["Uzman roller, altı fazlı döngü, tek geçti/kaldı kapısı", "kaynak: rol dosyaları ve döngü süreci belgesi"],
+      ["Başka bir ekipte kurulum", "[HEDEF]"]
+    ]
+  },
+  "sorun": {
+    "ust": "Sorun",
+    "h2": "Hız geldi. Kalıcılık kendiliğinden gelmedi.",
+    "giris": "Kod artık hızlı üretiliyor. Zor olan, yazılımı aylarca bozulmadan ve iddialarını doğrulanabilir tutmak.",
+    "satirlar": [
+      ["Bir yetenek listesi ile onu çalıştıran kod birbirinden habersiz ayrıştı; fark ancak tek doğruluk kaynağı kurulup sayım yapıldığında görüldü.", "kaynak: döngü geçmişi defteri"],
+      ["Testler eski sayıyı ezberlemişti; liste değişirken testler yeşil kalmaya devam etti, bozulmayı kimse duymadı.", "kaynak: döngü geçmişi defteri"],
+      ["Yeni bir adım türü akışa eklendi ama onu yürüten dal yazılmadı; «bilinmeyen tip» hatası aynı türden beşinci kaymada fark edildi.", "kaynak: döngü geçmişi defteri"]
+    ]
+  },
+  "duzen": {
+    "ust": "Düzen",
+    "h2": "İş tek bir asistana bırakılmaz.",
+    "neden": {
+      "baslik": "Neden Baios fabrikasını kullanmalısın?",
+      "giris": "Uzman roller, her biri kendi yetki sınırıyla, altı fazlı bir döngüde çalışır.",
+      "etiket": "kaynak: rol dosyaları"
+    },
+    "roller": [
+      ["Patron", "İşi açar, rolleri sırayla çağırır, tek karar yeridir; kod yazmaz."],
+      ["Ürün Yöneticisi", "Neyin önce, neyin kapsam dışı olduğuna karar verir."],
+      ["Proje Yöneticisi", "Yol haritasını ve bileşen sağlığını izler; hiçbir parça bakımsız kalmaz."],
+      ["Sistem Mimarı", "Yeni parçanın nereye oturacağına kod yazılmadan önce karar verir."],
+      ["Etki Analisti", "Bir değişikliğin neyi kıracağını kod öncesi kanıtla ölçer."],
+      ["Değişiklik Yönetimi Uzmanı", "Kabul kriterli, tek halkaya hapsedilmiş plan yazar ve kapsamı bekler."],
+      ["Geliştirici", "Planın kod karşılığını ve testini yazar."],
+      ["UX Geliştirici", "Arayüzü, akışı ve kullanıcıya görünen metinleri yazar."],
+      ["Test Mühendisi", "Test yeterliliğini, kaçan test sınıflarını ve kararsız testleri bulur."],
+      ["Denetim", "Bitmiş işi beş eksende bağımsız değerlendirir; üretene değil yönetime rapor eder, değiştirme yetkisi yoktur."],
+      ["Araştırmacı", "Dış kaynakları katman katman doğrular; bulguyu olgu, çıkarım ya da spekülasyon etiketiyle yazar."],
+      ["Olay Yöneticisi", "Kullanıcı geri bildirimini ve arızayı değerlendirir, yeni döngüyü başlatır."],
+      ["İçerik Sorumlusu", "Sitedeki ve dış mecradaki bütün metnin taslağını üretir; yayınlamaz."],
+      ["Alan Analistleri", "Altı ürün alanının her biri için bir uzman iş analisti; derinleşme ve etki değerlendirmesi yapar."]
+    ],
+    "sifirdan": {
+      "baslik": "Sıfırdan harness kurmak ya da Baios'u kullanmak",
+      "paragraflar": [
+        "Yapay zekâ kodlama araçları güçlü bir temel sunar. Üstüne kural, rol, denetim ve süreklilik düzenini kurmak ise ayrı bir iştir.",
+        "Baios bu düzeni Xhalfe'yi geliştirirken kurdu ve kullanıyor: kayıt öncesi otomatik kontroller, kapanış kapıları, nöbet devri dosyası, rollerin birikimli uzmanlık defterleri. Sıfırdan kuran ekip bu yolu kendi deneyimiyle yürür.",
+        "Hedef: Baios fabrikasını kullanan ekibin sınanmış bir düzenle başlaması."
+      ]
+    },
+    "kontrol_merkezi": {
+      "baslik": "Baios Kontrol Merkezi ile bütün altyapı ve ortamlarını kolayca yönetirsin",
+      "paragraflar": [
+        "Baios fabrikasının bir bileşenidir ve Baios fabrikasıyla birlikte senin ortamına kurulur. Üretim ortamını ve ilgili altyapıyı izler ve yönetir: her ortamın sağlığı ölçülür, öneri sana gelir, karar sende kalır. Hiçbir depoya kendiliğinden yazmaz.",
+        "Baios şirketi senin Kontrol Merkezini uzaktan izlemez."
+      ],
+      "hedef": "Birden çok projeyi tek Kontrol Merkezinden izlemek",
+      "hedef_etiket": "[HEDEF]"
+    }
+  },
+  "dongu": {
+    "ust": "Döngü",
+    "h2": "Altı faz, tek geçti/kaldı kapısı.",
+    "giris": "Her fazın bitişi deftere yazılır; eksik faz sonraki fazı kilitler.",
+    "etiket": "kaynak: döngü süreci belgesi",
+    "fazlar": [
+      ["1", "Analiz", "Etki Analisti", "Sorunun kökü ve olgular."],
+      ["2", "Etki analizi", "Etki Analisti", "Kod öncesi kırılma alanı: testler, belgeler, riskler."],
+      ["3", "Plan", "Değişiklik Yönetimi Uzmanı", "Kapsam ve kabul kriterleri."],
+      ["4", "Geliştir", "Geliştirici", "Arayüzde UX Geliştirici."],
+      ["5", "Test", "Test Mühendisi", "Mutlu yol, sınır durumları, hata yolu, uçtan uca."],
+      ["6", "Gözden geçir", "Denetim", "Bağımsız değerlendirme, kayıt ve kapanış."]
+    ],
+    "kapi": {
+      "baslik": "Tek geçti/kaldı kapısı",
+      "paragraflar": [
+        "Kapı altıncı fazda, kapanışta durur: bütün zorunlu kontroller yeşil değilse döngü kapanamaz.",
+        "Aynı kapının kısa hâli her kayıt öncesi kendiliğinden koşar; kural ihlal edilirse iş kayda geçmez."
+      ]
+    }
+  },
+  "kanit": {
+    "ust": "Kanıt",
+    "h2": "Her iddianın yanında kaynağı.",
+    "giris": "Kaynağı gösterilemeyen cümle hedef diye işaretlenir.",
+    "satirlar": [
+      ["İş tek bir asistana bırakılmaz; uzman roller, her biri kendi yetki sınırıyla, altı fazlı bir döngüde çalışır.", "kaynak: rol dosyaları ve döngü süreci belgesi"],
+      ["Kurallar yazıda kalmaz, koda bağlanır; kural ihlal edilirse iş kayda geçmez.", "kaynak: kapanış kapısı betiği ve kayıt öncesi kancalar"],
+      ["Her kapanış tek bir geçti/kaldı kapısından geçer.", "kaynak: döngü süreci belgesi §6b"],
+      ["Bir kural yazıldığında, onu bozup kapının gerçekten kızardığı da sınanır.", "kaynak: kural referansı §P40"],
+      ["Bağımsız denetim rolü üreten role değil yönetime rapor verir; değişiklik yapma yetkisi yoktur.", "kaynak: denetim rol dosyası"],
+      ["“Kod var” ile “canlı çalışıyor” ayrı tutulur; canlı kanıtı olmayan iş bitmiş sayılmaz.", "kaynak: kural referansı §V16 ve kapanış kanıt belgeleri"],
+      ["Her rolün birikimli uzmanlık defteri vardır; öğrenilen ders bir sonraki döngüye taşınır.", "kaynak: rol uzmanlık dizinleri"],
+      ["Baios fabrikası bu düzeni kendi ürününü geliştirirken kurdu ve her gün yaşıyor.", "kaynak: döngü geçmişi defteri"],
+      ["Baios fabrikasını kendi projende kurabilirsin. Ayrı kurulum paketi yok; erken erişim için yaz.", "[HEDEF]"],
+      ["Baios fabrikası birden çok kodlama aracıyla çalışır.", "[HEDEF]"],
+      ["Birden çok projeyi tek Kontrol Merkezinden izle.", "[HEDEF]"],
+      ["Xhalfe yerel modelle kendi makinende çalışır.", ["kaynak: açılış protokolü belgesi, kural 7 (P9)", "[HEDEF]"]]
+    ],
+    "not": "Belgeler erken erişimde isteyene gösterilir: baios@baios.dev"
+  },
+  "guven": {
+    "ust": "Güven",
+    "h2": "Baios'un sunucusu yoktur.",
+    "giris": "Xhalfe senin ortamında çalışır; Baios'un sunucusu yoktur. Kurduğun kanallar verini o sağlayıcıya senin anahtarınla taşır. Baios yalnız bu siteyi ziyaretinde ve bizimle iletişiminde oluşan veriden sorumludur.",
+    "not": "Kontrol Merkezi de senin ortamına kurulur. Baios şirketi senin Kontrol Merkezini uzaktan izlemez.",
+    "baglanti": "Gizlilik"
+  },
+  "serit": {
+    "ust": "Baios ile geliştirilen referans proje",
+    "guclu": "Xhalfe, dil modelinden bağımsız semantik kabuk.",
+    "metin": "Baios fabrikası üzerinde geliştirildi. Bu sayfada anlatılan düzenin her gün çalıştığı yer burası.",
+    "baglanti": "Geliştirme kaydına bak"
+  },
+  "iletisim": {
+    "h2": "İletişim",
+    "kurulum": {
+      "baslik": "Baios'u nasıl kurarsın?",
+      "metin": "Baios fabrikası erken erişim dönemindedir; ayrı kurulum paketi yoktur. Erken erişim listesine yazıl ya da birlikte kuralım."
+    },
+    "kartlar": [
+      {"cagri": "erken", "metin": "Baios fabrikası şu an ayrı bir kurulum paketi olarak dağıtılmıyor. Hazır olduğunda haber almak için bir e-posta yeter."},
+      {"cagri": "birlikte", "metin": "Kendi geliştirme düzenini kuracak geliştirici ve küçük ekip için. Düzen senin deponda, birlikte kurulur."}
+    ],
+    "guven": "Xhalfe senin ortamında çalışır; Baios'un sunucusu yoktur. Kurduğun kanallar verini o sağlayıcıya senin anahtarınla taşır. Baios yalnız bu siteyi ziyaretinde ve bizimle iletişiminde oluşan veriden sorumludur.",
+    "baglanti": "Gizlilik"
+  }
+}

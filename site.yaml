@@ -1,12 +1,13 @@
 # baios.dev site yapılandırması (km-074; araclar/uret.py okur).
 # Biçim: araclar/yaml_alt.py docstring'indeki YAML alt kümesi (stdlib ayrıştırıcı).
 # Kaynak kısaltmaları (KM reposu): KR = docs/KARARLAR.md satırı · AO = docs/web/baios-dev/analiz_onyuz_2026-11-01.md
-#   · EV = docs/web/baios-dev/envanter_baios_site_2026-10-31.md · BR = KM brif km-074 site dönüşü 2026-12-02
+#   · EV = docs/web/baios-dev/envanter_baios_site_2026-10-31.md · BR = KM brif km-074 kimlik 1.0 2026-12-02
+#   · DS = baios site_2026_12_01/design_system_1_0 (f28056e4) · PD = baios site_2026_12_01/kimlik_patron_doldurur_2026_12_02.md
 alan_adi: baios.dev
 kaynak:
   - KR:291 (baios = şirket; baios.dev = şirket sitesi)
   - KR:307 (CMS-1 a)
-  - BR (tek sayfa, çapalı bölümler; TR / ve EN /en/)
+  - BR (tek sayfa, kimlik 1.0 bölüm sırası; TR / ve EN /en/; form yok, iki mailto)
 diller:
   - kod: tr
     onek: /
@@ -16,75 +17,49 @@ diller:
     onek: /en/
     varsayilan: false
     locale: en_US
-# Menü: "bolum" verilen öğe sayfa içi çapaya gider (ana sayfa bölümü; aria-current almaz).
+# Menü (DS UstBant; PD P-3): beş kimlik başlığı + Xhalfe. "bolum" verilen öğe ana sayfa çapasına gider.
+# Beş özgün başlık (h3) menüye girmez (bes_baslik_yerlesim_2026_12_02.md).
 menu:
   - kimlik: ana
-    bolum: nedir
-    etiket: {tr: Baios nedir, en: What is Baios}
+    bolum: sorun
+    etiket: {tr: Sorun, en: Problem}
   - kimlik: ana
-    bolum: kontrol-merkezi
-    etiket: {tr: Kontrol Merkezi, en: Control Center}
+    bolum: duzen
+    etiket: {tr: Düzen, en: Order}
+  - kimlik: ana
+    bolum: dongu
+    etiket: {tr: Döngü, en: Cycle}
+  - kimlik: ana
+    bolum: kanit
+    etiket: {tr: Kanıt, en: Proof}
+  - kimlik: ana
+    bolum: guven
+    etiket: {tr: Güven, en: Trust}
   - kimlik: ana
     bolum: xhalfe
     etiket: {tr: Xhalfe, en: Xhalfe}
-  - kimlik: ana
-    bolum: iletisim
-    etiket: {tr: İletişim, en: Contact}
-  - kimlik: gizlilik
-    etiket: {tr: Gizlilik, en: Privacy}
-# Arayüz dizgileri (araclar/uret.py + araclar/bolumler.py okur). Kabuk ve form etiketi; içerik metni değil.
+# Arayüz dizgileri (araclar/uret.py okur). Kabuk dizgileri; ana sayfa metni veri/ana_<dil>.json'da.
 arayuz:
   atla: {tr: İçeriğe geç, en: Skip to content}
-  menu: {tr: Ana menü, en: Main menu}
+  menu: {tr: Bölümler, en: Sections}
   dil_adi: {tr: Türkçe, en: English}
   etiket: {tr: İstenecek, en: Pending}
   hazirlaniyor: {tr: Bu sayfa hazırlanıyor., en: This page is being prepared.}
   tasindi: {tr: Bu sayfa taşındı, en: This page has moved}
-  cta_erken: {tr: Erken erişim listesi, en: Early access list}
-  cta_birlikte:
-    tr: Birlikte kuralım
-    en: "Let's set it up together"
-  gorsel_alt:
-    tr: "Xhalfe ekran görüntüsü için yer tutucu; görsel henüz eklenmedi"
-    en: "Placeholder for a Xhalfe screenshot; the image has not been added yet"
-  gorsel_not:
-    tr: "Görsel yer tutucusu: Xhalfe ekran görüntüsü buraya eklenecek."
-    en: "Image placeholder: a Xhalfe screenshot will be added here."
-  form_ad: {tr: Adın, en: Your name}
-  form_eposta: {tr: E-posta adresin, en: Your e-mail address}
-  form_konu: {tr: Konu, en: Topic}
-  konu_erken: {tr: Erken erişim listesi, en: Early access list}
-  konu_birlikte:
-    tr: Birlikte kuralım
-    en: "Let's set it up together"
-  konu_diger: {tr: Diğer, en: Other}
-  form_ileti: {tr: İletin, en: Your message}
-  form_tuzak: {tr: Bu alanı boş bırak, en: Leave this field empty}
-  form_gonder: {tr: Gönder, en: Send}
-  form_kvkk:
-    tr: "Gönderdiğin ad, e-posta, konu ve ileti yalnız bu talebi yanıtlamak için kullanılır. Veri sorumlusu Baios Teknoloji Limited Şirketi'dir."
-    en: "The name, e-mail, topic and message you send are used only to answer this request. The data controller is Baios Teknoloji Limited Şirketi."
-  form_kvkk_bag: {tr: Gizlilik metni, en: Privacy notice}
-  form_basari: {tr: İletin alındı. Teşekkürler., en: Your message has been received. Thank you.}
-  form_alan:
-    tr: "Lütfen alanları kontrol et: adın, geçerli bir e-posta adresi ve iletin gerekli."
-    en: "Please check the fields: your name, a valid e-mail address and your message are required."
-  form_cok:
-    tr: "Kısa sürede çok fazla deneme yapıldı. Biraz sonra yeniden dene ya da baios@baios.dev adresine yaz."
-    en: "Too many attempts in a short time. Try again later or write to baios@baios.dev."
-  form_hata:
-    tr: "İleti gönderilemedi. Lütfen baios@baios.dev adresine e-posta ile yaz."
-    en: "The message could not be sent. Please e-mail baios@baios.dev."
-  form_bekle: {tr: Gönderiliyor…, en: Sending…}
-  form_noscript:
-    tr: "Form için JavaScript gerekiyor. Bize doğrudan e-posta ile yazabilirsin:"
-    en: "The form needs JavaScript. You can e-mail us directly:"
+  logo_etiketi:
+    tr: "Baios, sayfa başı"
+    en: "Baios, top of page"
+  ust_cagri: {tr: Erken erişim listesi, en: Early access list}
+  slogan:
+    tr: "Önce düzen, sonra hız."
+    en: "Order first. Speed follows."
+  altbilgi_bag: {tr: Gizlilik, en: Privacy}
+  og_alt:
+    tr: "Baios logosu, «Önce düzen, sonra hız.» sloganı ve tanım cümlesi"
+    en: 'Baios logo, the slogan "Order first. Speed follows." and the one-line definition'
 iletisim:
   genel: baios@baios.dev
-  kaynak: BR (yalnız baios@baios.dev ve form)
-# Form arka ucu (BR): uç henüz YOK; istemci sözleşmesi tema/form.js başında. Canlıda denenmez.
-form:
-  uc: https://form.baios.dev/ilet
+  kaynak: BR (yalnız baios@baios.dev; form yok, mailto bağlantıları)
 # Korunan dosyalar: canlı yayında bayt bayt aynı kalır; üretici kopyalar, cikti_denetle bayt eşitliğini denetler.
 # style.css: korunan callback sayfasının bağladığı eski stil (callback ../../../style.css).
 korunan:
@@ -96,23 +71,47 @@ altbilgi:
   tr: Baios · 2026
   en: Baios · 2026
   not: eski altbilgideki "Semantik İşletim Sistemi" taşınmaz (AO:§1 kısıtlar, T-1)
-# Kurumsal kimlik baios'tan gelecek (İlker 2026-12-02); o gelene kadar görsel GEÇİCİ. Kimlik gelince değişecekler:
-# tema/stil.css BELİRTEÇLER bölümü · aşağıdaki logo/favicon/og varlıkları · tema/temel.html .logo-yer yer tutucusu.
+# Kimlik 1.0 marka varlıkları (araclar/marka.py okur; .svg/.png bayt bayt kopyalanır). Kaynak DS assets/
+# (logo Yön C · Kapı, Yol 2 alt-işaret; favicon biçimi KARAR). İlker'de kalan: logo ince ayarı (DS teslim §4).
 marka:
   ad: Baios
   logo:
-    yol: tema/logo.svg
-    durum: istenecek
-    not: kurumsal kimlik bekleniyor; üst bantta .logo-yer yer tutucusu (boyut --logo-boyut)
+    yol: tema/marka/baios-logo-acik-zemin.svg
+    durum: taslak
+    kaynak: DS assets (wordmark, açık zemin)
+  logo_koyu:
+    yol: tema/marka/baios-logo-koyu-zemin.svg
+    durum: taslak
+    kaynak: DS assets (wordmark, koyu zemin)
+  isaret:
+    yol: tema/marka/baios-isaret-acik-zemin.svg
+    durum: taslak
+    kaynak: DS assets (Kapı işareti, açık zemin)
+  isaret_koyu:
+    yol: tema/marka/baios-isaret-koyu-zemin.svg
+    durum: taslak
+    kaynak: DS assets (Kapı işareti, koyu zemin)
+  xhalfe_logo:
+    yol: tema/marka/xhalfe-logo-koyu-zemin.svg
+    durum: taslak
+    kaynak: DS assets Xhalfe (ReferansSeridi koyu şerit)
   favicon:
-    yol: statik/favicon.svg
-    durum: istenecek
-    not: logo istenecek (AO:§5 madde 8 bu yüzden uygulanmadı)
+    yol: tema/marka/favicon.svg
+    durum: taslak
+    kaynak: DS assets (favicon biçimi KARAR)
+  favicon_png:
+    yol: tema/marka/favicon-32.png
+    durum: taslak
+    kaynak: DS assets
+  apple_ikon:
+    yol: tema/marka/apple-touch-icon-180.png
+    durum: taslak
+    kaynak: DS assets
   og_gorsel:
-    yol: statik/og.png
-    durum: istenecek
-    not: logo istenecek
+    yol: tema/marka/og-1200x630.png
+    durum: taslak
+    kaynak: DS SosyalGorsel (1200x630)
   renkler:
     yol: tema/stil.css
     durum: taslak
-    not: "geçici belirteçler (vurgu #2bb3a3 ürün belirtecine yakın); kontrast araclar/kontrast.py"
+    not: "DS renk adları; onaltılık değerler türetildi (tokens.json teslimde yok); kontrast araclar/kontrast.py"

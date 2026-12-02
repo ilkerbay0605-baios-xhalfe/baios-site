@@ -7,7 +7,7 @@ ozet: Tek dilli fikstür ana sayfası.
 durum: taslak
 kaynak:
   - km-075 w2a fikstür
-sablon: ana
+sablon: metin
 ---
 ## Tanıtım
 

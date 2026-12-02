@@ -23,8 +23,7 @@ def agac(tmp_path: Path) -> Path:
     for ad in ("icerik", "veri"):
         shutil.copytree(KOK / ad, tmp_path / ad)
     shutil.copy(KOK / "site.yaml", tmp_path / "site.yaml")
-    (tmp_path / "tema").mkdir()
-    shutil.copy(KOK / "tema" / "stil.css", tmp_path / "tema" / "stil.css")
+    shutil.copytree(KOK / "tema", tmp_path / "tema")  # marka varlıkları (tema/marka/) beyanla denetlenir
     return tmp_path
 
 
@@ -58,8 +57,8 @@ def test_sayfa_yolu() -> None:
     assert dl.sayfa_yolu(Path("en/index.md")) == "/en/"
     assert dl.sayfa_yolu(Path("tr/urunler/fabrika.md")) == "/urunler/fabrika/"
     assert dl.sayfa_yolu(Path("en/404.md")) == "/en/404.html"
-    assert dl.sayfa_yolu(Path("tr/gizlilik.html.md")) == "/gizlilik.html"  # km-074: canlı yol korunur
-    assert dl.sayfa_yolu(Path("en/gizlilik.html.md")) == "/en/gizlilik.html"
+    assert dl.sayfa_yolu(Path("tr/gizlilik.md")) == "/gizlilik/"  # km-074 kimlik 1.0: yeni gizlilik yolu
+    assert dl.sayfa_yolu(Path("en/privacy.md")) == "/en/privacy/"
     uc = Diller.site(_UC_DIL)
     assert uc.kodlar == ("tr", "en", "de") and uc.varsayilan == "tr" and uc.locale["de"] == "de_DE"
     assert [uc.yol_dili(g) for g in ("index.html", "de/x/index.html", "en/404.html", "den/index.html")] == [
@@ -82,7 +81,7 @@ def test_diller_gecersiz_red(bozma: Any, iz: str) -> None:
 def test_gercek_agac_yesil() -> None:
     hatalar, istenecek = d.denetle(KOK)
     assert hatalar == []
-    assert istenecek > 0  # uydurma yerine istenecek işaretleri taşınır
+    assert istenecek == _istenecek_metinden(KOK)  # kimlik 1.0: marka varlıkları geldi; sayaç ağaçtan
 
 
 def _yonlendirme(kok: Path, hedef: str, durum: str, gerekce: str = "test") -> None:
@@ -100,7 +99,7 @@ def test_w1_bekler_bos_hedef_yesil(agac: Path) -> None:
 @pytest.mark.parametrize(("hedef", "durum", "beklenen"), [
     ("/yok/", "taslak", "hedef sayfa yok"),
     ("", "taslak", "hedef boş"),
-    ("/gizlilik.html", "taslak", None),
+    ("/gizlilik/", "taslak", None),
 ])
 def test_yonlendirme_hedefi(agac: Path, hedef: str, durum: str, beklenen: str | None) -> None:
     _yonlendirme(agac, hedef, durum)
@@ -109,17 +108,18 @@ def test_yonlendirme_hedefi(agac: Path, hedef: str, durum: str, beklenen: str | 
 
 
 @pytest.mark.parametrize(("dosya", "eski", "yeni", "beklenen"), [
-    ("icerik/tr/gizlilik.html.md", "baslik: Gizlilik ve Kullanım\n", "", "zorunlu alan eksik/boş: baslik"),
+    ("icerik/tr/gizlilik.md", "baslik: Gizlilik\n", "", "zorunlu alan eksik/boş: baslik"),
     ("icerik/tr/404.md", "kaynak:\n  - AO", "kaynak:\n  - k: v\n  - AO", "dizgi olmalı"),
-    ("icerik/tr/gizlilik.html.md", "kaynak:\n  - baios", "kaynak:\nx:\n  - baios", "zorunlu alan eksik/boş: kaynak"),
+    ("icerik/tr/gizlilik.md", "kaynak:\n  - baios", "kaynak:\nx:\n  - baios", "zorunlu alan eksik/boş: kaynak"),
     ("icerik/tr/404.md", "durum: taslak", "durum: yayinda", "onay kaynağı yok"),
     ("icerik/tr/404.md", "dil: tr", "dil: en", "dizinle uyumsuz"),
     ("icerik/tr/404.md", "eslesik: en/404.md", "eslesik: en/yok.md", "TR↔EN eşi yok"),
     ("icerik/en/404.md", "kimlik: bulunamadi", "kimlik: baska", "TR↔EN eşi yok"),
     ("icerik/tr/index.md", "durum: taslak", "durum: istenecek", "istenecek listesi boş"),
-    ("icerik/tr/gizlilik.html.md", "slug: gizlilik.html", "slug: gizlilik", "dosya adıyla uyumsuz"),
+    ("icerik/tr/gizlilik.md", "slug: gizlilik\n", "slug: gizlilik.html\n", "dosya adıyla uyumsuz"),
     ("icerik/tr/404.md", "slug: \"404\"", "slug: dort", "dosya adıyla uyumsuz"),
-    ("site.yaml", "kimlik: gizlilik", "kimlik: yok", "menü: sayfa yok"),
+    ("site.yaml", "kimlik: ana\n    bolum: sorun", "kimlik: yok\n    bolum: sorun", "menü: sayfa yok"),
+    ("site.yaml", "yol: tema/marka/favicon.svg", "yol: tema/marka/yok.svg", "dosya yok"),
     ("site.yaml", "yol: tema/stil.css", "yol: tema/yok.css", "dosya yok"),
 ])
 def test_bozuk_agac_red(agac: Path, dosya: str, eski: str, yeni: str, beklenen: str) -> None:
@@ -131,10 +131,10 @@ def test_bozuk_agac_red(agac: Path, dosya: str, eski: str, yeni: str, beklenen: 
 def test_en_esi_silinince_red_istenecekse_yesil(agac: Path) -> None:
     (agac / "icerik" / "en" / "404.md").unlink()
     assert any("tr/404.md: TR↔EN" in h for h in d.denetle(agac)[0])
-    (agac / "icerik" / "en" / "gizlilik.html.md").unlink()
-    assert any("tr/gizlilik.html.md: TR↔EN" in h for h in d.denetle(agac)[0])
-    _degistir(agac / "icerik" / "tr" / "gizlilik.html.md", "durum: taslak", "durum: istenecek\nistenecek:\n  - EN metni")
-    assert not any("gizlilik.html.md: TR↔EN" in h for h in d.denetle(agac)[0])
+    (agac / "icerik" / "en" / "privacy.md").unlink()
+    assert any("tr/gizlilik.md: TR↔EN" in h for h in d.denetle(agac)[0])
+    _degistir(agac / "icerik" / "tr" / "gizlilik.md", "durum: taslak", "durum: istenecek\nistenecek:\n  - EN metni")
+    assert not any("gizlilik.md: TR↔EN" in h for h in d.denetle(agac)[0])
 
 
 def test_on_bilgisiz_dosya_red(agac: Path) -> None:
@@ -198,7 +198,7 @@ def test_bos_kaynak_red(agac: Path, eski: str, yeni: str, beklenen: str) -> None
 
 
 def test_bos_gerekce_red(agac: Path) -> None:
-    _yonlendirme(agac, "/gizlilik.html", "taslak", gerekce="")
+    _yonlendirme(agac, "/gizlilik/", "taslak", gerekce="")
     assert any("'/eski.html': kaynak_yol/gerekce boş" in h for h in d.denetle(agac)[0])
 
 
@@ -225,12 +225,12 @@ def test_istenecek_sayaci_agactan(agac: Path) -> None:
 
 def test_g10_es_yolu_normalize(agac: Path) -> None:
     """G10 (motor-1): ``en/../tr/…`` dil önekini aşamaz; ``en/./…`` aynı eşe çözülür."""
-    assert d.es_yolu({"eslesik": "en/./gizlilik.html.md"}) == "en/gizlilik.html.md"
-    gz = agac / "icerik" / "tr" / "gizlilik.html.md"
-    _degistir(gz, "eslesik: en/gizlilik.html.md", "eslesik: en/../tr/gizlilik.html.md")
-    assert any("tr/gizlilik.html.md: TR↔EN eşi öteki dilde değil: 'tr/gizlilik.html.md'" in h
+    assert d.es_yolu({"eslesik": "en/./privacy.md"}) == "en/privacy.md"
+    gz = agac / "icerik" / "tr" / "gizlilik.md"
+    _degistir(gz, "eslesik: en/privacy.md", "eslesik: en/../tr/gizlilik.md")
+    assert any("tr/gizlilik.md: TR↔EN eşi öteki dilde değil: 'tr/gizlilik.md'" in h
                for h in d.denetle(agac)[0])
-    _degistir(gz, "eslesik: en/../tr/gizlilik.html.md", "eslesik: en/./gizlilik.html.md")
+    _degistir(gz, "eslesik: en/../tr/gizlilik.md", "eslesik: en/./privacy.md")
     assert d.denetle(agac)[0] == []
 
 

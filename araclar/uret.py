@@ -13,15 +13,16 @@ scripts/build_site.py``). Kopya + içerik modeline uyarlama:
 Kurallar: içerik denetimi (``icerik_dogrula``) RED ise üretim yok · ``durum: istenecek`` → "hazırlanıyor"
 iskeleti, metin uydurulmaz · geçerli eşi olmayan her beyanlı dilde iskelet eş · ``W1-bekler``
 yönlendirme ÜRETİLMEZ · ``.nojekyll`` (O1) · iki dosya aynı yola düşerse RED · ``veri/*.yaml`` isteğe bağlı.
-  km-074 site dönüşü (2026-12-02) — ürün kartları çıktı; ana sayfa tek sayfa + çapalı bölümler: kahraman = gövdenin
-  ilk ``##``'a kadarki girişi, menü öğesi ``bolum`` ile sayfa içi çapaya gider; yorum kancaları ``bolumler.py``
-  (``cta`` · ``not:`` · ``xhalfe-gorsel`` · ``form``); ``site.yaml korunan[]`` bayt bayt kopyalanır;
-  ``tema/form.js``, ``sitemap.xml``, ``llms.txt``, ``llms-full.txt`` üretilir (``ek_dosyalar.py``).
+  km-074 kimlik 1.0 (2026-12-02) — ana sayfa (``sablon: ana``) ön bilgideki ``veri:`` JSON'undan ``ana_sayfa.py``
+  ile kurulur (bölüm sırası + çapalar orada); form ve yorum kancaları çıktı (``mailto:`` çağrılar); menü öğesi
+  ``bolum`` ile sayfa içi çapaya gider; marka varlıkları ``marka.py`` (``site.yaml marka:``) ile kopyalanır;
+  ``site.yaml korunan[]`` bayt bayt kopyalanır; ``sitemap.xml``, ``llms.txt``, ``llms-full.txt`` (``ek_dosyalar.py``).
 
 Kullanım: ``python3 araclar/uret.py [KOK] [CIKTI]`` (CIKTI varsayılanı ``KOK/_cikti``).
 """
 from __future__ import annotations
 
+import dataclasses
 import re
 import shutil
 import sys
@@ -33,8 +34,9 @@ _ARACLAR = str(Path(__file__).resolve().parent)  # build_site.py idiom'u: karde�
 if _ARACLAR not in sys.path:
     sys.path.insert(0, _ARACLAR)
 
-import bolumler  # noqa: E402
+import ana_sayfa  # noqa: E402
 import ek_dosyalar  # noqa: E402
+import marka  # noqa: E402
 from dil import DilHatasi, Diller  # noqa: E402
 from icerik_dogrula import BEKLEYEN, denetle  # noqa: E402
 from md_alt import MdHatasi, cevir  # noqa: E402
@@ -61,6 +63,8 @@ class _Uretici:
         self.sayfalar, self.gruplar = esleri_kur(sayfalari_oku(kok, self.diller), self.diller)
         self.yol_sayfa = {s.yol: s for s in self.sayfalar.values()}
         self.kimlik_yol = {(s.fm.get("kimlik"), s.dil): s.yol for s in self.sayfalar.values()}
+        self.kok = kok
+        self.ana: dict[str, tuple[str, str]] = {}  # sayfa adı → (HTML gövdesi, düz metin); llms bunu okur
 
     def ui(self, anahtar: str, dil: str) -> str:
         try:
@@ -88,13 +92,39 @@ class _Uretici:
         satir = ([f"<p>{etiket} {ust}</p>"] if ust else []) + [f"<p>{etiket} {escape(o, quote=False)}</p>" for o in ogeler]
         return '<div class="istenecek">\n' + "\n".join(satir) + "\n</div>" if satir else ""
 
+    def _var(self, anahtar: str) -> bool:
+        return anahtar in (self.site.get("arayuz") or {})
+
+    def _altbilgi_etiketi(self, kimlik: str, dil: str) -> str:
+        """Altbilgi bağlantı etiketi: menü öğesinin etiketi, menüde yoksa ``arayuz.altbilgi_bag``."""
+        bag = next((m for m in self.site.get("menu") or [] if m.get("kimlik") == kimlik), None)
+        if bag is not None:
+            return escape(str(bag["etiket"][dil]))
+        if self._var("altbilgi_bag"):
+            return self.ui("altbilgi_bag", dil)
+        raise UretHatasi(f"site.yaml menüsünde {kimlik} yok (altbilgi bağlantısı; arayuz.altbilgi_bag da yok)")
+
+    def _marka_alanlari(self, dil: str, alan: str) -> dict[str, str]:
+        """Üst bant logosu, küçük çağrı düğmesi, slogan, ``<head>`` marka satırları (beyan yoksa boş)."""
+        etiket = self.ui("logo_etiketi", dil) if marka.yol(self.site, "logo") else ""
+        eposta = str((self.site.get("iletisim") or {}).get("genel") or "")
+        cagri = ""
+        if self._var("ust_cagri") and eposta:
+            href = escape(ana_sayfa.mailto(eposta, str(self.site["arayuz"]["ust_cagri"][dil])))
+            cagri = f'<a class="baios-dugme baios-dugme--kucuk" href="{href}">{self.ui("ust_cagri", dil)}</a>'
+        og_alt = self.ui("og_alt", dil) if marka.yol(self.site, "og_gorsel") else ""
+        try:
+            bas = marka.bas(self.kok, self.site, alan, og_alt)
+        except (OSError, marka.MarkaHatasi) as hata:
+            raise UretHatasi(f"marka: {hata}") from hata
+        return {"logo": marka.logo(self.site, self.diller.onek[dil], etiket, self.marka), "ust_cagri": cagri,
+                "slogan": f"<p>{self.ui('slogan', dil)}</p>" if self._var("slogan") else "", "marka_bas": bas}
+
     def _kabuk(self, dil: str, yol: str, yollar: dict[str, str], alanlar: dict[str, str],
                aktif: str | None = None) -> str:
         altbilgi = self.site.get("altbilgi") or {}
         bag_kimlik = str(altbilgi.get("baglanti_kimlik") or "gizlilik")  # Karar 4: varsayılan geriye uyum
-        bag = next((m for m in self.site.get("menu") or [] if m.get("kimlik") == bag_kimlik), None)
-        if bag is None:
-            raise UretHatasi(f"site.yaml menüsünde {bag_kimlik} yok (altbilgi bağlantısı)")
+        bag_etiket = self._altbilgi_etiketi(bag_kimlik, dil)
         alan = escape(str(self.site["alan_adi"]))
         degerler = {
             "dil": dil, "alan_adi": alan, "yol": escape(yol), "marka_ad": escape(self.marka),
@@ -102,10 +132,12 @@ class _Uretici:
             "atla_etiketi": self.ui("atla", dil), "menu_etiketi": self.ui("menu", dil),
             "ana_yol": escape(self.diller.onek[dil]), "menu_ogeleri": self._menu(dil, yol if aktif is None else aktif),
             "dil_secici": "\n    ".join(
-                f'<a class="dil-sec" href="{escape(yollar[d])}" hreflang="{d}" lang="{d}">{self.ui("dil_adi", d)}</a>'
+                f'<a class="baios-dil" href="{escape(yollar[d])}" hreflang="{d}" lang="{d}" '
+                f'aria-label="{self.ui("dil_adi", d)}">{escape(d.upper())}</a>'
                 for d in self.diller.kodlar if d != dil),
             "altbilgi": escape(str(altbilgi[dil])), "altbilgi_yol": escape(self._yol(bag_kimlik, dil)),
-            "altbilgi_etiketi": escape(str(bag["etiket"][dil])), "ozet_meta": "", "ek_bas": "", **alanlar,
+            "altbilgi_etiketi": bag_etiket, "ozet_meta": "", "ek_bas": "", **self._marka_alanlari(dil, alan),
+            **alanlar,
         }
 
         def koy(m: re.Match[str]) -> str:
@@ -129,39 +161,34 @@ class _Uretici:
         yerinde = set(re.findall(r"<!--\s*istenecek:\s*(.*?)\s*-->", s.govde))  # gövdede yerinde gösterilir
         blok = self._istenecek([str(x) for x in fm.get("istenecek") or [] if str(x) not in yerinde], dil, ust)
 
-        def kanca(yorum: str) -> str | None:
+        def kanca(yorum: str) -> str | None:  # tek kanca: yerinde istenecek; bilinmeyen yorumu md_alt reddeder
             if yorum.startswith("istenecek:"):
                 return self._istenecek([yorum.split(":", 1)[1].strip()], dil)
-            return self._kanca(yorum, dil)
-        ana = fm.get("sablon") == "ana"
-        h1 = f'<h1 id="baslik">{escape(baslik)}</h1>'
-        kullanilan = {"icerik", "baslik"}
-        if ana:  # kahraman = ilk ``##``'a kadarki giriş; ışık süsü dekoratif (aria-hidden)
-            giris, ayrac, kalan = s.govde.partition("\n## ")
-            ic = cevir(giris, kanca, kullanilan=kullanilan) if giris.strip() else ""
-            bas = (f'<section class="kahraman" aria-labelledby="baslik">\n{h1}\n{blok}\n{ic}\n'
-                   f'<div class="isik" aria-hidden="true"></div>\n</section>')
-            govde = bas + "\n" + cevir(ayrac.lstrip("\n") + kalan, kanca, bolumle=True, kullanilan=kullanilan)
+            return None
+        if fm.get("sablon") == "ana":  # h1 ve bütün görünür metin veri JSON'undan (ana_sayfa.py)
+            govde = f"{blok}\n{self._ana_govde(s)[0]}"
         else:
-            govde = f"{h1}\n{blok}\n" + cevir(s.govde, kanca, kullanilan=kullanilan)
+            h1 = f'<h1 id="baslik">{escape(baslik)}</h1>'
+            govde = f"{h1}\n{blok}\n" + cevir(s.govde, kanca, kullanilan={"icerik", "baslik"})
         return self._kabuk(dil, s.yol, self._yollar(s), {
             "tam_baslik": escape(tam), "baslik": escape(baslik), "ozet_meta": ozet_meta, "govde": govde})
 
-    def _kanca(self, yorum: str, dil: str) -> str | None:
-        """``bolumler`` kancaları; bilinmeyen yorum ``None`` (md_alt atar)."""
-        if yorum == "cta":
-            return bolumler.cta(self.ui, dil)
-        if yorum.startswith("not:"):
-            return bolumler.not_satiri(yorum.split(":", 1)[1].strip())
-        if yorum == "xhalfe-gorsel":
-            return bolumler.gorsel(self.ui, dil)
-        if yorum == "form":
-            uc = str((self.site.get("form") or {}).get("uc") or "")
+    def _ana_govde(self, s: Sayfa) -> tuple[str, str]:
+        """``sablon: ana`` sayfası: ön bilgideki ``veri:`` JSON'u → (HTML, düz metin); sonuç önbellekte."""
+        if s.ad not in self.ana:
+            veri, dil = str(s.fm.get("veri") or ""), s.dil
+            xhalfe = marka.yol(self.site, "xhalfe_logo")
+            if not veri or not xhalfe:
+                raise UretHatasi(f"{s.ad}: sablon ana için ön bilgi veri: ve site.yaml marka.xhalfe_logo gerekir")
+            bag = ana_sayfa.Baglam(
+                eposta=str((self.site.get("iletisim") or {}).get("genel") or ""),
+                gizlilik_yol=self._yol("gizlilik", dil),
+                isaret=(marka.yol(self.site, "isaret"), marka.yol(self.site, "isaret_koyu")), xhalfe_logo=xhalfe)
             try:
-                return bolumler.form(self.ui, dil, uc, self._yol("gizlilik", dil), str(self.site["iletisim"]["genel"]))
-            except (ValueError, KeyError) as hata:
-                raise UretHatasi(f"form kancası: {hata}") from hata
-        return None
+                self.ana[s.ad] = ana_sayfa.uret(ana_sayfa.oku(self.kok / veri), bag)
+            except ana_sayfa.AnaHatasi as hata:
+                raise UretHatasi(f"{s.ad}: {hata}") from hata
+        return self.ana[s.ad]
 
     def _yonlendirme_html(self, y: dict[str, Any]) -> str:
         hedef, dil = str(y.get("hedef") or ""), str(y.get("dil") or self.diller.varsayilan)
@@ -189,14 +216,15 @@ class _Uretici:
             if y.get("durum") in BEKLEYEN:
                 continue  # W1-bekler: karar gelene kadar ÜRETİLMEZ (KR:306)
             ekle(dosya_yolu(str(y["kaynak_yol"])), self._yonlendirme_html(y))
-        for goreli in ("tema/stil.css", "tema/form.js"):
-            ekle(goreli, (kok / goreli).read_text(encoding="utf-8"))
+        ekle("tema/stil.css", (kok / "tema/stil.css").read_text(encoding="utf-8"))
         try:
-            for goreli, bayt in ek_dosyalar.korunanlar(kok, self.site).items():
+            for goreli, bayt in {**marka.kopyalar(kok, self.site), **ek_dosyalar.korunanlar(kok, self.site)}.items():
                 ekle(goreli, bayt)
-        except ek_dosyalar.EkHatasi as hata:
+        except (ek_dosyalar.EkHatasi, marka.MarkaHatasi) as hata:
             raise UretHatasi(str(hata)) from hata
-        alan, sayfalar = str(self.site["alan_adi"]), list(self.sayfalar.values())
+        alan = str(self.site["alan_adi"])
+        sayfalar = [dataclasses.replace(s, govde=self.ana[s.ad][1]) if s.ad in self.ana else s
+                    for s in self.sayfalar.values()]  # ana sayfanın llms metni veri JSON'undan
         ekle("sitemap.xml", ek_dosyalar.sitemap(alan, sayfalar))
         kisa, tam = ek_dosyalar.llms(alan, self.marka, str((self.site.get("iletisim") or {}).get("genel") or ""), sayfalar)
         ekle("llms.txt", kisa)

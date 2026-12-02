@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<!-- baios.dev temel şablon — km-074 iskelet-1 TASLAK. {{ad}} yer tutucuları araclar/uret.py doldurur (CMS-1 a1); bu yorum çıktıya yazılmaz.
-     Alanlar icerik/<dil>/*.md ön bilgisinden ve site.yaml'dan gelir (marka adı, diller, altbilgi bağlantısı: km-075 w2a). Taşınmayanlar (AO:§1 kısıtlar):
-     "Semantik İşletim Sistemi" başlık/altbilgi, "BAIOS bir kabuk" hero cümlesi, rakip adlı keywords meta, JSON-LD fiyat.
-     .logo-yer: kurumsal kimlik gelene kadar logo yer tutucusu (km-074 site dönüşü; kimlik gelince logo görseliyle değişir). -->
+<!-- baios.dev temel şablon — km-074 kimlik 1.0 (baios design_system_1_0 UstBant + Altbilgi önizlemeleri). {{ad}} yer
+     tutucuları araclar/uret.py doldurur (CMS-1 a1); bu yorum çıktıya yazılmaz. Marka varlıkları (logo, favicon,
+     og görseli) site.yaml marka: beyanından gelir; beyan yoksa ilgili satır boş kalır (tek-dil fikstürü).
+     Taşınmayanlar (AO:§1 kısıtlar): "Semantik İşletim Sistemi" başlık/altbilgi, rakip adlı keywords meta, JSON-LD fiyat.
+     Dış kaynak yok: yazı tipi, betik, analitik, çerez yok. -->
 <html lang="{{dil}}">
 <head>
 <meta charset="utf-8">
@@ -15,26 +16,32 @@
 <meta property="og:title" content="{{baslik}}">
 <meta property="og:url" content="https://{{alan_adi}}{{yol}}">
 <meta property="og:locale" content="{{og_locale}}">
-<!-- og:image + favicon: site.yaml marka durum istenecek iken üretilmez -->
+{{marka_bas}}
 {{ek_bas}}
 <link rel="stylesheet" href="/tema/stil.css">
 </head>
 <body>
 <a class="atla" href="#icerik">{{atla_etiketi}}</a>
-<header class="ust">
+<header class="baios-ustbant">
   <div class="kap">
-    <a class="marka" href="{{ana_yol}}"><span class="logo-yer" aria-hidden="true"></span>{{marka_ad}}</a>
-    <nav class="menu" aria-label="{{menu_etiketi}}">
+    {{logo}}
+    <nav aria-label="{{menu_etiketi}}">
       <ul>{{menu_ogeleri}}</ul>
     </nav>
+    <div class="baios-ustbant__yan">
     {{dil_secici}}
+    {{ust_cagri}}
+    </div>
   </div>
 </header>
 <main id="icerik" class="kap" tabindex="-1">
 {{govde}}
 </main>
-<footer class="alt">
-  <div class="kap">{{altbilgi}} · <a href="{{altbilgi_yol}}">{{altbilgi_etiketi}}</a></div>
+<footer class="baios-altbilgi">
+  <div class="kap">
+    {{slogan}}
+    <p>{{altbilgi}} · <a href="{{altbilgi_yol}}">{{altbilgi_etiketi}}</a></p>
+  </div>
 </footer>
 </body>
 </html>

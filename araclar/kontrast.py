@@ -10,10 +10,11 @@ bir ``arayuz`` çiftinde ön plan (R4). Eşlenmemiş kullanım ya da eşik altı
 DİZİN verilirse (``python3 araclar/kontrast.py _cikti``): ``DİZİN/tema/stil.css`` tablosu + ``kaskad``
 ile çıktı HTML'inde kalıtılan renk / gerçek ata zemini denetimi (R1/R2; ``araclar/kaskad.py``).
 Eşikler: metin 4.5:1 · büyük metin 3:1 · arayüz bileşeni/odak (1.4.11) 3:1.
-İki tema (km-074 site dönüşü): ilk ``:root`` koyu temadır; ``@media (prefers-color-scheme: light) { :root { … } }``
-açık tema bloğu YALNIZ renk belirteçlerini yeniden tanımlar (küme koyu temayla aynı olmalı, ``temalar``). Tablo,
-kullanım eşlemesi ve kaskad her tema için ayrı koşar. Kaskad yalnız ``/tema/stil.css`` bağlayan HTML'e uygulanır
-(korunan eski sayfalar kendi stilini taşır, bayt bayt korunur; ``cikti_denetle``).
+İki tema (km-074 kimlik 1.0): ilk ``:root`` taban temadır; ``@media (prefers-color-scheme: dark|light) { :root { … } }``
+bloğu YALNIZ renk belirteçlerini yeniden tanımlar (küme tabanla aynı olmalı, ``temalar``). Blok ``dark`` ise taban
+``acik``, ``light`` ise taban ``koyu`` adını alır. Tablo, kullanım eşlemesi ve kaskad her tema için ayrı koşar.
+Kaskad yalnız ``/tema/stil.css`` bağlayan HTML'e uygulanır (korunan eski sayfalar kendi stilini taşır, bayt bayt
+korunur; ``cikti_denetle``).
 """
 from __future__ import annotations
 
@@ -22,23 +23,30 @@ import sys
 from pathlib import Path
 
 ESIK = {"metin": 4.5, "buyuk": 3.0, "arayuz": 3.0}
-DEKORATIF = {"isik-1", "isik-2"}  # yalnız gradyanda; üstünde metin yok (aria-hidden)
+DEKORATIF: frozenset[str] = frozenset()  # kimlik 1.0: süs belirteci yok (gradyan yok, gölge yok)
 
 # (ön plan, zemin, tür, kullanım) — color/background kullanımının bu listeye düştüğünü
 # kullanim_hatalari() stil.css'ten okuyarak denetler; kenarlık/outline eşlemesi elle.
 CIFTLER: tuple[tuple[str, str, str, str], ...] = (
-    ("metin", "zemin", "metin", "gövde, başlık, bağlantı üstüne gelme, marka"),
-    ("metin", "yuzey", "metin", "kod, tablo, form etiketleri ve durum iletisi"),
-    ("metin-ikincil", "zemin", "metin", "menü, dil seçici, altbilgi, açıklama satırı"),
-    ("metin-ikincil", "yuzey", "metin", "KVKK satırı (form), istenecek yer tutucusu"),
-    ("vurgu", "zemin", "metin", "bağlantı; düğme üstüne gelme"),
-    ("vurgu", "yuzey", "metin", "form/yer tutucu içi bağlantı"),
-    ("vurgu-uzeri", "vurgu", "metin", "düğme, atlama bağlantısı (vurgu zemin)"),
-    ("uyari-uzeri", "uyari", "metin", "İSTENECEK etiketi"),
-    ("vurgu", "zemin", "arayuz", "odak halkası"),
-    ("vurgu", "yuzey", "arayuz", "odak halkası (form içi)"),
-    ("cizgi", "zemin", "arayuz", "kabuk çizgisi, görsel yer tutucusu kesik çizgisi"),
-    ("cizgi", "yuzey", "arayuz", "tablo çizgisi, form alanı kenarlığı"),
+    ("baios-ink", "baios-ground", "metin", "gövde, başlık, menü, dil bağlantısı, bağlantı üstüne gelme"),
+    ("baios-ink", "baios-surface", "metin", "rol, faz, Kontrol Merkezi, iletişim kartları, kapı notu"),
+    ("baios-ink", "baios-surface-raised", "metin", "[HEDEF] etiketi, istenecek etiketi"),
+    ("baios-ink", "baios-patina-tint", "metin", "kaynak etiketi; ikincil düğme üstüne gelme"),
+    ("baios-ink-muted", "baios-ground", "metin", "bölüm üst yazısı, altbilgi, kanıt notu"),
+    ("baios-ink-muted", "baios-surface", "metin", "faz numarası ve rolü, istenecek yer tutucusu"),
+    ("baios-patina-strong", "baios-ground", "metin", "bağlantı, ikincil düğme, menü üstüne gelme"),
+    ("baios-patina-strong", "baios-surface", "metin", "kart içi bağlantı ve ikincil düğme"),
+    ("baios-on-patina", "baios-patina", "metin", "birincil düğme, atlama bağlantısı"),
+    ("baios-on-patina", "baios-patina-strong", "metin", "birincil düğme üstüne gelme"),
+    ("baios-xhalfe-ink", "baios-xhalfe-ground", "metin", "Xhalfe şeridi metni ve bağlantısı"),
+    ("baios-xhalfe-ink-muted", "baios-xhalfe-ground", "metin", "Xhalfe şeridi üst yazısı"),
+    ("baios-xhalfe-copper", "baios-xhalfe-ground", "metin", "Xhalfe şeridi bağlantı üstüne gelme"),
+    ("baios-border", "baios-ground", "arayuz", "üst bant, altbilgi, kanıt satırı çizgisi"),
+    ("baios-border", "baios-surface", "arayuz", "kart ve tablo çizgisi"),
+    ("baios-patina", "baios-ground", "arayuz", "odak halkası, düğme kenarı, kapı notu kenarı"),
+    ("baios-patina", "baios-surface", "arayuz", "kart içi odak halkası ve düğme kenarı"),
+    ("baios-xhalfe-copper", "baios-xhalfe-ground", "arayuz", "Xhalfe şeridi odak halkası"),
+    ("baios-xhalfe-edge", "baios-ground", "arayuz", "Xhalfe şeridi kenarı (koyu temada sayfa zeminiyle aynı ton)"),
 )
 # Yalnız karşılaştırma için (karar dışı): analizdeki sorunlu çiftler — geçme/kalma rc'yi etkilemez.
 ESKI: tuple[tuple[str, str, str], ...] = (
@@ -52,7 +60,9 @@ _VAR = re.compile(r"var\(--([\w-]+)\)")
 _GRADYAN = re.compile(r"[\w-]*gradient\(")
 _HAM_RENK = re.compile(r"#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(")
 _ZEMIN_OZ = ("background", "background-color")
-_ACIK = re.compile(r"@media\s*\(\s*prefers-color-scheme\s*:\s*light\s*\)\s*\{\s*:root\s*\{([^{}]*)\}\s*\}", re.S)
+_TEMA_BLOK = re.compile(r"@media\s*\(\s*prefers-color-scheme\s*:\s*(light|dark)\s*\)\s*\{\s*:root\s*\{([^{}]*)\}\s*\}",
+                        re.S)
+TEMA_ADI = {"light": "acik", "dark": "koyu"}
 STIL_BAG = 'href="/tema/stil.css"'
 _KENAR_OZ = re.compile(r"^(border(-(top|right|bottom|left))?(-color)?|outline(-color)?)$")
 
@@ -85,20 +95,20 @@ def belirtecler(css: str) -> dict[str, str]:
 
 
 def temalar(css: str) -> dict[str, str]:
-    """Tema adı → o temanın belirteçleri ilk ``:root``'a yazılmış CSS (``koyu`` hep; ``acik`` blok varsa)."""
-    sonuc = {"koyu": css}
-    m = _ACIK.search(css)
+    """Tema adı → o temanın belirteçleri ilk ``:root``'a yazılmış CSS (blok yoksa yalnız ``taban``)."""
+    m = _TEMA_BLOK.search(css)
     if m is None:
-        return sonuc
-    koyu, acik = belirtecler(css), {a: d.lower() for a, d in _BELIRTEC.findall(m.group(1))}
-    if set(acik) != set(koyu):
-        raise ValueError(f"açık tema belirteç kümesi farklı: eksik {sorted(set(koyu) - set(acik))}, "
-                         f"fazla {sorted(set(acik) - set(koyu))}")
+        return {"taban": css}
+    blok_adi = TEMA_ADI[m.group(1)]
+    taban_adi = "koyu" if blok_adi == "acik" else "acik"
+    taban, blok = belirtecler(css), {a: d.lower() for a, d in _BELIRTEC.findall(m.group(2))}
+    if set(blok) != set(taban):
+        raise ValueError(f"{blok_adi} tema belirteç kümesi farklı: eksik {sorted(set(taban) - set(blok))}, "
+                         f"fazla {sorted(set(blok) - set(taban))}")
     kok = re.search(r":root\s*\{(.*?)\}", css, re.S)
     assert kok is not None  # belirtecler() :root'u buldu
-    yeni = _BELIRTEC.sub(lambda b: f"--{b.group(1)}: {acik[b.group(1)]}", kok.group(1))
-    sonuc["acik"] = css[:kok.start(1)] + yeni + css[kok.end(1):]
-    return sonuc
+    yeni = _BELIRTEC.sub(lambda b: f"--{b.group(1)}: {blok[b.group(1)]}", kok.group(1))
+    return {taban_adi: css, blok_adi: css[:kok.start(1)] + yeni + css[kok.end(1):]}
 
 
 def _takmalar(css: str) -> dict[str, str]:

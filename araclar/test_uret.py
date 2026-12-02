@@ -25,9 +25,9 @@ from yaml_alt import yaml_oku
 
 KOK = Path(__file__).resolve().parent.parent
 FIKSTUR = Path(__file__).resolve().parent / "test_fikstur" / "tek_dil"  # Karar 6: tek dil, başka marka, veri yok
-SAYFALAR = {  # km-074 site dönüşü: 6 içerik sayfası + korunan callback (bayt kopyası, sayfa değil)
-    "404.html", "index.html", "gizlilik.html", "en/404.html", "en/index.html", "en/gizlilik.html",
-    "entegrasyon/isbasi/callback/index.html",
+SAYFALAR = {  # km-074 kimlik 1.0: 6 içerik sayfası + 2 yönlendirme (eski gizlilik yolu) + korunan callback
+    "404.html", "index.html", "gizlilik/index.html", "en/404.html", "en/index.html", "en/privacy/index.html",
+    "gizlilik.html", "en/gizlilik.html", "entegrasyon/isbasi/callback/index.html",
 }
 KORUNAN = ("entegrasyon", "style.css", "robots.txt", "CNAME")  # site.yaml korunan[] kaynakları
 
@@ -91,15 +91,17 @@ def test_her_tr_sayfasinin_en_esi_var(cikti: Path) -> None:
 
 def test_es_yoksa_istenecek_iskeleti_uretilir(agac: Path, tmp_path: Path) -> None:
     """EN eşi silinen istenecek sayfa için EN iskeleti sentezlenir; hreflang hâlâ karşılıklı."""
-    (agac / "icerik" / "en" / "gizlilik.html.md").unlink()
-    tr = agac / "icerik" / "tr" / "gizlilik.html.md"
+    (agac / "icerik" / "en" / "privacy.md").unlink()
+    yon = agac / "veri" / "yonlendirmeler.yaml"  # eski EN yolu yönlendirmesi gerçek hedef ister; iskelete yönlenmez
+    yon.write_text(yon.read_text(encoding="utf-8").split("  - kaynak_yol: /en/gizlilik.html")[0], encoding="utf-8")
+    tr = agac / "icerik" / "tr" / "gizlilik.md"
     tr.write_text(tr.read_text(encoding="utf-8").replace("durum: taslak", "durum: istenecek\nistenecek:\n  - EN metni", 1),
                   encoding="utf-8")
     hedef = tmp_path / "c"
     uret.uret(agac, hedef)
-    iskelet = (hedef / "en" / "gizlilik.html").read_text(encoding="utf-8")
+    iskelet = (hedef / "en" / "gizlilik" / "index.html").read_text(encoding="utf-8")  # iskelet TR slug'ını alır
     assert 'class="istenecek"' in iskelet and _hazirlaniyor(agac, "en") in iskelet
-    assert '<link rel="alternate" hreflang="tr" href="https://baios.dev/gizlilik.html">' in iskelet
+    assert '<link rel="alternate" hreflang="tr" href="https://baios.dev/gizlilik/">' in iskelet
     assert cikti_denetle.denetle(hedef, agac) == []
 
 
@@ -225,7 +227,7 @@ def test_tek_dil_uretilir_ve_denetimden_gecer(tek_dil: Path, tmp_path: Path) -> 
     for ad in ("index.html", "kunye/index.html"):
         html = (hedef / ad).read_text(encoding="utf-8")
         assert _hreflang(html) == ["tr", "x-default"], ad
-        assert 'class="dil-sec"' not in html and "baios" not in html, ad
+        assert 'class="dil-sec"' not in html and "baios" not in re.sub(r'class="[^"]*"', "", html), ad
     assert icerik_dogrula.denetle(tek_dil)[0] == []
     assert cikti_denetle.denetle(hedef, tek_dil) == []
     assert kontrast.main(["kontrast", str(hedef)]) == 0
@@ -236,7 +238,7 @@ def test_tek_dil_marka_alan_locale_altbilgi(tek_dil: Path, tmp_path: Path) -> No
     uret.uret(tek_dil, tmp_path / "c")
     html = (tmp_path / "c" / "kunye" / "index.html").read_text(encoding="utf-8")
     assert "<title>Künye — ornek</title>" in html
-    assert '<a class="marka" href="/"><span class="logo-yer" aria-hidden="true"></span>ornek</a>' in html
+    assert '<a class="baios-ustbant__logo" href="/">ornek</a>' in html  # logo beyanı yok → marka adı metni
     assert '<link rel="canonical" href="https://ornek.test/kunye/">' in html
     assert '<link rel="alternate" hreflang="x-default" href="https://ornek.test/kunye/">' in html
     assert '<meta property="og:locale" content="tr_CY">' in html
@@ -262,25 +264,14 @@ def test_marka_ve_alan_site_yamldan(agac: Path, tmp_path: Path) -> None:
     site.write_text(metin.replace("  ad: Baios\n", "  ad: xhalfe\n", 1), encoding="utf-8")
     hedef = tmp_path / "c"
     uret.uret(agac, hedef)
-    html = (hedef / "gizlilik.html").read_text(encoding="utf-8")
-    assert " — xhalfe</title>" in html and '<span class="logo-yer" aria-hidden="true"></span>xhalfe</a>' in html
-    assert '<link rel="canonical" href="https://ornek.dev/gizlilik.html">' in html
+    html = (hedef / "gizlilik" / "index.html").read_text(encoding="utf-8")
+    assert "<title>Gizlilik — xhalfe</title>" in html and "https://ornek.dev/tema/marka/og-1200x630.png" in html
+    assert '<link rel="canonical" href="https://ornek.dev/gizlilik/">' in html
     assert cikti_denetle.denetle(hedef, agac) == []
     sayfa = hedef / "index.html"
     sayfa.write_text(sayfa.read_text(encoding="utf-8").replace(
         'href="https://ornek.dev/"', 'href="https://ornek.dev/yok/"', 1), encoding="utf-8")
     assert any("kırık bağlantı 'https://ornek.dev/yok/'" in h for h in cikti_denetle.denetle(hedef, agac))
-
-
-@pytest.mark.parametrize("uc", ["", "http://form.ornek.test/ilet"])
-def test_form_kancasi_ucsuz_red(agac: Path, tmp_path: Path, uc: str) -> None:
-    """K5: ``site.yaml form.uc`` boş ya da https değilken ``form`` kancası açık hata verir (uçsuz form yayınlanmaz)."""
-    site = agac / "site.yaml"
-    metin = site.read_text(encoding="utf-8")
-    assert metin.count("  uc: https://form.baios.dev/ilet\n") == 1
-    site.write_text(metin.replace("  uc: https://form.baios.dev/ilet\n", f'  uc: "{uc}"\n'), encoding="utf-8")
-    with pytest.raises(UretHatasi, match="form kancası"):
-        uret.uret(agac, tmp_path / "c")
 
 
 def test_uc_dil_es_grubu_ve_iskelet() -> None:
