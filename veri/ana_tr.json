@@ -10,9 +10,9 @@
     "birlikte": {"etiket": "Birlikte kuralım", "konu": "Birlikte kuralım"}
   },
   "baslik": {
-    "ust": "Baios fabrika",
+    "ust": "Baios Fabrika",
     "h1": "Hızlı yazmak kolay. Bozulmadan sürdürmek iş.",
-    "metin": "Kod artık hızlı üretiliyor. Zor olan, aylar sonra da çalışan ve her iddiası doğrulanabilen yazılım. Baios fabrika bu düzeni kendi ürününü geliştirirken kurdu ve her gün kullanıyor.",
+    "metin": "Kod artık hızlı üretiliyor. Zor olan, aylar sonra da çalışan ve her iddiası doğrulanabilen yazılım. Baios Fabrika bu düzeni kendi ürününü geliştirirken kurdu ve her gün kullanıyor.",
     "alt_baslik": "Baios nedir?",
     "kanit": [
       ["Uzman roller, altı fazlı döngü, tek geçti/kaldı kapısı", "kaynak: rol dosyaları ve döngü süreci belgesi"],
@@ -33,7 +33,7 @@
     "ust": "Düzen",
     "h2": "İş tek bir asistana bırakılmaz.",
     "neden": {
-      "baslik": "Neden Baios fabrikayı kullanmalısın?",
+      "baslik": "Neden Baios Fabrika'yı kullanmalısın?",
       "giris": "Uzman roller, her biri kendi yetki sınırıyla, altı fazlı bir döngüde çalışır.",
       "etiket": "kaynak: rol dosyaları"
     },
@@ -60,12 +60,12 @@
         "Yapay zekâ kodlama araçları temeli verir. Üstüne kural, rol, denetim ve süreklilik düzenini kurmak ise ayrı bir iştir.",
         "Baios bu düzeni Xhalfe'yi geliştirirken kurdu ve kullanıyor: kayıt öncesi otomatik kontroller, kapanış kapıları, nöbet devri dosyası, rollerin birikimli uzmanlık defterleri. Sıfırdan kuran ekip bu yolu kendi deneyimiyle yürür."
       ],
-      "hedef": ["Hedef:", "Baios fabrikayı kullanan ekibin sınanmış bir düzenle başlaması."]
+      "hedef": ["Hedef:", "Baios Fabrika'yı kullanan ekibin sınanmış bir düzenle başlaması."]
     },
     "kontrol_merkezi": {
       "baslik": "Baios Kontrol Merkezi ile bütün altyapı ve ortamlarını kolayca yönetirsin",
       "paragraflar": [
-        "Baios fabrikanın bir bileşenidir ve Baios fabrikayla birlikte senin ortamına kurulur. Üretim ortamını ve ilgili altyapıyı izler ve yönetir: her ortamın sağlığı ölçülür, öneri sana gelir, karar sende kalır. Hiçbir depoya kendiliğinden yazmaz.",
+        "Baios Fabrika'nın bir bileşenidir ve Baios Fabrika'yla birlikte senin ortamına kurulur. Üretim ortamını ve ilgili altyapıyı izler ve yönetir: her ortamın sağlığı ölçülür, öneri sana gelir, karar sende kalır. Hiçbir depoya kendiliğinden yazmaz.",
         "Baios şirketi senin Kontrol Merkezini uzaktan izlemez."
       ],
       "hedef": "Birden çok projeyi tek Kontrol Merkezinden izlemek",
@@ -105,9 +105,9 @@
       ["Bağımsız denetim rolü üreten role değil yönetime rapor verir; değişiklik yapma yetkisi yoktur.", "kaynak: denetim rol dosyası"],
       ["“Kod var” ile “canlı çalışıyor” ayrı tutulur; canlı kanıtı olmayan iş bitmiş sayılmaz.", "kaynak: kural referansı §V16 ve kapanış kanıt belgeleri"],
       ["Her rolün birikimli uzmanlık defteri vardır; öğrenilen ders bir sonraki döngüye taşınır.", "kaynak: rol uzmanlık dizinleri"],
-      ["Baios fabrika bu düzeni kendi ürününü geliştirirken kurdu ve her gün yaşıyor.", "kaynak: döngü geçmişi defteri"],
-      ["Baios fabrikayı kendi projende kurabilirsin. Ayrı kurulum paketi yok; erken erişim için yaz.", "[HEDEF]"],
-      ["Baios fabrika birden çok kodlama aracıyla çalışır.", "[HEDEF]"],
+      ["Baios Fabrika bu düzeni kendi ürününü geliştirirken kurdu ve her gün yaşıyor.", "kaynak: döngü geçmişi defteri"],
+      ["Baios Fabrika'yı kendi projende kurabilirsin. Ayrı kurulum paketi yok; erken erişim için yaz.", "[HEDEF]"],
+      ["Baios Fabrika birden çok kodlama aracıyla çalışır.", "[HEDEF]"],
       ["Birden çok projeyi tek Kontrol Merkezinden izle.", "[HEDEF]"],
       ["Xhalfe yerel modelle kendi makinende çalışır.", ["kaynak: açılış protokolü belgesi, kural 7 (P9)", "[HEDEF]"]]
     ],
@@ -116,27 +116,27 @@
   "guven": {
     "ust": "Güven",
     "h2": "Baios'un sunucusu yoktur.",
-    "giris": "Baios fabrika ve Xhalfe senin ortamında çalışır; Baios'un sunucusu yoktur. Kurduğun kanallar verini o sağlayıcıya senin anahtarınla taşır. Baios yalnız bu siteyi ziyaretinde ve bizimle iletişiminde oluşan veriden sorumludur.",
+    "giris": "Baios Fabrika ve Xhalfe senin ortamında çalışır; Baios'un sunucusu yoktur. Kurduğun kanallar verini o sağlayıcıya senin anahtarınla taşır. Baios yalnız bu siteyi ziyaretinde ve bizimle iletişiminde oluşan veriden sorumludur.",
     "not": "Kontrol Merkezi de senin ortamına kurulur. Baios şirketi senin Kontrol Merkezini uzaktan izlemez.",
     "baglanti": "Gizlilik"
   },
   "serit": {
     "ust": "Baios ile geliştirilen referans proje",
     "guclu": "Xhalfe, dil modelinden bağımsız semantik kabuk.",
-    "metin": "Baios fabrika üzerinde geliştirildi. Bu sayfada anlatılan düzenin her gün çalıştığı yer burası.",
+    "metin": "Baios Fabrika üzerinde geliştirildi. Bu sayfada anlatılan düzenin her gün çalıştığı yer burası.",
     "baglanti": "Geliştirme kaydına bak"
   },
   "iletisim": {
     "h2": "İletişim",
     "kurulum": {
       "baslik": "Baios'u nasıl kurarsın?",
-      "metin": "Baios fabrika erken erişim dönemindedir; ayrı kurulum paketi yoktur. Erken erişim listesine yazıl ya da birlikte kuralım."
+      "metin": "Baios Fabrika erken erişim dönemindedir; ayrı kurulum paketi yoktur. Erken erişim listesine yazıl ya da birlikte kuralım."
     },
     "kartlar": [
-      {"cagri": "erken", "metin": "Baios fabrika şu an ayrı bir kurulum paketi olarak dağıtılmıyor. Hazır olduğunda haber almak için bir e-posta yeter."},
+      {"cagri": "erken", "metin": "Baios Fabrika şu an ayrı bir kurulum paketi olarak dağıtılmıyor. Hazır olduğunda haber almak için bir e-posta yeter."},
       {"cagri": "birlikte", "metin": "Kendi geliştirme düzenini kuracak geliştirici ve küçük ekip için. Düzen senin deponda, birlikte kurulur."}
     ],
-    "guven": "Baios fabrika ve Xhalfe senin ortamında çalışır; Baios'un sunucusu yoktur. Kurduğun kanallar verini o sağlayıcıya senin anahtarınla taşır. Baios yalnız bu siteyi ziyaretinde ve bizimle iletişiminde oluşan veriden sorumludur.",
+    "guven": "Baios Fabrika ve Xhalfe senin ortamında çalışır; Baios'un sunucusu yoktur. Kurduğun kanallar verini o sağlayıcıya senin anahtarınla taşır. Baios yalnız bu siteyi ziyaretinde ve bizimle iletişiminde oluşan veriden sorumludur.",
     "baglanti": "Gizlilik"
   }
 }

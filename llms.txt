@@ -1,13 +1,13 @@
 # Baios
 
-> Kod artık hızlı üretiliyor. Zor olan, aylar sonra da çalışan ve her iddiası doğrulanabilen yazılım. Baios fabrika bu düzeni kendi ürününü geliştirirken kurdu ve her gün kullanıyor.
+> Kod artık hızlı üretiliyor. Zor olan, aylar sonra da çalışan ve her iddiası doğrulanabilen yazılım. Baios Fabrika bu düzeni kendi ürününü geliştirirken kurdu ve her gün kullanıyor.
 
 ## Sayfalar / Pages
 
-- [Hızlı yazmak kolay. Bozulmadan sürdürmek iş.](https://baios.dev/): Kod artık hızlı üretiliyor. Zor olan, aylar sonra da çalışan ve her iddiası doğrulanabilen yazılım. Baios fabrika bu düzeni kendi ürününü geliştirirken kurdu ve her gün kullanıyor.
+- [Hızlı yazmak kolay. Bozulmadan sürdürmek iş.](https://baios.dev/): Kod artık hızlı üretiliyor. Zor olan, aylar sonra da çalışan ve her iddiası doğrulanabilen yazılım. Baios Fabrika bu düzeni kendi ürününü geliştirirken kurdu ve her gün kullanıyor.
 - [Writing fast is easy. Keeping it from breaking is the work.](https://baios.dev/en/): Code is produced fast now. The hard part is software that still runs months later and whose every claim can be checked. The Baios factory built this order while developing its own product and uses it every day.
 - [Privacy](https://baios.dev/en/privacy/): The Baios factory and Xhalfe run in your environment; Baios has no server. The channels you set up carry your data to that provider with your own key. Baios is responsible only for the data that arises when you visit this site and when you contact us.
-- [Gizlilik](https://baios.dev/gizlilik/): Baios fabrika ve Xhalfe senin ortamında çalışır; Baios'un sunucusu yoktur. Kurduğun kanallar verini o sağlayıcıya senin anahtarınla taşır. Baios yalnız bu siteyi ziyaretinde ve bizimle iletişiminde oluşan veriden sorumludur.
+- [Gizlilik](https://baios.dev/gizlilik/): Baios Fabrika ve Xhalfe senin ortamında çalışır; Baios'un sunucusu yoktur. Kurduğun kanallar verini o sağlayıcıya senin anahtarınla taşır. Baios yalnız bu siteyi ziyaretinde ve bizimle iletişiminde oluşan veriden sorumludur.
 
 ## İletişim / Contact
 

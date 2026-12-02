@@ -18,11 +18,11 @@ from test_uret import cikti  # noqa: F401 (pytest fikstürü adıyla kaydedilir)
 
 GIZLILIK = {
     "gizlilik/index.html": (
-        "Baios fabrika ve Xhalfe senin ortamında çalışır; Baios'un sunucusu yoktur. Kurduğun kanallar verini o "
+        "Baios Fabrika ve Xhalfe senin ortamında çalışır; Baios'un sunucusu yoktur. Kurduğun kanallar verini o "
         "sağlayıcıya senin anahtarınla taşır. Baios yalnız bu siteyi ziyaretinde ve bizimle iletişiminde oluşan "
         "veriden sorumludur.",
         "Veri sorumlusu. Bu site ve bizimle kurduğun iletişim bakımından veri sorumlusu Baios Teknoloji Limited "
-        "Şirketi'dir. Baios fabrikayı ya da Xhalfe'yi kendi ortamına kurduğunda orada işlenen verinin sorumlusu "
+        "Şirketi'dir. Baios Fabrika'yı ya da Xhalfe'yi kendi ortamına kurduğunda orada işlenen verinin sorumlusu "
         "sensin; Baios bu veriye erişmez.",
         "Sitede oluşan veri. Bu sitede form yok, hesap yok, kayıt yok. Bize ulaşmanın tek yolu e-posta "
         "bağlantılarıdır. Yazdığında e-posta adresin, adın (yazdıysan) ve iletinin içeriği bize ulaşır; yalnız sana "
@@ -48,7 +48,7 @@ GIZLILIK = {
     ),
 }
 XHALFE = {
-    "index.html": "Xhalfe, dil modelinden bağımsız semantik kabuk. Baios fabrika üzerinde geliştirildi. Bu sayfada "
+    "index.html": "Xhalfe, dil modelinden bağımsız semantik kabuk. Baios Fabrika üzerinde geliştirildi. Bu sayfada "
                   "anlatılan düzenin her gün çalıştığı yer burası.",
     "en/index.html": "Xhalfe, a semantic shell independent of the language model. Developed on the Baios factory. "
                      "This is where the order described on this page runs every day.",

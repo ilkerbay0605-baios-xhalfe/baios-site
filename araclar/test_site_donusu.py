@@ -1,7 +1,7 @@
 """km-074 kimlik 1.0 site bekçileri: yasak sözcükler · harness bir kez · e-posta · korunan yollar · dizin dosyaları.
 
-Brif (KM km-074 kimlik 1.0, 2026-12-02; ad İlker 12-02): «Baios fabrika» (tamlama «fabrikası» ve yalın «fabrika»
-yok); «harness» her dilde tam bir kez;
+Brif (KM km-074 kimlik 1.0, 2026-12-02; ad İlker 12-02): TR ad özel ad «Baios Fabrika», ek kesmeyle
+(«Baios Fabrika'yı/'nın/'yla»; küçük «fabrika», kesmesiz ek ve yalın «Fabrika» yok); «harness» her dilde tam bir kez;
 ajan · çekirdek · core · AI-OS · sayısal iddia · araç/rakip adı · fiyat · indirme yok; Worker / Cloudflare / form
 cümlesi, Xhalfe «prototip» cümlesi, «Bugün Baios'un kendi ortamlarında…» olgusu ve xhalfe.com yok. Gizlilik
 ``/gizlilik/`` ve ``/en/privacy/``; eski ``.html`` yolları yönlendirme sayfası. Üretim ``test_uret.cikti`` fikstüründen.
@@ -87,13 +87,37 @@ def test_yasak_tarayici_muaf(ornek: str) -> None:
     assert not any(re.search(d, ornek, flags=re.I) for d, _ in YASAK), ornek
 
 
+# TR ad (İlker 12-02): özel ad «Baios Fabrika»; ek yalnız kesmeyle ve yalnız sitede kullanılan üç ek.
+AD_TR = re.compile(r"Baios Fabrika(?:'(?:yı|nın|yla))?(?![\w'])")
+
+
+def _ad_ihlali(metin: str) -> list[str]:
+    """TR ad kuralını bozan geçişler: küçük «fabrika…», kesmesiz ek («Fabrikayı»), «Baios»suz ya da tanımsız ek."""
+    ihlal = re.findall(r"fabrika\w*", metin) + re.findall(r"Fabrika\w+", metin)
+    if len(re.findall(r"fabrika", metin, re.I)) != len(AD_TR.findall(metin)):
+        ihlal.append("«Baios Fabrika['yı|'nın|'yla]» kalıbı dışında «Fabrika»")
+    return ihlal
+
+
 def test_fabrika_yalniz_baios_fabrika(cikti: Path) -> None:
-    """«fabrika» / «factory» yalnız «Baios fabrika…» / «Baios factory» kalıbında (yalın kullanım yok); ad
-    «Baios fabrika»dır, tamlama biçimi («fabrikası/-nı/-nın/-yla») yok (İlker 12-02)."""
+    """TR: «Fabrika» yalnız «Baios Fabrika» özel adında, ek kesmeyle; EN: «factory» yalnız «Baios factory»."""
     for ad, metin in _taranan(cikti).items():
-        assert re.findall(r"fabrikas\w*", metin, re.I) == [], ad
-        assert len(re.findall(r"fabrika", metin, re.I)) == len(re.findall(r"Baios fabrika", metin)), ad
+        assert _ad_ihlali(metin) == [], ad
         assert len(re.findall(r"factory", metin, re.I)) == len(re.findall(r"Baios factory", metin)), ad
+
+
+@pytest.mark.parametrize("ornek", ["Baios fabrika", "Baios fabrikası", "Baios fabrikayı", "Baios Fabrikayı",
+                                   "Baios Fabrikanın", "Baios Fabrikayla", "Baios Fabrikası", "Baios Fabrika'sı",
+                                   "Fabrika'yı kur", "Fabrika ve Xhalfe", "Baios Fabrika'yıda"])
+def test_ad_tarayici_yakalar(ornek: str) -> None:
+    assert _ad_ihlali(ornek), ornek
+
+
+@pytest.mark.parametrize("ornek", ["Baios Fabrika ve Xhalfe", "Neden Baios Fabrika'yı kullanmalısın?",
+                                   "Baios Fabrika'nın bir bileşenidir", "Baios Fabrika'yla birlikte.",
+                                   "the Baios factory", "Baios Fabrika."])
+def test_ad_tarayici_muaf(ornek: str) -> None:
+    assert _ad_ihlali(ornek) == [], ornek
 
 
 @pytest.mark.parametrize("dil", list(DILLER))

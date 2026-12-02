@@ -3,7 +3,7 @@ kimlik: ana
 dil: tr
 slug: index
 baslik: Hızlı yazmak kolay. Bozulmadan sürdürmek iş.
-ozet: Kod artık hızlı üretiliyor. Zor olan, aylar sonra da çalışan ve her iddiası doğrulanabilen yazılım. Baios fabrika bu düzeni kendi ürününü geliştirirken kurdu ve her gün kullanıyor.
+ozet: Kod artık hızlı üretiliyor. Zor olan, aylar sonra da çalışan ve her iddiası doğrulanabilen yazılım. Baios Fabrika bu düzeni kendi ürününü geliştirirken kurdu ve her gün kullanıyor.
 durum: taslak
 kaynak:
   - baios site_2026_12_01/design_system_1_0 (f28056e4; kimlik 1.0 bileşen önizlemeleri, bölüm sırası README «Site yapısı»)
