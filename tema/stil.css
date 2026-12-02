@@ -162,7 +162,9 @@ main.kap .baios-baslik__kanit li, main.kap .baios-kanit li { margin: 0; padding:
     border-radius: var(--baios-radius-lg); background: var(--baios-surface); color: var(--baios-ink); }
 .baios-km h3 { margin-top: 0; }
 
-.baios-dongu { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: var(--baios-space-4);
+.baios-dongu { display: grid; /* en çok 3 sütun: 6 faz 3+3 dizilir (Ş3: 5+1 yetim kart) */
+    grid-template-columns: repeat(auto-fit, minmax(max(13rem, calc((100% - 2 * var(--baios-space-4)) / 3)), 1fr));
+    gap: var(--baios-space-4);
     margin-top: var(--baios-space-6); }
 main.kap .baios-dongu li { margin: 0; padding: var(--baios-space-4); border: var(--baios-cerceve);
     border-radius: var(--baios-radius-lg); background: var(--baios-surface); color: var(--baios-ink); }
@@ -170,13 +172,17 @@ main.kap .baios-dongu li { margin: 0; padding: var(--baios-space-4); border: var
 .baios-dongu__no, .baios-dongu__rol { display: block; color: var(--baios-ink-muted); font-family: var(--baios-font-mono);
     font-size: var(--baios-yazi-kucuk); }
 .baios-dongu p { margin-top: var(--baios-space-2); }
-.baios-not { display: flex; gap: var(--baios-space-4); margin-top: var(--baios-space-6); padding: var(--baios-space-6);
+.baios-not { display: block; margin-top: var(--baios-space-6); padding: var(--baios-space-6);
     border: var(--baios-cerceve-vurgu); border-radius: var(--baios-radius-lg); background: var(--baios-surface);
     color: var(--baios-ink); max-width: var(--baios-olcu); }
+/* km-074 Ş3 görsel: yan yana düzen yalnız kapı kutusunda (simge + metin); güven notu alt alta akar */
+.baios-not--kapi { display: flex; gap: var(--baios-space-4); }
+.baios-not > p:first-child { margin-top: 0; }
 .baios-not img { flex: 0 0 auto; width: var(--baios-space-12); height: auto; }
 .baios-not h3 { margin-top: 0; }
 .baios-not p { margin: 0; margin-top: var(--baios-space-3); }
 .baios-kanit__not { color: var(--baios-ink-muted); }
+.baios-alt-satir { margin-top: 0; color: var(--baios-ink-muted); font-size: var(--baios-yazi-kucuk); }
 
 .baios-serit { margin-top: var(--baios-space-16); padding: var(--baios-space-8); border: var(--baios-cerceve-serit);
     border-radius: var(--baios-xhalfe-radius); background: var(--baios-xhalfe-ground); color: var(--baios-xhalfe-ink); }
@@ -187,6 +193,7 @@ main.kap .baios-dongu li { margin: 0; padding: var(--baios-space-4); border: var
 .baios-serit a:hover { color: var(--baios-xhalfe-copper); }
 .baios-serit a:focus-visible { outline: var(--baios-odak-xhalfe); }
 
+.baios-iletisim { padding-top: var(--baios-space-16); }  /* Ş3: şeride yapışık başlık */
 .baios-iletisim__izgara { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
     gap: var(--baios-space-4); margin-top: var(--baios-space-6); }
 .baios-iletisim__kart { padding: var(--baios-space-6); border: var(--baios-cerceve); border-radius: var(--baios-radius-lg);
@@ -197,8 +204,8 @@ main.kap .baios-dongu li { margin: 0; padding: var(--baios-space-4); border: var
 
 .baios-altbilgi { margin-top: var(--baios-space-16); border-top: var(--baios-cerceve); color: var(--baios-ink-muted);
     font-size: var(--baios-yazi-kucuk); }
-.baios-altbilgi .kap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--baios-space-4);
-    padding-top: var(--baios-space-6); padding-bottom: var(--baios-space-6); }
+.baios-altbilgi .kap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: var(--baios-space-4); padding-top: var(--baios-space-6); padding-bottom: var(--baios-space-6); }
 .baios-altbilgi p { margin: 0; }
 .baios-altbilgi a { display: inline-flex; align-items: center; min-height: var(--baios-hedef); }
 

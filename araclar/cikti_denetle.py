@@ -5,7 +5,7 @@ Site bilgisi ``KOK/site.yaml``'dan (km-075 w2a): ``alan_adi`` · ``diller[]`` (`
 Her HTML sayfası: ``<html lang>`` = sayfanın dili (en uzun eşleşen dil öneki; Ş2) · ``hreflang`` tam
 olarak beyanlı diller + x-default, dil öbeği karşılıklı (A'nın en'i B ise B'nin tr'si A) · tek ``<h1>``
 · header/nav/main/footer birer kez · ilk odaklanabilir öğe ``a.atla → #icerik`` ve ``main#icerik`` · tek stil bağı ``/tema/stil.css`` · satır içi
-stil yok (Ş4, ``test_prototip.SATIR_ICI`` ile aynı desen). Bütün iç bağlantılar (``href``/``src``,
+stil yok (Ş4, ``test_sayfa_erisim.SATIR_ICI`` ile aynı desen). Bütün iç bağlantılar (``href``/``src``,
 ``https://<alan_adi>/…`` canonical/alternate, meta-refresh ``url=``, ``#parça``) çıktıda bir dosyaya ve
 varsa kimliğe çözülür; boş ``href`` kırıktır. Ağaç: ``.nojekyll`` var · ``W1-bekler`` yönlendirme yolu YOK.
 km-074 site dönüşü: ``site.yaml korunan[]`` dosyaları sayfa denetimine girmez; çıktıdaki baytları kaynaktakiyle

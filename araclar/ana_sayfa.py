@@ -139,8 +139,12 @@ def _duzen(y: _Yazici) -> None:
         y.metin.append(f"- {ad}: {gorev}")
     y.html.append("</dl>")
     y.h3("sifirdan-mi", b["sifirdan"]["baslik"])
+    y.p(b["sifirdan"]["aciklama"], "baios-alt-satir")  # baios onayı 86bb8ff5 çelişki 1: «harness» tekrar edilmez
     for p in b["sifirdan"]["paragraflar"]:
         y.p(p)
+    vurgu, hedef = b["sifirdan"]["hedef"]  # TEYİT biçimi (posta 51c0bc24): «**Hedef:**» kalın
+    y.html.append(f"<p><strong>{_t(vurgu)}</strong> {_t(hedef)}</p>")
+    y.metin.append(f"{vurgu} {hedef}")
     k = b["kontrol_merkezi"]
     y.html.append('<div class="baios-km">')
     y.h3("kontrol-merkezi", k["baslik"])

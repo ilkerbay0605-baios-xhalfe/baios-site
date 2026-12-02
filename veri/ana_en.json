@@ -51,15 +51,16 @@
       ["Researcher", "Verifies external sources layer by layer and labels each finding fact, inference or speculation."],
       ["Incident Manager", "Evaluates user feedback and failures and starts the next cycle."],
       ["Content Owner", "Drafts every text on the site and in outside channels; does not publish."],
-      ["Domain Analysts", "Each is the expert business analyst of one of the six product areas, for deep dives and impact assessment."]
+      ["Domain Analysts (six product areas)", "Each is the expert business analyst of one product area, for deep dives and impact assessment."]
     ],
     "sifirdan": {
       "baslik": "Build a harness from scratch, or use Baios",
+      "aciklama": "the set of rules and gates that run AI coding tools in order",
       "paragraflar": [
-        "AI coding tools give you a strong foundation. Building the order of rules, roles, audit and continuity on top of them is a separate job.",
-        "Baios built this order while developing Xhalfe, and uses it: automatic checks before every record, closing gates, a shift handover file, cumulative expertise notebooks for each role. A team that builds from scratch walks this path through its own experience.",
-        "Target: a team that uses the Baios factory starting from a tested order."
-      ]
+        "AI coding tools give you the foundation. Building the order of rules, roles, audit and continuity on top of them is a separate job.",
+        "Baios built this order while developing Xhalfe, and uses it: automatic checks before every record, closing gates, a shift handover file, cumulative expertise notebooks for each role. A team that builds from scratch walks this path through its own experience."
+      ],
+      "hedef": ["Target:", "a team that uses the Baios factory starting from a tested order."]
     },
     "kontrol_merkezi": {
       "baslik": "With the Baios Control Center you manage all your infrastructure and environments with ease",

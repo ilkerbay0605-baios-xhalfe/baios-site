@@ -5,9 +5,12 @@ Kurallar:
   bildirim — ``yayin_bildirim.json`` (yayınlanan göreli yol → sha256; sıralı, zaman damgasız → belirlenimci).
   silme    — önceki bildirimde olup yeni çıktıda olmayan yol kökten silinir (bayat sayfa kalmaz); boşalan dizin de.
   ilk koşu — bildirim yoksa "önceki yayın" = ``ESKI_YAYIN`` + kökteki ``en/`` altı dosyalar (eski statik yayın).
-  kaynak   — ``KAYNAK`` yollarına (araclar/, icerik/, tema/, veri/, prototip/, site.yaml, logo.png, CNAME …)
-             yazılmaz ve silinmez; çıktı bir kaynak yoluna düşerse bayt bayt aynı olmalı (``tema/*``, ``CNAME``),
-             değilse RED. ``logo.png`` kökte kalır (eski bağlantılar 404 olmasın).
+  kaynak   — ``KAYNAK`` yollarına (araclar/, icerik/, tema/, veri/, site.yaml, CNAME …) yazılmaz ve silinmez;
+             çıktı bir kaynak yoluna düşerse bayt bayt aynı olmalı (``tema/*``, ``CNAME``), değilse RED.
+  eski yol — ``KALDIRILACAK`` adlı listedeki yollar (km-074 denetim Ş4: ``prototip/`` iskelet sayfaları ve hiçbir
+             sayfanın bağlamadığı tek renk ``logo.png``) bildirimden bağımsız, varsa kökten silinir; ``--kuru``
+             bunları «(kaldırılacak eski yol)» notuyla basar. Liste dışı bilinmeyen dosya SİLİNMEZ (genel temizlik
+             yok); çıktı bu yollardan birine düşerse RED. Arşiv git geçmişidir.
   ``.nojekyll`` çıktıda yoksa RED (Pages Jekyll işlemesin: ``icerik/*.md`` ön bilgili dosyalar sayfaya çevrilmez).
 Kullanım: ``python3 -m araclar.yayinla [--kuru] [KOK]`` — ``--kuru`` yalnız farkı basar, köke yazmaz.
 """
@@ -31,8 +34,10 @@ import kontrast  # noqa: E402
 import uret  # noqa: E402
 
 BILDIRIM = "yayin_bildirim.json"
-KAYNAK = ("araclar/", "icerik/", "tema/", "veri/", "prototip/", "_cikti/", ".git/",
-          "site.yaml", "logo.png", "CNAME", ".gitignore", BILDIRIM)
+KAYNAK = ("araclar/", "icerik/", "tema/", "veri/", "_cikti/", ".git/", "site.yaml", "CNAME", ".gitignore", BILDIRIM)
+# Kaldırılacak eski yollar (km-074 denetim Ş4). ``logo.png``: 12-02 ölçümü — _cikti'deki hiçbir sayfa (korunan
+# callback dahil) ve main'deki hiçbir yayın dosyası bağlamıyor; 512x512 tek renk, içerik yok (site.yaml notu).
+KALDIRILACAK = ("prototip/", "logo.png")
 ESKI_YAYIN = ("index.html", "gizlilik.html", "style.css", "sitemap.xml", "llms.txt", "llms-full.txt", "robots.txt")
 ISARET = uret.ISARET  # .nojekyll
 
@@ -50,12 +55,25 @@ class Plan:
     degisen: list[str] = field(default_factory=list)
     ayni: list[str] = field(default_factory=list)
     sil: list[str] = field(default_factory=list)
+    eski_yol: list[str] = field(default_factory=list)  # ``sil``in KALDIRILACAK listesinden gelen alt kümesi
     ilk_kosu: bool = False
 
 
 def kaynak_mi(goreli: str) -> bool:
     """Kaynak (yayın dışı) yol mu: dizin önekiyle ya da tam adla."""
     return any(goreli.startswith(k) if k.endswith("/") else goreli == k for k in KAYNAK)
+
+
+def kaldirilacak_mi(goreli: str) -> bool:
+    """``KALDIRILACAK`` listesindeki bir eski yol mu (dizin önekiyle ya da tam adla)."""
+    return any(goreli.startswith(k) if k.endswith("/") else goreli == k for k in KALDIRILACAK)
+
+
+def eski_yollar(kok: Path) -> list[str]:
+    """Kökte hâlâ duran ``KALDIRILACAK`` dosyaları (sıralı göreli yollar)."""
+    yollar = [kok / k for k in KALDIRILACAK if not k.endswith("/")]
+    yollar += [p for k in KALDIRILACAK if k.endswith("/") and (kok / k).is_dir() for p in (kok / k).rglob("*")]
+    return sorted(p.relative_to(kok).as_posix() for p in yollar if p.is_file())
 
 
 def _sha(yol: Path) -> str:
@@ -93,6 +111,8 @@ def planla(kok: Path, cikti: Path) -> Plan:
     plan = Plan(bildirim=bildirim, ilk_kosu=ilk)
     for goreli, sha in bildirim.items():
         hedef = kok / _guvenli(goreli)
+        if kaldirilacak_mi(goreli):
+            raise YayinHatasi(f"çıktı kaldırılacak eski yola düşer: {goreli}")
         if kaynak_mi(goreli):
             if not hedef.is_file() or _sha(hedef) != sha:
                 raise YayinHatasi(f"çıktı kaynak yolunu değiştirir: {goreli}")
@@ -101,7 +121,9 @@ def planla(kok: Path, cikti: Path) -> Plan:
             plan.yeni.append(goreli)
         else:
             (plan.ayni if hedef.is_file() and _sha(hedef) == sha else plan.degisen).append(goreli)
-    plan.sil = sorted(y for y in onceki - bildirim.keys() if not kaynak_mi(y) and (kok / y).is_file())
+    plan.eski_yol = eski_yollar(kok)
+    bayat = {y for y in onceki - bildirim.keys() if not kaynak_mi(y) and (kok / y).is_file()}
+    plan.sil = sorted(bayat | set(plan.eski_yol))
     return plan
 
 
@@ -139,7 +161,8 @@ def denetle(kok: Path, cikti: Path) -> None:
 
 def rapor(plan: Plan) -> str:
     """Fark dökümü (``+`` yeni · ``~`` değişen · ``-`` silinen) + sayım."""
-    satirlar = [f"+ {y}" for y in plan.yeni] + [f"~ {y}" for y in plan.degisen] + [f"- {y}" for y in plan.sil]
+    satirlar = [f"+ {y}" for y in plan.yeni] + [f"~ {y}" for y in plan.degisen]
+    satirlar += [f"- {y}" + ("  (kaldırılacak eski yol)" if y in plan.eski_yol else "") for y in plan.sil]
     bas = "ilk koşu (bildirim yok; önceki yayın = eski statik dosyalar)" if plan.ilk_kosu else f"önceki: {BILDIRIM}"
     return "\n".join([bas, *satirlar, f"yeni {len(plan.yeni)} · değişen {len(plan.degisen)} · "
                       f"silinen {len(plan.sil)} · aynı {len(plan.ayni)}"])

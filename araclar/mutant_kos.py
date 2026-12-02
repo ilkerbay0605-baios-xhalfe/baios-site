@@ -23,6 +23,8 @@ DENETCI = {
     "cikti": ("araclar/cikti_denetle.py", "{cikti}", "{kok}"),
     "kontrast": ("araclar/kontrast.py", "{cikti}"),
     "icerik": ("araclar/icerik_dogrula.py", "{kok}"),
+    # km-074 denetim Ş1: ana sayfa metni kaynağa sabitli testler (``-m`` ile başlayan komut köke bağlanmaz).
+    "metin": ("-m", "pytest", "-q", "-p", "no:cacheprovider", "araclar/test_metin_tr.py", "araclar/test_metin_en.py"),
 }
 
 
@@ -83,6 +85,16 @@ MUTANTLAR: tuple[Mutant, ...] = (
     Mutant("p1-lang-ters", "araclar/uret.py", '"dil": dil, "alan_adi"',
            '"dil": next(d for d in self.diller.kodlar if d != dil), "alan_adi"',
            "cikti", "html lang", True),  # Ş2: geçerli değer, yanlış bağlam (TR sayfa lang="en")
+    # km-074 site-kimlik denetimi Ş1: denetçinin yaşayan dört içerik mutantı (A1/A2/A8/A9) metin testinde ölür.
+    Mutant("a1-kanit-sozcuk", "veri/ana_tr.json", '"Birden çok projeyi tek Kontrol Merkezinden izle."',
+           '"Birden çok projeyi tek Kontrol Merkezinden yönet."', "metin", "test_ana_sayfa_metni[kanit]"),
+    Mutant("a2-h3-metni", "veri/ana_tr.json", '"baslik": "Neden Baios fabrikasını kullanmalısın?"',
+           '"baslik": "Neden Baios?"', "metin", "test_ana_sayfa_metni[duzen]"),
+    Mutant("a8-dongu-rol", "veri/ana_tr.json", '["2", "Etki analizi", "Etki Analisti",',
+           '["2", "Etki analizi", "Sistem Mimarı",', "metin", "test_ana_sayfa_metni[dongu]"),
+    Mutant("a9-hedef-kaynakli", "veri/ana_tr.json", '["Birden çok projeyi tek Kontrol Merkezinden izle.", "[HEDEF]"]',
+           '["Birden çok projeyi tek Kontrol Merkezinden izle.", "kaynak: rol dosyaları"]', "metin",
+           "test_ana_sayfa_metni[kanit]"),  # kaynaksız iddia kaynaklı görünür
 )
 
 
@@ -106,8 +118,11 @@ def _kopyala(hedef: Path) -> Path:
 def denetciler(kok: Path, cikti: Path, adlar: tuple[str, ...] = tuple(DENETCI)) -> dict[str, tuple[int, str]]:
     """Seçili denetçileri koşar: ad → (rc, çıktı)."""
     alan = {"kok": str(kok), "cikti": str(cikti)}
-    return {ad: _kos([str(kok / DENETCI[ad][0]), *(a.format(**alan) for a in DENETCI[ad][1:])], kok)
-            for ad in adlar}
+    def komut(ad: str) -> list[str]:
+        bas, *kalan = DENETCI[ad]
+        return [bas if bas == "-m" else str(kok / bas), *(a.format(**alan) for a in kalan)]
+
+    return {ad: _kos(komut(ad), kok) for ad in adlar}
 
 
 def mutant_kos(m: Mutant | None, calisma: Path) -> tuple[str, str]:

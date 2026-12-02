@@ -55,11 +55,12 @@
     ],
     "sifirdan": {
       "baslik": "Sıfırdan harness kurmak ya da Baios'u kullanmak",
+      "aciklama": "yapay zekâ kodlama araçlarını düzen içinde çalıştıran kurallar ve kapılar bütünü",
       "paragraflar": [
-        "Yapay zekâ kodlama araçları güçlü bir temel sunar. Üstüne kural, rol, denetim ve süreklilik düzenini kurmak ise ayrı bir iştir.",
-        "Baios bu düzeni Xhalfe'yi geliştirirken kurdu ve kullanıyor: kayıt öncesi otomatik kontroller, kapanış kapıları, nöbet devri dosyası, rollerin birikimli uzmanlık defterleri. Sıfırdan kuran ekip bu yolu kendi deneyimiyle yürür.",
-        "Hedef: Baios fabrikasını kullanan ekibin sınanmış bir düzenle başlaması."
-      ]
+        "Yapay zekâ kodlama araçları temeli verir. Üstüne kural, rol, denetim ve süreklilik düzenini kurmak ise ayrı bir iştir.",
+        "Baios bu düzeni Xhalfe'yi geliştirirken kurdu ve kullanıyor: kayıt öncesi otomatik kontroller, kapanış kapıları, nöbet devri dosyası, rollerin birikimli uzmanlık defterleri. Sıfırdan kuran ekip bu yolu kendi deneyimiyle yürür."
+      ],
+      "hedef": ["Hedef:", "Baios fabrikasını kullanan ekibin sınanmış bir düzenle başlaması."]
     },
     "kontrol_merkezi": {
       "baslik": "Baios Kontrol Merkezi ile bütün altyapı ve ortamlarını kolayca yönetirsin",
