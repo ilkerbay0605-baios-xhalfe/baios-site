@@ -116,7 +116,7 @@
   "guven": {
     "ust": "Trust",
     "h2": "Baios has no server.",
-    "giris": "Xhalfe runs in your environment; Baios has no server. The channels you set up carry your data to that provider with your own key. Baios is responsible only for the data that arises when you visit this site and when you contact us.",
+    "giris": "The Baios factory and Xhalfe run in your environment; Baios has no server. The channels you set up carry your data to that provider with your own key. Baios is responsible only for the data that arises when you visit this site and when you contact us.",
     "not": "The Control Center is installed in your environment too. The Baios company does not watch your Control Center remotely.",
     "baglanti": "Privacy page"
   },
@@ -136,7 +136,7 @@
       {"cagri": "erken", "metin": "The Baios factory is not yet distributed as a separate install package. One e-mail is enough to hear when it is ready."},
       {"cagri": "birlikte", "metin": "For the developer and the small team that will set up their own development order. The order lives in your repository; we build it together."}
     ],
-    "guven": "Xhalfe runs in your environment; Baios has no server. The channels you set up carry your data to that provider with your own key. Baios is responsible only for the data that arises when you visit this site and when you contact us.",
+    "guven": "The Baios factory and Xhalfe run in your environment; Baios has no server. The channels you set up carry your data to that provider with your own key. Baios is responsible only for the data that arises when you visit this site and when you contact us.",
     "baglanti": "Privacy"
   }
 }

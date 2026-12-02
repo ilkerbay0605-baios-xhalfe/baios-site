@@ -3,7 +3,7 @@ kimlik: gizlilik
 dil: tr
 slug: gizlilik
 baslik: Gizlilik
-ozet: Xhalfe senin ortamında çalışır; Baios'un sunucusu yoktur. Kurduğun kanallar verini o sağlayıcıya senin anahtarınla taşır. Baios yalnız bu siteyi ziyaretinde ve bizimle iletişiminde oluşan veriden sorumludur.
+ozet: Baios fabrika ve Xhalfe senin ortamında çalışır; Baios'un sunucusu yoktur. Kurduğun kanallar verini o sağlayıcıya senin anahtarınla taşır. Baios yalnız bu siteyi ziyaretinde ve bizimle iletişiminde oluşan veriden sorumludur.
 durum: taslak
 kaynak:
   - baios site_2026_12_01/kimlik_patron_doldurur_2026_12_02.md P-2 (metin kelimesi kelimesine; KM ölçümü analitik ve çerez yok)
@@ -16,9 +16,9 @@ menu: Gizlilik
 guncelleme: 2026-12-02
 ---
 
-Xhalfe senin ortamında çalışır; Baios'un sunucusu yoktur. Kurduğun kanallar verini o sağlayıcıya senin anahtarınla taşır. Baios yalnız bu siteyi ziyaretinde ve bizimle iletişiminde oluşan veriden sorumludur.
+Baios fabrika ve Xhalfe senin ortamında çalışır; Baios'un sunucusu yoktur. Kurduğun kanallar verini o sağlayıcıya senin anahtarınla taşır. Baios yalnız bu siteyi ziyaretinde ve bizimle iletişiminde oluşan veriden sorumludur.
 
-**Veri sorumlusu.** Bu site ve bizimle kurduğun iletişim bakımından veri sorumlusu Baios Teknoloji Limited Şirketi'dir. Baios fabrikasını ya da Xhalfe'yi kendi ortamına kurduğunda orada işlenen verinin sorumlusu sensin; Baios bu veriye erişmez.
+**Veri sorumlusu.** Bu site ve bizimle kurduğun iletişim bakımından veri sorumlusu Baios Teknoloji Limited Şirketi'dir. Baios fabrikayı ya da Xhalfe'yi kendi ortamına kurduğunda orada işlenen verinin sorumlusu sensin; Baios bu veriye erişmez.
 
 **Sitede oluşan veri.** Bu sitede form yok, hesap yok, kayıt yok. Bize ulaşmanın tek yolu e-posta bağlantılarıdır. Yazdığında e-posta adresin, adın (yazdıysan) ve iletinin içeriği bize ulaşır; yalnız sana yanıt vermek için kullanılır, pazarlama için kullanılmaz. Analitik ve çerez: yok.
 

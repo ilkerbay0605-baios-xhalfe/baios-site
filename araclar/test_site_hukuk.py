@@ -18,10 +18,11 @@ from test_uret import cikti  # noqa: F401 (pytest fikstürü adıyla kaydedilir)
 
 GIZLILIK = {
     "gizlilik/index.html": (
-        "Xhalfe senin ortamında çalışır; Baios'un sunucusu yoktur. Kurduğun kanallar verini o sağlayıcıya senin "
-        "anahtarınla taşır. Baios yalnız bu siteyi ziyaretinde ve bizimle iletişiminde oluşan veriden sorumludur.",
+        "Baios fabrika ve Xhalfe senin ortamında çalışır; Baios'un sunucusu yoktur. Kurduğun kanallar verini o "
+        "sağlayıcıya senin anahtarınla taşır. Baios yalnız bu siteyi ziyaretinde ve bizimle iletişiminde oluşan "
+        "veriden sorumludur.",
         "Veri sorumlusu. Bu site ve bizimle kurduğun iletişim bakımından veri sorumlusu Baios Teknoloji Limited "
-        "Şirketi'dir. Baios fabrikasını ya da Xhalfe'yi kendi ortamına kurduğunda orada işlenen verinin sorumlusu "
+        "Şirketi'dir. Baios fabrikayı ya da Xhalfe'yi kendi ortamına kurduğunda orada işlenen verinin sorumlusu "
         "sensin; Baios bu veriye erişmez.",
         "Sitede oluşan veri. Bu sitede form yok, hesap yok, kayıt yok. Bize ulaşmanın tek yolu e-posta "
         "bağlantılarıdır. Yazdığında e-posta adresin, adın (yazdıysan) ve iletinin içeriği bize ulaşır; yalnız sana "
@@ -32,9 +33,9 @@ GIZLILIK = {
         "otuz gün içinde yanıtlanır. Adres: Gaziantep, Türkiye.",
     ),
     "en/privacy/index.html": (
-        "Xhalfe runs in your environment; Baios has no server. The channels you set up carry your data to that "
-        "provider with your own key. Baios is responsible only for the data that arises when you visit this site "
-        "and when you contact us.",
+        "The Baios factory and Xhalfe run in your environment; Baios has no server. The channels you set up carry "
+        "your data to that provider with your own key. Baios is responsible only for the data that arises when you "
+        "visit this site and when you contact us.",
         "Data controller. For this site and your contact with us, the data controller is Baios Teknoloji Limited "
         "Şirketi (Türkiye).",
         "Data that arises on this site. No form, no account, no sign-up; the only way to reach us is the e-mail "
@@ -47,7 +48,7 @@ GIZLILIK = {
     ),
 }
 XHALFE = {
-    "index.html": "Xhalfe, dil modelinden bağımsız semantik kabuk. Baios fabrikası üzerinde geliştirildi. Bu sayfada "
+    "index.html": "Xhalfe, dil modelinden bağımsız semantik kabuk. Baios fabrika üzerinde geliştirildi. Bu sayfada "
                   "anlatılan düzenin her gün çalıştığı yer burası.",
     "en/index.html": "Xhalfe, a semantic shell independent of the language model. Developed on the Baios factory. "
                      "This is where the order described on this page runs every day.",

@@ -91,7 +91,7 @@ MUTANTLAR: tuple[Mutant, ...] = (
     # km-074 site-kimlik denetimi Ş1: denetçinin yaşayan dört içerik mutantı (A1/A2/A8/A9) metin testinde ölür.
     Mutant("a1-kanit-sozcuk", "veri/ana_tr.json", '"Birden çok projeyi tek Kontrol Merkezinden izle."',
            '"Birden çok projeyi tek Kontrol Merkezinden yönet."', "metin", "test_ana_sayfa_metni[kanit]"),
-    Mutant("a2-h3-metni", "veri/ana_tr.json", '"baslik": "Neden Baios fabrikasını kullanmalısın?"',
+    Mutant("a2-h3-metni", "veri/ana_tr.json", '"baslik": "Neden Baios fabrikayı kullanmalısın?"',
            '"baslik": "Neden Baios?"', "metin", "test_ana_sayfa_metni[duzen]"),
     Mutant("a8-dongu-rol", "veri/ana_tr.json", '["2", "Etki analizi", "Etki Analisti",',
            '["2", "Etki analizi", "Sistem Mimarı",', "metin", "test_ana_sayfa_metni[dongu]"),

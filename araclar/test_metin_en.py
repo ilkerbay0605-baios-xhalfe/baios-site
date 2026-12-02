@@ -148,9 +148,9 @@ BEKLENEN: dict[str, list[str]] = {
     "guven": [
         # PD P-3 «GuvenBlogu» (üst, h2, güven cümlesi, not, «Privacy page»)
         "Trust", "Baios has no server.",
-        "Xhalfe runs in your environment; Baios has no server. The channels you set up carry your data to that "
-        "provider with your own key. Baios is responsible only for the data that arises when you visit this site and "
-        "when you contact us.",
+        "The Baios factory and Xhalfe run in your environment; Baios has no server. The channels you set up carry "
+        "your data to that provider with your own key. Baios is responsible only for the data that arises when you "
+        "visit this site and when you contact us.",
         "The Control Center is installed in your environment too. The Baios company does not watch your Control "
         "Center remotely.", "Privacy page",
     ],
@@ -171,9 +171,9 @@ BEKLENEN: dict[str, list[str]] = {
         "it is ready.", "Early access list", "Let's build it together",
         "For the developer and the small team that will set up their own development order. The order lives in your "
         "repository; we build it together.", "Let's build it together", "baios@baios.dev",
-        "Xhalfe runs in your environment; Baios has no server. The channels you set up carry your data to that "
-        "provider with your own key. Baios is responsible only for the data that arises when you visit this site and "
-        "when you contact us.", "Privacy",
+        "The Baios factory and Xhalfe run in your environment; Baios has no server. The channels you set up carry "
+        "your data to that provider with your own key. Baios is responsible only for the data that arises when you "
+        "visit this site and when you contact us.", "Privacy",
     ],
     "altbilgi": [
         # slogan = PD P-3 «Hazır olanlar» · «Privacy» = P-3 IletisimBlogu bağlantı etiketi

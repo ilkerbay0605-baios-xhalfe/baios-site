@@ -3,7 +3,7 @@ kimlik: gizlilik
 dil: en
 slug: privacy
 baslik: Privacy
-ozet: Xhalfe runs in your environment; Baios has no server. The channels you set up carry your data to that provider with your own key. Baios is responsible only for the data that arises when you visit this site and when you contact us.
+ozet: The Baios factory and Xhalfe run in your environment; Baios has no server. The channels you set up carry your data to that provider with your own key. Baios is responsible only for the data that arises when you visit this site and when you contact us.
 durum: taslak
 kaynak:
   - baios site_2026_12_01/kimlik_patron_doldurur_2026_12_02.md P-3 «Gizlilik (EN, /en/privacy)» (data controller sentence completed from the TR P-2 text)
@@ -16,7 +16,7 @@ menu: Privacy
 guncelleme: 2026-12-02
 ---
 
-Xhalfe runs in your environment; Baios has no server. The channels you set up carry your data to that provider with your own key. Baios is responsible only for the data that arises when you visit this site and when you contact us.
+The Baios factory and Xhalfe run in your environment; Baios has no server. The channels you set up carry your data to that provider with your own key. Baios is responsible only for the data that arises when you visit this site and when you contact us.
 
 **Data controller.** For this site and your contact with us, the data controller is Baios Teknoloji Limited Şirketi (Türkiye). When you install the Baios factory or Xhalfe in your own environment, you are the controller of the data processed there; Baios does not access this data.
 

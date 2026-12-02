@@ -1,6 +1,6 @@
 # Baios
 
-> Kod artık hızlı üretiliyor. Zor olan, aylar sonra da çalışan ve her iddiası doğrulanabilen yazılım. Baios fabrikası bu düzeni kendi ürününü geliştirirken kurdu ve her gün kullanıyor.
+> Kod artık hızlı üretiliyor. Zor olan, aylar sonra da çalışan ve her iddiası doğrulanabilen yazılım. Baios fabrika bu düzeni kendi ürününü geliştirirken kurdu ve her gün kullanıyor.
 
 ---
 
@@ -10,7 +10,7 @@ URL: https://baios.dev/
 
 # Hızlı yazmak kolay. Bozulmadan sürdürmek iş.
 
-Kod artık hızlı üretiliyor. Zor olan, aylar sonra da çalışan ve her iddiası doğrulanabilen yazılım. Baios fabrikası bu düzeni kendi ürününü geliştirirken kurdu ve her gün kullanıyor.
+Kod artık hızlı üretiliyor. Zor olan, aylar sonra da çalışan ve her iddiası doğrulanabilen yazılım. Baios fabrika bu düzeni kendi ürününü geliştirirken kurdu ve her gün kullanıyor.
 
 ### Baios nedir?
 
@@ -30,7 +30,7 @@ Kod artık hızlı üretiliyor. Zor olan, yazılımı aylarca bozulmadan ve iddi
 
 ## İş tek bir asistana bırakılmaz.
 
-### Neden Baios fabrikasını kullanmalısın?
+### Neden Baios fabrikayı kullanmalısın?
 
 Uzman roller, her biri kendi yetki sınırıyla, altı fazlı bir döngüde çalışır.
 
@@ -70,11 +70,11 @@ Yapay zekâ kodlama araçları temeli verir. Üstüne kural, rol, denetim ve sü
 
 Baios bu düzeni Xhalfe'yi geliştirirken kurdu ve kullanıyor: kayıt öncesi otomatik kontroller, kapanış kapıları, nöbet devri dosyası, rollerin birikimli uzmanlık defterleri. Sıfırdan kuran ekip bu yolu kendi deneyimiyle yürür.
 
-Hedef: Baios fabrikasını kullanan ekibin sınanmış bir düzenle başlaması.
+Hedef: Baios fabrikayı kullanan ekibin sınanmış bir düzenle başlaması.
 
 ### Baios Kontrol Merkezi ile bütün altyapı ve ortamlarını kolayca yönetirsin
 
-Baios fabrikasının bir bileşenidir ve Baios fabrikasıyla birlikte senin ortamına kurulur. Üretim ortamını ve ilgili altyapıyı izler ve yönetir: her ortamın sağlığı ölçülür, öneri sana gelir, karar sende kalır. Hiçbir depoya kendiliğinden yazmaz.
+Baios fabrikanın bir bileşenidir ve Baios fabrikayla birlikte senin ortamına kurulur. Üretim ortamını ve ilgili altyapıyı izler ve yönetir: her ortamın sağlığı ölçülür, öneri sana gelir, karar sende kalır. Hiçbir depoya kendiliğinden yazmaz.
 
 Baios şirketi senin Kontrol Merkezini uzaktan izlemez.
 
@@ -120,11 +120,11 @@ Kaynağı gösterilemeyen cümle hedef diye işaretlenir.
 
 - Her rolün birikimli uzmanlık defteri vardır; öğrenilen ders bir sonraki döngüye taşınır. (kaynak: rol uzmanlık dizinleri)
 
-- Baios fabrikası bu düzeni kendi ürününü geliştirirken kurdu ve her gün yaşıyor. (kaynak: döngü geçmişi defteri)
+- Baios fabrika bu düzeni kendi ürününü geliştirirken kurdu ve her gün yaşıyor. (kaynak: döngü geçmişi defteri)
 
-- Baios fabrikasını kendi projende kurabilirsin. Ayrı kurulum paketi yok; erken erişim için yaz. ([HEDEF])
+- Baios fabrikayı kendi projende kurabilirsin. Ayrı kurulum paketi yok; erken erişim için yaz. ([HEDEF])
 
-- Baios fabrikası birden çok kodlama aracıyla çalışır. ([HEDEF])
+- Baios fabrika birden çok kodlama aracıyla çalışır. ([HEDEF])
 
 - Birden çok projeyi tek Kontrol Merkezinden izle. ([HEDEF])
 
@@ -134,23 +134,23 @@ Belgeler erken erişimde isteyene gösterilir: baios@baios.dev
 
 ## Baios'un sunucusu yoktur.
 
-Xhalfe senin ortamında çalışır; Baios'un sunucusu yoktur. Kurduğun kanallar verini o sağlayıcıya senin anahtarınla taşır. Baios yalnız bu siteyi ziyaretinde ve bizimle iletişiminde oluşan veriden sorumludur.
+Baios fabrika ve Xhalfe senin ortamında çalışır; Baios'un sunucusu yoktur. Kurduğun kanallar verini o sağlayıcıya senin anahtarınla taşır. Baios yalnız bu siteyi ziyaretinde ve bizimle iletişiminde oluşan veriden sorumludur.
 
 Kontrol Merkezi de senin ortamına kurulur. Baios şirketi senin Kontrol Merkezini uzaktan izlemez.
 
 ## Baios ile geliştirilen referans proje
 
-Xhalfe, dil modelinden bağımsız semantik kabuk. Baios fabrikası üzerinde geliştirildi. Bu sayfada anlatılan düzenin her gün çalıştığı yer burası.
+Xhalfe, dil modelinden bağımsız semantik kabuk. Baios fabrika üzerinde geliştirildi. Bu sayfada anlatılan düzenin her gün çalıştığı yer burası.
 
 ## İletişim
 
 ### Baios'u nasıl kurarsın?
 
-Baios fabrikası erken erişim dönemindedir; ayrı kurulum paketi yoktur. Erken erişim listesine yazıl ya da birlikte kuralım.
+Baios fabrika erken erişim dönemindedir; ayrı kurulum paketi yoktur. Erken erişim listesine yazıl ya da birlikte kuralım.
 
 ### Erken erişim listesi
 
-Baios fabrikası şu an ayrı bir kurulum paketi olarak dağıtılmıyor. Hazır olduğunda haber almak için bir e-posta yeter.
+Baios fabrika şu an ayrı bir kurulum paketi olarak dağıtılmıyor. Hazır olduğunda haber almak için bir e-posta yeter.
 
 ### Birlikte kuralım
 
@@ -158,7 +158,7 @@ Kendi geliştirme düzenini kuracak geliştirici ve küçük ekip için. Düzen 
 
 baios@baios.dev
 
-Xhalfe senin ortamında çalışır; Baios'un sunucusu yoktur. Kurduğun kanallar verini o sağlayıcıya senin anahtarınla taşır. Baios yalnız bu siteyi ziyaretinde ve bizimle iletişiminde oluşan veriden sorumludur.
+Baios fabrika ve Xhalfe senin ortamında çalışır; Baios'un sunucusu yoktur. Kurduğun kanallar verini o sağlayıcıya senin anahtarınla taşır. Baios yalnız bu siteyi ziyaretinde ve bizimle iletişiminde oluşan veriden sorumludur.
 
 ---
 
@@ -292,7 +292,7 @@ Documents are shown on request during early access: baios@baios.dev
 
 ## Baios has no server.
 
-Xhalfe runs in your environment; Baios has no server. The channels you set up carry your data to that provider with your own key. Baios is responsible only for the data that arises when you visit this site and when you contact us.
+The Baios factory and Xhalfe run in your environment; Baios has no server. The channels you set up carry your data to that provider with your own key. Baios is responsible only for the data that arises when you visit this site and when you contact us.
 
 The Control Center is installed in your environment too. The Baios company does not watch your Control Center remotely.
 
@@ -316,7 +316,7 @@ For the developer and the small team that will set up their own development orde
 
 baios@baios.dev
 
-Xhalfe runs in your environment; Baios has no server. The channels you set up carry your data to that provider with your own key. Baios is responsible only for the data that arises when you visit this site and when you contact us.
+The Baios factory and Xhalfe run in your environment; Baios has no server. The channels you set up carry your data to that provider with your own key. Baios is responsible only for the data that arises when you visit this site and when you contact us.
 
 ---
 
@@ -324,7 +324,7 @@ Xhalfe runs in your environment; Baios has no server. The channels you set up ca
 
 URL: https://baios.dev/en/privacy/
 
-Xhalfe runs in your environment; Baios has no server. The channels you set up carry your data to that provider with your own key. Baios is responsible only for the data that arises when you visit this site and when you contact us.
+The Baios factory and Xhalfe run in your environment; Baios has no server. The channels you set up carry your data to that provider with your own key. Baios is responsible only for the data that arises when you visit this site and when you contact us.
 
 **Data controller.** For this site and your contact with us, the data controller is Baios Teknoloji Limited Şirketi (Türkiye). When you install the Baios factory or Xhalfe in your own environment, you are the controller of the data processed there; Baios does not access this data.
 
@@ -340,9 +340,9 @@ Xhalfe runs in your environment; Baios has no server. The channels you set up ca
 
 URL: https://baios.dev/gizlilik/
 
-Xhalfe senin ortamında çalışır; Baios'un sunucusu yoktur. Kurduğun kanallar verini o sağlayıcıya senin anahtarınla taşır. Baios yalnız bu siteyi ziyaretinde ve bizimle iletişiminde oluşan veriden sorumludur.
+Baios fabrika ve Xhalfe senin ortamında çalışır; Baios'un sunucusu yoktur. Kurduğun kanallar verini o sağlayıcıya senin anahtarınla taşır. Baios yalnız bu siteyi ziyaretinde ve bizimle iletişiminde oluşan veriden sorumludur.
 
-**Veri sorumlusu.** Bu site ve bizimle kurduğun iletişim bakımından veri sorumlusu Baios Teknoloji Limited Şirketi'dir. Baios fabrikasını ya da Xhalfe'yi kendi ortamına kurduğunda orada işlenen verinin sorumlusu sensin; Baios bu veriye erişmez.
+**Veri sorumlusu.** Bu site ve bizimle kurduğun iletişim bakımından veri sorumlusu Baios Teknoloji Limited Şirketi'dir. Baios fabrikayı ya da Xhalfe'yi kendi ortamına kurduğunda orada işlenen verinin sorumlusu sensin; Baios bu veriye erişmez.
 
 **Sitede oluşan veri.** Bu sitede form yok, hesap yok, kayıt yok. Bize ulaşmanın tek yolu e-posta bağlantılarıdır. Yazdığında e-posta adresin, adın (yazdıysan) ve iletinin içeriği bize ulaşır; yalnız sana yanıt vermek için kullanılır, pazarlama için kullanılmaz. Analitik ve çerez: yok.
 

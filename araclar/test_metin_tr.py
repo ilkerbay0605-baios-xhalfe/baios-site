@@ -26,9 +26,9 @@ BEKLENEN: dict[str, list[str]] = {
         # og:image:alt = DS SosyalGorsel
         "Hızlı yazmak kolay. Bozulmadan sürdürmek iş. — Baios",
         "@description=Kod artık hızlı üretiliyor. Zor olan, aylar sonra da çalışan ve her iddiası doğrulanabilen "
-        "yazılım. Baios fabrikası bu düzeni kendi ürününü geliştirirken kurdu ve her gün kullanıyor.",
+        "yazılım. Baios fabrika bu düzeni kendi ürününü geliştirirken kurdu ve her gün kullanıyor.",
         "@og:description=Kod artık hızlı üretiliyor. Zor olan, aylar sonra da çalışan ve her iddiası doğrulanabilen "
-        "yazılım. Baios fabrikası bu düzeni kendi ürününü geliştirirken kurdu ve her gün kullanıyor.",
+        "yazılım. Baios fabrika bu düzeni kendi ürününü geliştirirken kurdu ve her gün kullanıyor.",
         "@og:title=Hızlı yazmak kolay. Bozulmadan sürdürmek iş.",
         "@og:image:alt=Baios logosu, «Önce düzen, sonra hız.» sloganı ve tanım cümlesi",
     ],
@@ -44,9 +44,9 @@ BEKLENEN: dict[str, list[str]] = {
     "baslik": [
         # DS BaslikBlogu preview.html (üst, h1, metin, kanıt satırları, iki CTA) + PD P-6 · h3 =
         # bes_baslik_yerlesim 1. başlık
-        "Baios fabrikası", "Hızlı yazmak kolay. Bozulmadan sürdürmek iş.",
+        "Baios fabrika", "Hızlı yazmak kolay. Bozulmadan sürdürmek iş.",
         "Kod artık hızlı üretiliyor. Zor olan, aylar sonra da çalışan ve her iddiası doğrulanabilen yazılım. Baios "
-        "fabrikası bu düzeni kendi ürününü geliştirirken kurdu ve her gün kullanıyor.", "Baios nedir?",
+        "fabrika bu düzeni kendi ürününü geliştirirken kurdu ve her gün kullanıyor.", "Baios nedir?",
         "Uzman roller, altı fazlı döngü, tek geçti/kaldı kapısı", "kaynak: rol dosyaları ve döngü süreci belgesi",
         "Başka bir ekipte kurulum", "[HEDEF]", "Erken erişim listesi", "Birlikte kuralım",
     ],
@@ -65,7 +65,7 @@ BEKLENEN: dict[str, list[str]] = {
         # DS RolListesi preview.html (üst, h2, giriş+etiket, 14 rol) · h3'ler = bes_baslik_yerlesim 2./3./4. başlık
         # · sıfırdan-mı paragrafları = TEYİT (posta 51c0bc24; baios-site 3ee63c6 icerik/tr/index.md) · DS
         # KontrolMerkezi
-        "Düzen", "İş tek bir asistana bırakılmaz.", "Neden Baios fabrikasını kullanmalısın?",
+        "Düzen", "İş tek bir asistana bırakılmaz.", "Neden Baios fabrikayı kullanmalısın?",
         "Uzman roller, her biri kendi yetki sınırıyla, altı fazlı bir döngüde çalışır.", "kaynak: rol dosyaları",
         "Patron", "İşi açar, rolleri sırayla çağırır, tek karar yeridir; kod yazmaz.", "Ürün Yöneticisi",
         "Neyin önce, neyin kapsam dışı olduğuna karar verir.", "Proje Yöneticisi",
@@ -90,9 +90,9 @@ BEKLENEN: dict[str, list[str]] = {
         "ayrı bir iştir.",  # baios onayı 86bb8ff5 çelişki 2: TEYİT revize («güçlü» çıktı)
         "Baios bu düzeni Xhalfe'yi geliştirirken kurdu ve kullanıyor: kayıt öncesi otomatik kontroller, kapanış "
         "kapıları, nöbet devri dosyası, rollerin birikimli uzmanlık defterleri. Sıfırdan kuran ekip bu yolu kendi "
-        "deneyimiyle yürür.", "Hedef:", "Baios fabrikasını kullanan ekibin sınanmış bir düzenle başlaması.",
+        "deneyimiyle yürür.", "Hedef:", "Baios fabrikayı kullanan ekibin sınanmış bir düzenle başlaması.",
         "Baios Kontrol Merkezi ile bütün altyapı ve ortamlarını kolayca yönetirsin",
-        "Baios fabrikasının bir bileşenidir ve Baios fabrikasıyla birlikte senin ortamına kurulur. Üretim ortamını "
+        "Baios fabrikanın bir bileşenidir ve Baios fabrikayla birlikte senin ortamına kurulur. Üretim ortamını "
         "ve ilgili altyapıyı izler ve yönetir: her ortamın sağlığı ölçülür, öneri sana gelir, karar sende kalır. "
         "Hiçbir depoya kendiliğinden yazmaz.", "Baios şirketi senin Kontrol Merkezini uzaktan izlemez.",
         "Birden çok projeyi tek Kontrol Merkezinden izlemek", "[HEDEF]",
@@ -125,10 +125,10 @@ BEKLENEN: dict[str, list[str]] = {
         "kaynak: kural referansı §V16 ve kapanış kanıt belgeleri",
         "Her rolün birikimli uzmanlık defteri vardır; öğrenilen ders bir sonraki döngüye taşınır.",
         "kaynak: rol uzmanlık dizinleri",
-        "Baios fabrikası bu düzeni kendi ürününü geliştirirken kurdu ve her gün yaşıyor.",
+        "Baios fabrika bu düzeni kendi ürününü geliştirirken kurdu ve her gün yaşıyor.",
         "kaynak: döngü geçmişi defteri",
-        "Baios fabrikasını kendi projende kurabilirsin. Ayrı kurulum paketi yok; erken erişim için yaz.", "[HEDEF]",
-        "Baios fabrikası birden çok kodlama aracıyla çalışır.", "[HEDEF]",
+        "Baios fabrikayı kendi projende kurabilirsin. Ayrı kurulum paketi yok; erken erişim için yaz.", "[HEDEF]",
+        "Baios fabrika birden çok kodlama aracıyla çalışır.", "[HEDEF]",
         "Birden çok projeyi tek Kontrol Merkezinden izle.", "[HEDEF]",
         "Xhalfe yerel modelle kendi makinende çalışır.", "kaynak: açılış protokolü belgesi, kural 7 (P9)", "[HEDEF]",
         "Belgeler erken erişimde isteyene gösterilir: baios@baios.dev",
@@ -136,29 +136,31 @@ BEKLENEN: dict[str, list[str]] = {
     "guven": [
         # DS GuvenBlogu preview.html (üst, h2, güven cümlesi, not, «Gizlilik» bağlantısı)
         "Güven", "Baios'un sunucusu yoktur.",
-        "Xhalfe senin ortamında çalışır; Baios'un sunucusu yoktur. Kurduğun kanallar verini o sağlayıcıya senin "
-        "anahtarınla taşır. Baios yalnız bu siteyi ziyaretinde ve bizimle iletişiminde oluşan veriden sorumludur.",
+        "Baios fabrika ve Xhalfe senin ortamında çalışır; Baios'un sunucusu yoktur. Kurduğun kanallar verini o "
+        "sağlayıcıya senin anahtarınla taşır. Baios yalnız bu siteyi ziyaretinde ve bizimle iletişiminde oluşan "
+        "veriden sorumludur.",
         "Kontrol Merkezi de senin ortamına kurulur. Baios şirketi senin Kontrol Merkezini uzaktan izlemez.",
         "Gizlilik",
     ],
     "xhalfe": [
         # DS ReferansSeridi preview.html (logo alt, üst, güçlü cümle, metin, bağlantı)
         "@alt=Xhalfe", "Baios ile geliştirilen referans proje", "Xhalfe, dil modelinden bağımsız semantik kabuk.",
-        "Baios fabrikası üzerinde geliştirildi. Bu sayfada anlatılan düzenin her gün çalıştığı yer burası.",
+        "Baios fabrika üzerinde geliştirildi. Bu sayfada anlatılan düzenin her gün çalıştığı yer burası.",
         "Geliştirme kaydına bak",
     ],
     "iletisim": [
         # DS IletisimBlogu preview.html (h2, iki kart + CTA, adres, güven cümlesi + «Gizlilik») · h3 + metin
         # = bes_baslik_yerlesim 5. başlık
         "İletişim", "Baios'u nasıl kurarsın?",
-        "Baios fabrikası erken erişim dönemindedir; ayrı kurulum paketi yoktur. Erken erişim listesine yazıl ya da "
+        "Baios fabrika erken erişim dönemindedir; ayrı kurulum paketi yoktur. Erken erişim listesine yazıl ya da "
         "birlikte kuralım.", "Erken erişim listesi",
-        "Baios fabrikası şu an ayrı bir kurulum paketi olarak dağıtılmıyor. Hazır olduğunda haber almak için bir "
+        "Baios fabrika şu an ayrı bir kurulum paketi olarak dağıtılmıyor. Hazır olduğunda haber almak için bir "
         "e-posta yeter.", "Erken erişim listesi", "Birlikte kuralım",
         "Kendi geliştirme düzenini kuracak geliştirici ve küçük ekip için. Düzen senin deponda, birlikte kurulur.",
         "Birlikte kuralım", "baios@baios.dev",
-        "Xhalfe senin ortamında çalışır; Baios'un sunucusu yoktur. Kurduğun kanallar verini o sağlayıcıya senin "
-        "anahtarınla taşır. Baios yalnız bu siteyi ziyaretinde ve bizimle iletişiminde oluşan veriden sorumludur.",
+        "Baios fabrika ve Xhalfe senin ortamında çalışır; Baios'un sunucusu yoktur. Kurduğun kanallar verini o "
+        "sağlayıcıya senin anahtarınla taşır. Baios yalnız bu siteyi ziyaretinde ve bizimle iletişiminde oluşan "
+        "veriden sorumludur.",
         "Gizlilik",
     ],
     "altbilgi": [
@@ -182,7 +184,7 @@ def test_bolum_listesi_tam(cikti: Path) -> None:
 
 
 @pytest.mark.parametrize("sayfa, satir", [
-    ("index.html", "<p><strong>Hedef:</strong> Baios fabrikasını kullanan ekibin sınanmış bir düzenle başlaması.</p>"),
+    ("index.html", "<p><strong>Hedef:</strong> Baios fabrikayı kullanan ekibin sınanmış bir düzenle başlaması.</p>"),
     ("en/index.html", "<p><strong>Target:</strong> a team that uses the Baios factory starting from a tested "
                       "order.</p>"),
 ])

@@ -1,6 +1,7 @@
 """km-074 kimlik 1.0 site bekçileri: yasak sözcükler · harness bir kez · e-posta · korunan yollar · dizin dosyaları.
 
-Brif (KM km-074 kimlik 1.0, 2026-12-02): «Baios fabrikası» (yalın «fabrika» yok); «harness» her dilde tam bir kez;
+Brif (KM km-074 kimlik 1.0, 2026-12-02; ad İlker 12-02): «Baios fabrika» (tamlama «fabrikası» ve yalın «fabrika»
+yok); «harness» her dilde tam bir kez;
 ajan · çekirdek · core · AI-OS · sayısal iddia · araç/rakip adı · fiyat · indirme yok; Worker / Cloudflare / form
 cümlesi, Xhalfe «prototip» cümlesi, «Bugün Baios'un kendi ortamlarında…» olgusu ve xhalfe.com yok. Gizlilik
 ``/gizlilik/`` ve ``/en/privacy/``; eski ``.html`` yolları yönlendirme sayfası. Üretim ``test_uret.cikti`` fikstüründen.
@@ -86,9 +87,11 @@ def test_yasak_tarayici_muaf(ornek: str) -> None:
     assert not any(re.search(d, ornek, flags=re.I) for d, _ in YASAK), ornek
 
 
-def test_fabrika_yalniz_baios_fabrikasi(cikti: Path) -> None:
-    """«fabrika» / «factory» yalnız «Baios fabrika…» / «Baios factory» kalıbında (yalın kullanım yok)."""
+def test_fabrika_yalniz_baios_fabrika(cikti: Path) -> None:
+    """«fabrika» / «factory» yalnız «Baios fabrika…» / «Baios factory» kalıbında (yalın kullanım yok); ad
+    «Baios fabrika»dır, tamlama biçimi («fabrikası/-nı/-nın/-yla») yok (İlker 12-02)."""
     for ad, metin in _taranan(cikti).items():
+        assert re.findall(r"fabrikas\w*", metin, re.I) == [], ad
         assert len(re.findall(r"fabrika", metin, re.I)) == len(re.findall(r"Baios fabrika", metin)), ad
         assert len(re.findall(r"factory", metin, re.I)) == len(re.findall(r"Baios factory", metin)), ad
 
