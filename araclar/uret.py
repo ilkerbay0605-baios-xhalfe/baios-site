@@ -17,6 +17,7 @@ yönlendirme ÜRETİLMEZ · ``.nojekyll`` (O1) · iki dosya aynı yola düşerse
   ile kurulur (bölüm sırası + çapalar orada); form ve yorum kancaları çıktı (``mailto:`` çağrılar); menü öğesi
   ``bolum`` ile sayfa içi çapaya gider; marka varlıkları ``marka.py`` (``site.yaml marka:``) ile kopyalanır;
   ``site.yaml korunan[]`` bayt bayt kopyalanır; ``sitemap.xml``, ``llms.txt``, ``llms-full.txt`` (``ek_dosyalar.py``).
+  Yazı tipleri (İlker 12-02 «yazı a»): ``stil.css`` ``@font-face`` dosyaları + OFL lisansları ``yazi_tipi.py`` ile.
 
 Kullanım: ``python3 araclar/uret.py [KOK] [CIKTI]`` (CIKTI varsayılanı ``KOK/_cikti``).
 """
@@ -37,6 +38,7 @@ if _ARACLAR not in sys.path:
 import ana_sayfa  # noqa: E402
 import ek_dosyalar  # noqa: E402
 import marka  # noqa: E402
+import yazi_tipi  # noqa: E402
 from dil import DilHatasi, Diller  # noqa: E402
 from icerik_dogrula import BEKLEYEN, denetle  # noqa: E402
 from md_alt import MdHatasi, cevir  # noqa: E402
@@ -218,9 +220,10 @@ class _Uretici:
             ekle(dosya_yolu(str(y["kaynak_yol"])), self._yonlendirme_html(y))
         ekle("tema/stil.css", (kok / "tema/stil.css").read_text(encoding="utf-8"))
         try:
-            for goreli, bayt in {**marka.kopyalar(kok, self.site), **ek_dosyalar.korunanlar(kok, self.site)}.items():
+            for goreli, bayt in {**marka.kopyalar(kok, self.site), **ek_dosyalar.korunanlar(kok, self.site),
+                                 **yazi_tipi.kopyalar(kok)}.items():  # yazı tipleri + OFL lisansları (yerel)
                 ekle(goreli, bayt)
-        except (ek_dosyalar.EkHatasi, marka.MarkaHatasi) as hata:
+        except (ek_dosyalar.EkHatasi, marka.MarkaHatasi, yazi_tipi.YaziHatasi) as hata:
             raise UretHatasi(str(hata)) from hata
         alan = str(self.site["alan_adi"])
         sayfalar = [dataclasses.replace(s, govde=self.ana[s.ad][1]) if s.ad in self.ana else s

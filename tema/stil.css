@@ -2,8 +2,9 @@
    İki bölüm: BELİRTEÇLER (açık tema :root + koyu tema bloğu) ve BİLEŞENLER (yalnız var(--…) okur;
    araclar/test_stil_belirtec.py). Ana tema açıktır, koyu tema tarayıcı tercihini izler (README). Renk adları
    design_system README'den; onaltılık değerler TÜRETİLDİ (tokens.json / tokens.css / bundle.css teslimde yok),
-   araclar/kontrast.py ile iki temada WCAG 2.2 AA eşiğinde. Yazı tipi dosyası yok: @font-face yazılmaz,
-   adlar yalnız yerelde kuruluysa kullanılır, yoksa sistem yazı tipleri. Gölge yok. */
+   araclar/kontrast.py ile iki temada WCAG 2.2 AA eşiğinde. Yazı tipleri siteden sunulur (İlker 2026-12-02
+   «yazı a»): tema/yazi/ altında woff2 + SIL OFL 1.1 lisansları; @font-face yalnız göreli yerel yol okur, üçüncü
+   taraf alan adı yok (araclar/yazi_tipi.py üretimde, araclar/test_yazi_tipi.py testte bekçi). Gölge yok. */
 
 /* ============================ BELİRTEÇLER ============================ */
 :root {
@@ -80,6 +81,27 @@
         --baios-xhalfe-edge: #d08a55;
     }
 }
+
+/* Yazı tipleri (fontsource font-files 5a72889; latin + latin-ext). Inter değişken (wght 100-900: 400 gövde,
+   600 düğme/rol, 700 strong); Space Grotesk 500 başlık; JetBrains Mono 400. Yollar bu dosyaya göreli. */
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("yazi/inter-latin-ext-wght-normal.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("yazi/inter-latin-wght-normal.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 500; font-display: swap;
+    src: url("yazi/space-grotesk-latin-ext-500-normal.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 500; font-display: swap;
+    src: url("yazi/space-grotesk-latin-500-normal.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400; font-display: swap;
+    src: url("yazi/jetbrains-mono-latin-ext-400-normal.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400; font-display: swap;
+    src: url("yazi/jetbrains-mono-latin-400-normal.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 
 /* ============================ BİLEŞENLER ============================ */
 * { box-sizing: border-box; }

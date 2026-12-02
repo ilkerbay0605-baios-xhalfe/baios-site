@@ -95,6 +95,11 @@ MUTANTLAR: tuple[Mutant, ...] = (
     Mutant("a9-hedef-kaynakli", "veri/ana_tr.json", '["Birden çok projeyi tek Kontrol Merkezinden izle.", "[HEDEF]"]',
            '["Birden çok projeyi tek Kontrol Merkezinden izle.", "kaynak: rol dosyaları"]', "metin",
            "test_ana_sayfa_metni[kanit]"),  # kaynaksız iddia kaynaklı görünür
+    # km-074 yazı tipi (İlker 12-02 «yazı a»): üçüncü taraf yazı tipi adresi ve swap'sız @font-face üretimde RED.
+    Mutant("y1-dis-yazi", "tema/stil.css", 'url("yazi/inter-latin-wght-normal.woff2")',
+           'url("https://fonts.gstatic.com/s/inter/v20/inter.woff2")', "uret", "yerel ve göreli değil"),
+    Mutant("y2-swap-yok", "tema/stil.css", 'font-display: swap;\n    src: url("yazi/inter-latin-wght-normal.woff2")',
+           'font-display: block;\n    src: url("yazi/inter-latin-wght-normal.woff2")', "uret", "font-display"),
 )
 
 

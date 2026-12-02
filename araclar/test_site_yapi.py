@@ -1,5 +1,5 @@
 """km-074 kimlik 1.0 yapı bekçileri: bölüm sırası ve çapalar · beş h3 · menü · form yok · iki mailto · slogan ·
-yazı tipi ve dış kaynak yok · marka varlıkları.
+yazı tipi yalnız yerel (araclar/test_yazi_tipi.py ayrıntı) ve dış kaynak yok · marka varlıkları.
 
 Otorite: baios ``design_system_1_0/README.md`` «Site yapısı» (UstBant → BaslikBlogu → Sorun → Düzen → Döngü → Kanıt
 → Güven → ReferansSeridi → IletisimBlogu) ve ``bes_baslik_yerlesim_2026_12_02.md`` (beş başlık h3, çapalar).
@@ -14,6 +14,7 @@ from pathlib import Path
 
 import pytest
 
+import yazi_tipi
 from test_site_donusu import KORUNAN, _sayfa
 from test_uret import KOK, cikti  # noqa: F401 (pytest fikstürü adıyla kaydedilir)
 
@@ -127,10 +128,14 @@ def test_slogan_altbilgide_tek(cikti: Path, dil: str) -> None:
     assert "!" not in SLOGAN[dil] and SLOGAN[dil] != SLOGAN[dil].upper()
 
 
-def test_yazi_tipi_ve_dis_kaynak_yok(cikti: Path) -> None:
+def test_yazi_tipi_yerel_ve_dis_kaynak_yok(cikti: Path) -> None:
+    """İlker 12-02 «yazı a»: @font-face var ama yalnız göreli yerel yol; dış alan adı, @import, kök dışı url yok."""
     css = re.sub(r"/\*.*?\*/", "", (cikti / "tema" / "stil.css").read_text(encoding="utf-8"), flags=re.S)
-    assert "@font-face" not in css and "@import" not in css and "url(" not in css
-    assert not [p for p in cikti.rglob("*") if p.suffix in {".woff", ".woff2", ".ttf", ".otf", ".eot"}]
+    assert "@import" not in css and "//" not in css and "http" not in css.lower()
+    dosyalar = yazi_tipi.basvurular(css)  # url() yalnız @font-face içinde, yerel ve göreli (değilse YaziHatasi)
+    assert dosyalar and all(y.startswith("tema/yazi/") and y.endswith(".woff2") for y in dosyalar)
+    assert sorted(p.relative_to(cikti).as_posix() for p in cikti.rglob("*")
+                  if p.suffix in yazi_tipi.YAZI_UZANTI) == sorted(dosyalar)
     for p in _sayfalar(cikti):
         html = p.read_text(encoding="utf-8")
         kaynaklar = re.findall(r'<(?:link|script|img|source)\b[^>]*?\b(?:src|srcset|href)="([^"]+)"', html)

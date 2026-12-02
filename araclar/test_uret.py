@@ -155,7 +155,8 @@ def test_mutantlar_kirmizi(tmp_path: Path) -> None:
     assert sonuc[0][:2] == ("taban", "YEŞİL"), sonuc[0]
     assert {a for a, _, _ in sonuc} >= {"hreflang-sil", "nojekyll-sil", "korunan-bayt", "kirik-menu", "kirik-icerik",
                                         "d1-h1-cift", "d2-bolge-cift", "d3-atla-sinif", "d4-stil-bag",
-                                        "d5-lang-gecersiz", "d6-parca-yok", "d7-karsilikli", "p1-lang-ters"}
+                                        "d5-lang-gecersiz", "d6-parca-yok", "d7-karsilikli", "p1-lang-ters",
+                                        "y1-dis-yazi", "y2-swap-yok"}
     assert [(a, d) for a, d, _ in sonuc[1:] if d != "ÖLDÜ"] == []
 
 
