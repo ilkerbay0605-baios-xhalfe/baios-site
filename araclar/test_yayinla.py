@@ -19,6 +19,7 @@ ESKI_KOK = ("index.html", "gizlilik.html", "en/index.html", "en/gizlilik.html", 
             "llms.txt", "llms-full.txt", "robots.txt", "logo.png", "CNAME", CALLBACK)
 GIRDI = ("araclar", "icerik", "veri", "tema", "site.yaml")
 ESKI_YOL = ["logo.png", "prototip/gizlilik.html", "prototip/index.html"]  # yayinla.KALDIRILACAK (Ş4)
+KORUNAN = ("CNAME", CALLBACK)  # yayından önce de sonra da kökte duran, kopyalanan dosyalar
 
 
 def _ozet(kok: Path, adlar: tuple[str, ...]) -> dict[str, str]:
@@ -33,16 +34,23 @@ def _ozet(kok: Path, adlar: tuple[str, ...]) -> dict[str, str]:
 
 @pytest.fixture
 def depo(tmp_path: Path) -> Path:
-    """Deponun yayın öncesi kopyası: kaynaklar + eski statik yayın (bildirimsiz) + eski yayında bayat bir sayfa."""
-    for ad in (*GIRDI, "prototip"):
+    """Deponun yayın öncesi kopyası: kaynaklar + eski statik yayın (bildirimsiz) + eski yayında bayat bir sayfa.
+
+    Eski yayın ve ``KALDIRILACAK`` yolları fikstürde üretilir; depo kökünün yayın öncesi ya da sonrası hâline
+    (kökteki ``prototip/``, ``logo.png``, eski sayfalar, ``yayin_bildirim.json``) bağımlı değildir.
+    """
+    for ad in GIRDI:
         kaynak = KOK / ad
         if kaynak.is_dir():
             shutil.copytree(kaynak, tmp_path / ad, ignore=shutil.ignore_patterns("__pycache__", ".pytest_cache"))
         else:
             shutil.copy(kaynak, tmp_path / ad)
-    for ad in ESKI_KOK:
+    for ad in (*ESKI_KOK, *ESKI_YOL):
         (tmp_path / ad).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy(KOK / ad, tmp_path / ad)
+        if ad in KORUNAN:
+            shutil.copy(KOK / ad, tmp_path / ad)
+        else:
+            (tmp_path / ad).write_bytes(f"eski statik yayın: {ad}\n".encode())
     (tmp_path / "en" / "eski").mkdir()
     (tmp_path / "en" / "eski" / "sayfa.html").write_text("bayat", encoding="utf-8")
     return tmp_path
