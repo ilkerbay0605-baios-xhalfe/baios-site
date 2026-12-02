@@ -25,6 +25,8 @@ DENETCI = {
     "icerik": ("araclar/icerik_dogrula.py", "{kok}"),
     # km-074 denetim Ş1: ana sayfa metni kaynağa sabitli testler (``-m`` ile başlayan komut köke bağlanmaz).
     "metin": ("-m", "pytest", "-q", "-p", "no:cacheprovider", "araclar/test_metin_tr.py", "araclar/test_metin_en.py"),
+    # km-074 yazı tipi denetimi Ş1: yazı tipi/lisans baytları ve @font-face tanımlayıcıları teste sabit.
+    "yazi": ("-m", "pytest", "-q", "-p", "no:cacheprovider", "araclar/test_yazi_tipi.py"),
 }
 
 
@@ -41,6 +43,7 @@ class Mutant:
     denetci: str
     iz: str
     yalniz: bool = False  # True: her HATA satırı ``iz`` taşımalı (kural tek başına ateşler; motor-1-Ş Ş1)
+    bayt: str = ""  # doluysa ikili mutasyon: ``dosya`` baytları bu kökten göreli dosyanınkiyle değişir (eski==yeni=="")
 
 
 MUTANTLAR: tuple[Mutant, ...] = (
@@ -100,6 +103,14 @@ MUTANTLAR: tuple[Mutant, ...] = (
            'url("https://fonts.gstatic.com/s/inter/v20/inter.woff2")', "uret", "yerel ve göreli değil"),
     Mutant("y2-swap-yok", "tema/stil.css", 'font-display: swap;\n    src: url("yazi/inter-latin-wght-normal.woff2")',
            'font-display: block;\n    src: url("yazi/inter-latin-wght-normal.woff2")', "uret", "font-display"),
+    # km-074 yazı tipi denetimi Ş1: denetçinin yaşayan üç mutantı (Z5/Z8/Z9) yazı tipi testinde ölür.
+    Mutant("z5-agirlik-dar", "tema/stil.css", 'font-weight: 100 900; font-display: swap;\n    src: url("yazi/inter-latin-'
+           'wght', 'font-weight: 400; font-display: swap;\n    src: url("yazi/inter-latin-wght', "yazi",
+           "test_font_face_tanimlayicilari"),  # Inter latin: değişken eksen tek ağırlığa daralır
+    Mutant("z8-lisans-kirp", "tema/yazi/OFL-space-grotesk.txt", "TERMINATION\nThis license becomes null and void if "
+           "any of the above conditions are\nnot met.\n\n", "", "yazi", "test_yazi_sha256[tema/yazi/OFL-space-grotesk"),
+    Mutant("z9-bayt-takas", "tema/yazi/space-grotesk-latin-500-normal.woff2", "", "", "yazi",
+           "test_yazi_sha256[tema/yazi/space-grotesk-latin-500", bayt="tema/yazi/jetbrains-mono-latin-400-normal.woff2"),
 )
 
 
@@ -133,7 +144,9 @@ def denetciler(kok: Path, cikti: Path, adlar: tuple[str, ...] = tuple(DENETCI)) 
 def mutant_kos(m: Mutant | None, calisma: Path) -> tuple[str, str]:
     """Bir mutantı (None = taban) koşar; (durum, ayrıntı)."""
     kok = _kopyala(calisma / (m.ad if m else "taban"))
-    if m is not None:
+    if m is not None and m.bayt:
+        (kok / m.dosya).write_bytes((kok / m.bayt).read_bytes())  # imza geçerli, içerik yanlış (denetim Z9)
+    elif m is not None:
         dosya = kok / m.dosya
         metin = dosya.read_text(encoding="utf-8")
         if metin.count(m.eski) != 1:

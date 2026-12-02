@@ -3,10 +3,12 @@
 Sözleşme: url() yalnız @font-face içinde ve göreli yerel yol · dış alan adı sıfır · başvurulan her dosya depoda ve
 çıktıda (woff2 imzalı) · her ailenin SIL OFL 1.1 lisansı depoda ve çıktıda · depoda başvurulmayan yazı tipi dosyası
 yok · Türkçe ğ ş İ latin-ext, ı ç ö ü latin aralığında (unicode-range kaynağından ölçülür) · TR ve ``/en/``
-sayfalarından ``/tema/stil.css`` → ``/tema/yazi/…`` yolu çıktıda çözülür. Üretim ``test_uret.cikti`` fikstüründen.
+sayfalarından ``/tema/stil.css`` → ``/tema/yazi/…`` yolu çıktıda çözülür · 6 woff2 + 3 OFL sha256 sabit ve
+her @font-face aile/biçem/ağırlık/dosya eşlemesi sabit (denetim Ş1). Üretim ``test_uret.cikti`` fikstüründen.
 """
 from __future__ import annotations
 
+import hashlib
 import re
 import shutil
 from collections.abc import Callable
@@ -20,12 +22,27 @@ import yazi_tipi
 from test_uret import KOK, cikti  # noqa: F401 (pytest fikstürü adıyla kaydedilir)
 
 CSS = (KOK / "tema" / "stil.css").read_text(encoding="utf-8")
-BEKLENEN = {  # İlker 12-02: kullanılan ağırlık/biçemler (Inter 400/600/700 → değişken; diğerleri tek ağırlık)
-    "tema/yazi/inter-latin-wght-normal.woff2": "Inter", "tema/yazi/inter-latin-ext-wght-normal.woff2": "Inter",
-    "tema/yazi/space-grotesk-latin-500-normal.woff2": "Space Grotesk",
-    "tema/yazi/space-grotesk-latin-ext-500-normal.woff2": "Space Grotesk",
-    "tema/yazi/jetbrains-mono-latin-400-normal.woff2": "JetBrains Mono",
-    "tema/yazi/jetbrains-mono-latin-ext-400-normal.woff2": "JetBrains Mono",
+YUZLER = {  # İlker 12-02: dosya → (aile, font-style, font-weight); Inter 400/600/700 → değişken eksen 100-900
+    "tema/yazi/inter-latin-wght-normal.woff2": ("Inter", "normal", "100 900"),
+    "tema/yazi/inter-latin-ext-wght-normal.woff2": ("Inter", "normal", "100 900"),
+    "tema/yazi/space-grotesk-latin-500-normal.woff2": ("Space Grotesk", "normal", "500"),
+    "tema/yazi/space-grotesk-latin-ext-500-normal.woff2": ("Space Grotesk", "normal", "500"),
+    "tema/yazi/jetbrains-mono-latin-400-normal.woff2": ("JetBrains Mono", "normal", "400"),
+    "tema/yazi/jetbrains-mono-latin-ext-400-normal.woff2": ("JetBrains Mono", "normal", "400"),
+}
+BEKLENEN = {yol: aile for yol, (aile, _, _) in YUZLER.items()}
+SHA256 = {  # km-074 denetim Ş1: fontsource/font-files 5a72889 ile blob eşit (denetim §1-3); bayt değişirse KIRMIZI
+    "tema/yazi/inter-latin-ext-wght-normal.woff2": "34b9c504cab7a73e37b746343a449132e56cf7b5481af2cb81dc74dcff25c956",
+    "tema/yazi/inter-latin-wght-normal.woff2": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62",
+    "tema/yazi/jetbrains-mono-latin-400-normal.woff2": "14425ba9c695763c1547f48a206b7aa60350a33ae23de09f0407877f3fcd89eb",
+    "tema/yazi/jetbrains-mono-latin-ext-400-normal.woff2":
+        "505dfba8ecbe77e82765f36d317ed7ef4ac42719dc5f4ae68d1c483fd22d0d14",
+    "tema/yazi/space-grotesk-latin-500-normal.woff2": "1b1a8131d9edf975d9decee81e2f2bf504812f7a4f498e5500f28a613e22e64c",
+    "tema/yazi/space-grotesk-latin-ext-500-normal.woff2":
+        "ed7e064eda944f88ce2f40101ec20e214004decdf5c0b9ad9219ae21be2dbf13",
+    "tema/yazi/OFL-inter.txt": "3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345",
+    "tema/yazi/OFL-jetbrains-mono.txt": "403581b69dac5cff4079205e01c6b467e56af449ecbd7247693ddb1baafa005b",
+    "tema/yazi/OFL-space-grotesk.txt": "18a4de52385f6b988782639d5d0cc1326e5a8c2de9a7f01d7b20d9aedcc60943",
 }
 TELIF = {"Inter": "The Inter Project Authors", "Space Grotesk": "The Space Grotesk Project Authors",
          "JetBrains Mono": "The JetBrains Mono Project Authors"}
@@ -50,6 +67,25 @@ def test_kaynak_css_basvurulari() -> None:
     assert yazi_tipi.basvurular(CSS) == BEKLENEN
     for kural in yazi_tipi.kurallar(CSS):
         assert kural["font-display"] == "swap" and kural["unicode-range"].startswith("U+"), kural
+
+
+def test_font_face_tanimlayicilari() -> None:
+    """Her @font-face: dosya → aile · biçem · ağırlık sabit (Inter aralığı daralırsa 600/700 sahte kalın olur)."""
+    yuzler = [(f"tema/{url}", (k["font-family"].strip('"'), k.get("font-style"), k.get("font-weight")))
+              for k in yazi_tipi.kurallar(CSS) for url in re.findall(r'url\("([^"]+)"\)', k["src"])]
+    assert len(yuzler) == len(YUZLER) and dict(yuzler) == YUZLER
+
+
+@pytest.mark.parametrize("yol", sorted(SHA256))
+def test_yazi_sha256(cikti: Path, yol: str) -> None:  # noqa: F811
+    """Yazı tipi ve OFL baytları kaynağa sabit: depo ve çıktı sha256 = fontsource 5a72889 (lisans kırpılamaz)."""
+    assert hashlib.sha256((KOK / yol).read_bytes()).hexdigest() == SHA256[yol], yol
+    assert hashlib.sha256((cikti / yol).read_bytes()).hexdigest() == SHA256[yol], yol
+
+
+def test_sha256_kapsami() -> None:
+    """Sabit listesi = başvurulan 6 woff2 + 3 aile lisansı (dosya eklenip sabitsiz kalamaz)."""
+    assert set(SHA256) == set(BEKLENEN) | {yazi_tipi.lisans_yolu(a) for a in TELIF}
 
 
 def test_aileler_belirteclerle_eslesir() -> None:
